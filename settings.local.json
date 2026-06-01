@@ -1,9 +1,0 @@
-{
-  "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": [
-    "code-review-graph"
-  ],
-  "enabledPlugins": {
-    "claude-mem@thedotmack": false
-  }
-}
