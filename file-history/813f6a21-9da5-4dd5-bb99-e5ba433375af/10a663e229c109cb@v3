@@ -1,0 +1,85 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.service;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.visit.sign.pojo.CorpVisitRecordReceive;
+import com.raycloud.yc.eco.ding.app.visit.sign.query.CorpVisitRecordReceiveQuery;
+
+import java.util.List;
+
+/**
+ * @author guozhenbin
+ * @since 2018-07-11
+ */
+public interface CorpVisitRecordReceiveService {
+
+    /**
+     * 基本插入
+     *
+     * @return
+     */
+    Long addCorpVisitRecordReceive(CorpVisitRecordReceive record);
+
+    /**
+     * 批量插入
+     *
+     * @param corpId
+     * @param id
+     * @param receiverIds
+     * @throws ParameterException
+     */
+    void batchAdd(String corpId, Long id, List<String> receiverIds) throws ParameterException;
+
+    /**
+     * 根据主键查询
+     */
+    CorpVisitRecordReceive getCorpVisitRecordReceiveByKey(String corpId, Long recordId, String receiverId);
+
+    /**
+     * 根据主键删除
+     *
+     * @return
+     */
+    Integer deleteByKey(String corpId, Long recordId, String receiverId);
+
+    /**
+     * 根据主键删除
+     *
+     * @return
+     */
+    Integer deleteByRecord(String corpId, Long recordId);
+
+    /**
+     * 根据主键更新
+     *
+     * @return
+     */
+    Integer updateCorpVisitRecordReceiveByKey(CorpVisitRecordReceive record);
+
+    /**
+     * 根据条件查询分页查询
+     *
+     * @param query 查询条件
+     * @return
+     */
+    Result<CorpVisitRecordReceive> getCorpVisitRecordReceiveListWithPage(CorpVisitRecordReceiveQuery query);
+
+    /**
+     * 根据条件查询
+     *
+     * @param query 查询条件
+     * @return
+     */
+    List<CorpVisitRecordReceive> getCorpVisitRecordReceiveList(CorpVisitRecordReceiveQuery query);
+
+    /**
+     * 根据记录ID列表批量查询
+     *
+     * @param corpId 企业ID
+     * @param recordIds 记录ID列表
+     * @return
+     */
+    List<CorpVisitRecordReceive> getCorpVisitRecordReceiveByRecordIds(String corpId, List<Long> recordIds);
+
+    Integer deleteByCorpId(String corpId) throws ParameterException;
+}

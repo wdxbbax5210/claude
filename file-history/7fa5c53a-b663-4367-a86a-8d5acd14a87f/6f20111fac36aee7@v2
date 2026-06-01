@@ -1,0 +1,68 @@
+package com.raycloud.yc.eco.ding.mcp.server.tool.form;
+
+import com.raycloud.yc.eco.ding.mcp.server.tool.form.service.FormEngineService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+/**
+ * 业务对象 MCP 工具
+ * 提供业务对象和模板查询能力，帮助 AI 了解系统有哪些业务对象和模板可供操作
+ *
+ * 设计思路：
+ * - 业务对象列表：返回企业下所有可用的 CRM 业务对象，供 AI 选择操作对象
+ * - 模板列表：返回业务对象下的模板列表，包含模板完整信息
+ * - 必填身份参数：corpId、userId 作为必填参数
+ *
+ * 使用示例：
+ * 用户：查询客户对象有哪些模板，企业ID是 corp123，用户ID是 user456
+ * AI 调用：templateList("corp123", "user456", "customer", null)
+ */
+@Service("FormDeployTool")
+@Tag(name = "业务对象工具", description = "查询 CRM 系统的业务对象和模板信息")
+public class FormDeployTool {
+
+    /**
+     * 表单引擎 HTTP 服务
+     */
+    @Autowired
+    private FormEngineService formEngineService;
+
+    /**
+     * 查询业务对象列表
+     * 返回企业下所有可用的 CRM 业务对象（客户、商机、订单等），用于 AI 选择操作对象
+     *
+     * @param corpId 企业 ID，必填
+     * @param userId 用户 ID，必填
+     * @return 业务对象列表 JSON 或 "code:message" 错误描述
+     */
+    @Tool(description = "查询企业下所有可用的 CRM 业务对象列表，如客户、商机、订单、采购单等。用于了解系统有哪些业务对象可供操作。")
+    public String deployList(
+            @ToolParam(description = "企业 ID") String corpId,
+            @ToolParam(description = "用户 ID") String userId) {
+        // 调用 Service 层查询业务对象列表
+        return formEngineService.deployList(corpId, userId);
+    }
+
+    /**
+     * 查询模板列表
+     * 返回指定业务对象下用户有权限的模板列表，包含模板完整信息
+     *
+     * @param corpId     企业 ID，必填
+     * @param userId     用户 ID，必填
+     * @param deployId   业务对象 ID，必填
+     * @param templateId 模板 ID，可选，用于指定模板范围
+     * @return 模板列表 JSON 或 "code:message" 错误描述
+     */
+    @Tool(description = "查询业务对象下的模板列表，返回模板的完整信息，包括模板ID、模板名称、模板类型等。")
+    public String templateList(
+            @ToolParam(description = "企业 ID") String corpId,
+            @ToolParam(description = "用户 ID") String userId,
+            @ToolParam(description = "业务对象 ID") String deployId,
+            @ToolParam(description = "模板 ID，可选，用于指定模板范围", required = false) String templateId) {
+        // 调用 Service 层查询模板列表
+        return formEngineService.templateList(corpId, userId, deployId, templateId);
+    }
+}

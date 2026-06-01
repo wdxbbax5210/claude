@@ -1,0 +1,22 @@
+package com.raycloud.yc.eco.ding.mcp.api.request;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+
+/**
+ * MCP API Key 失效/删除请求参数
+ */
+@Getter
+@Setter
+@ApiModel
+public class McpApiKeyIdRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "API Key ID", required = true, example = "1")
+    private Long id;
+}

@@ -1,0 +1,52 @@
+package com.raycloud.yc.eco.ding.app.mcp.pojo;
+
+import com.alibaba.fastjson.annotation.JSONType;
+import com.raycloud.ding.commons.model.pojo.BasePojo;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.Date;
+
+/**
+ * MCP API Key 信息表
+ */
+@ApiModel
+@Data
+@EqualsAndHashCode(callSuper = false)
+public class McpApiKey extends BasePojo {
+
+    @ApiModelProperty(value = "序列化ID", hidden = true)
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "主键ID")
+    private Long id;
+
+    @ApiModelProperty(value = "企业ID")
+    private String corpId;
+
+    @ApiModelProperty(value = "用户ID")
+    private String userId;
+
+    @ApiModelProperty(value = "API Key")
+    private String apiKey;
+
+    @ApiModelProperty(value = "状态：1-有效，0-失效")
+    private Integer status;
+
+    @ApiModelProperty(value = "备注")
+    private String remark;
+
+    @ApiModelProperty(value = "创建人ID")
+    private String creatorId;
+
+    @ApiModelProperty(value = "创建时间")
+    private Date created;
+
+    @ApiModelProperty(value = "最后修改人ID")
+    private String changerId;
+
+    @ApiModelProperty(value = "修改时间")
+    private Date modified;
+}

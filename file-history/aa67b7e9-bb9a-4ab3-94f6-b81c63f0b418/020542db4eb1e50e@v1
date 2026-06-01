@@ -1,0 +1,141 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+import com.google.common.collect.Lists;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.DateModuleData;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 线索统计VO
+ *
+ * @author jia ting shuai
+ * @email xunmu.jts@raycloud.com
+ * @date: 2020/7/22
+ */
+public class SaleClueStatisticsVO extends HomeStatisticsVO {
+
+    /**
+     * 新增线索数
+     */
+    private Integer addClueCount = 0;
+
+    /**
+     * 新增并跟进线索数
+     */
+    private Integer addKrClueCount = 0;
+
+    /**
+     * 新增并转化线索数
+     */
+    private Integer addConversionClueCount = 0;
+
+    /**
+     * 新增并成交线索数
+     */
+    private Integer addDealClueCount = 0;
+
+    /**
+     * 新增线索跟进率
+     */
+    private BigDecimal addClueKrRate = BigDecimal.ZERO;
+
+    /**
+     * 新增线索转化率
+     */
+    private BigDecimal addClueConversionRate = BigDecimal.ZERO;
+
+    /**
+     * 新增线索成交率
+     */
+    private BigDecimal addClueDealRate = BigDecimal.ZERO;
+
+    /**
+     * 新增线索数-按日期分组数据
+     */
+    private List<DateModuleData> addClueList = Lists.newArrayList();
+
+    /**
+     * 新增并转化线索数-按日期分组数据
+     */
+    private List<DateModuleData> addConversionClueList = Lists.newArrayList();
+
+    public Integer getAddClueCount() {
+        return addClueCount;
+    }
+
+    public void setAddClueCount(Integer addClueCount) {
+        this.addClueCount = addClueCount;
+    }
+
+    public Integer getAddKrClueCount() {
+        return addKrClueCount;
+    }
+
+    public void setAddKrClueCount(Integer addKrClueCount) {
+        this.addKrClueCount = addKrClueCount;
+    }
+
+    public Integer getAddConversionClueCount() {
+        return addConversionClueCount;
+    }
+
+    public void setAddConversionClueCount(Integer addConversionClueCount) {
+        this.addConversionClueCount = addConversionClueCount;
+    }
+
+    public Integer getAddDealClueCount() {
+        return addDealClueCount;
+    }
+
+    public void setAddDealClueCount(Integer addDealClueCount) {
+        this.addDealClueCount = addDealClueCount;
+    }
+
+    public BigDecimal getAddClueKrRate() {
+        return addClueKrRate;
+    }
+
+    public void setAddClueKrRate(BigDecimal addClueKrRate) {
+        this.addClueKrRate = addClueKrRate;
+    }
+
+    public BigDecimal getAddClueConversionRate() {
+        return addClueConversionRate;
+    }
+
+    public void setAddClueConversionRate(BigDecimal addClueConversionRate) {
+        this.addClueConversionRate = addClueConversionRate;
+    }
+
+    public BigDecimal getAddClueDealRate() {
+        return addClueDealRate;
+    }
+
+    public void setAddClueDealRate(BigDecimal addClueDealRate) {
+        this.addClueDealRate = addClueDealRate;
+    }
+
+    public List<DateModuleData> getAddClueList() {
+        return addClueList;
+    }
+
+    public void setAddClueList(List<DateModuleData> addClueList) {
+        this.addClueList = addClueList;
+    }
+
+    @Override
+    public String toString() {
+        return "SaleClueStatisticsVO{" + "addClueCount=" + addClueCount + ", addKrClueCount=" + addKrClueCount + ", addConversionClueCount=" + addConversionClueCount + ", addDealClueCount=" + addDealClueCount + ", addClueKrRate=" + addClueKrRate + ", addClueConversionRate=" + addClueConversionRate + ", addClueDealRate=" + addClueDealRate + ", addClueList=" + addClueList + ", addConversionClueList=" + addConversionClueList + '}';
+    }
+
+    public List<DateModuleData> getAddConversionClueList() {
+        return addConversionClueList;
+    }
+
+    public void setAddConversionClueList(List<DateModuleData> addConversionClueList) {
+        this.addConversionClueList = addConversionClueList;
+    }
+
+
+}

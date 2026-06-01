@@ -1,0 +1,220 @@
+package com.raycloud.ding.form.engine.module.field.dao;
+
+import com.google.common.collect.Maps;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+
+import com.raycloud.ding.form.engine.module.field.pojo.BusinessDeployAutoNumber;
+import com.raycloud.ding.form.engine.module.field.query.BusinessDeployAutoNumberQuery;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import com.raycloud.yc.eco.ding.app.com.common.dao.adapter.SqlSessionMapClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.sql.SQLException;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author guanhuijun
+ */
+
+@Repository
+public class BusinessDeployAutoNumberDao {
+
+    private static Logger logger = LoggerFactory.getLogger(BusinessDeployAutoNumberDao.class);
+
+    @Autowired
+    private SqlSessionMapClient sqlSessionMapClient;
+
+    /**
+     * 新增数据
+     *
+     * @return
+     * @throws SQLException
+     */
+    public Long addBusinessDeployAutoNumber(String corpId, BusinessDeployAutoNumber record) throws ParameterException, SQLException {
+        record.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        int insert = sqlSessionMapClient.insert("BusinessDeployAutoNumber.insertBusinessDeployAutoNumber", record);
+        if (insert > 0) {
+            return record.getId();
+        }
+        return -1L;
+    }
+
+    public Integer batchAddBusinessDeployAutoNumber(String corpId, List<BusinessDeployAutoNumber> records) throws SQLException, ParameterException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        params.put("list", records);
+        return sqlSessionMapClient.insert("BusinessDeployAutoNumber.batchInsertBusinessDeployAutoNumber", params);
+    }
+
+    /**
+     * 新增数据(重复后更新)
+     *
+     * @return
+     * @throws SQLException
+     */
+    public void addUpdBusinessDeployAutoNumber(String corpId, BusinessDeployAutoNumber record) throws ParameterException, SQLException {
+        record.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        sqlSessionMapClient.insert("BusinessDeployAutoNumber.insertUpdateBusinessDeployAutoNumber", record);
+    }
+
+    /**
+     * 根据主键查找
+     *
+     * @throws SQLException
+     */
+    public BusinessDeployAutoNumber getBusinessDeployAutoNumberByKey(Long id, String corpId) throws ParameterException, SQLException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("id", id);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        return sqlSessionMapClient.queryForObject("BusinessDeployAutoNumber.getBusinessDeployAutoNumberByKey", params);
+    }
+
+    /**
+     * 根据主键删除
+     *
+     * @return
+     * @throws SQLException
+     */
+    public Integer deleteByKey(Long id, String corpId) throws ParameterException, SQLException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("id", id);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        return sqlSessionMapClient.delete("BusinessDeployAutoNumber.deleteByKey", params);
+    }
+
+    public Integer deleteByDeployIds(String corpId, List<String> deployIds) throws ParameterException, SQLException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        params.put("deployIds", deployIds);
+        return sqlSessionMapClient.delete("BusinessDeployAutoNumber.deleteByDeployIds", params);
+    }
+
+    /**
+     * 根据主键删除
+     *
+     * @return
+     * @throws SQLException
+     */
+    public Integer deleteByCorpDeploy(String corpId, String deployId) throws ParameterException, SQLException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("deployId", deployId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        return sqlSessionMapClient.delete("BusinessDeployAutoNumber.deleteByCorpDeploy", params);
+    }
+
+    /**
+     * 根据主键更新
+     *
+     * @return
+     * @throws SQLException
+     */
+    public Integer updateBusinessDeployAutoNumberByKey(String corpId, BusinessDeployAutoNumber record) throws ParameterException, SQLException {
+        record.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        return sqlSessionMapClient.update("BusinessDeployAutoNumber.updateBusinessDeployAutoNumberByKey", record);
+    }
+
+    /**
+     * 根据主键更新
+     *
+     * @return
+     * @throws SQLException
+     */
+    public Integer updateBusinessDeployMaxAutoNumberByKey(String corpId, BusinessDeployAutoNumber record) throws ParameterException, SQLException {
+        record.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        return sqlSessionMapClient.update("BusinessDeployAutoNumber.updateBusinessDeployMaxAutoNumberByKey", record);
+    }
+
+    /**
+     * 按条件分页查询
+     *
+     * @param query
+     * @return
+     */
+    public Result<BusinessDeployAutoNumber> getBusinessDeployAutoNumberListWithPage(BusinessDeployAutoNumberQuery query) throws SQLException {
+        Result<BusinessDeployAutoNumber> rs = new Result<BusinessDeployAutoNumber>();
+        Map<String, Object> params = query.getParams();
+        Integer count = sqlSessionMapClient.queryForObject("BusinessDeployAutoNumber.getBusinessDeployAutoNumberListCount", params);
+        rs.setCount(count);
+        if (count <= 0) {
+            return rs;
+        }
+        try {
+            rs.setList(getBusinessDeployAutoNumberList(params, "BusinessDeployAutoNumber.getBusinessDeployAutoNumberListWithPage"));
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+        }
+        return rs;
+    }
+
+    /**
+     * 按条件查询
+     *
+     * @param query
+     * @return
+     */
+    public List<BusinessDeployAutoNumber> getBusinessDeployAutoNumberList(BusinessDeployAutoNumberQuery query) throws SQLException {
+        return getBusinessDeployAutoNumberList(query.getParams(), "BusinessDeployAutoNumber.getBusinessDeployAutoNumberList");
+    }
+
+    public List<BusinessDeployAutoNumber> getBusinessDeployAutoNumberListByDeployIds(String corpId, List<String> deployIds) throws SQLException, ParameterException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        params.put("deployIds", deployIds);
+        return sqlSessionMapClient.queryForList("BusinessDeployAutoNumber.getBusinessDeployAutoNumberListByDeployIds", params);
+    }
+
+    /**
+     * 查询最大编号记录
+     *
+     * @return
+     * @throws SQLException
+     */
+    public BusinessDeployAutoNumber findBusinessDeployAutoNumberMax(
+            String corpId, String deployId, String fieldName, String prefix, String postfix,
+            Integer minLength, Integer startNumber, Date recalcStart) throws ParameterException, SQLException {
+        // 参数组装
+        Map<String, Object> params = Maps.newHashMap();
+        // 企业ID
+        params.put("corpId", corpId);
+        // 分表ID
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_64));
+        // 业务对象ID
+        params.put("deployId", deployId);
+        // 字段名称
+        params.put("fieldName", fieldName);
+        // 前缀
+        params.put("prefix", prefix);
+        // 后缀
+        params.put("postfix", postfix);
+        // 编号位数
+        params.put("minLength", minLength);
+        // 起始数字
+        params.put("startNumber", startNumber);
+        // 重算起始时间
+        params.put("recalcStart", recalcStart);
+        // 查询最大编号
+        return sqlSessionMapClient.queryForObject("BusinessDeployAutoNumber.findBusinessDeployAutoNumberMax", params);
+    }
+
+    /**
+     * 按条件查询
+     *
+     * @param params
+     * @param statementName
+     * @return
+     * @throws SQLException
+     */
+    private List<BusinessDeployAutoNumber> getBusinessDeployAutoNumberList(Map<String, Object> params, String statementName) throws SQLException {
+        return sqlSessionMapClient.queryForList(statementName, params);
+    }
+}

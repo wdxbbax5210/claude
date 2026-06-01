@@ -1,0 +1,21 @@
+package com.raycloud.yc.eco.ding.mcp.web.model.request;
+
+import com.raycloud.yc.eco.ding.mcp.tool.common.request.BaseParams;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * MCP API Key 列表查询请求参数
+ */
+@Getter
+@Setter
+@ApiModel
+public class McpApiKeyListReq extends BaseParams {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "API Key 状态筛选：1=启用，0=禁用")
+    private Integer status;
+}

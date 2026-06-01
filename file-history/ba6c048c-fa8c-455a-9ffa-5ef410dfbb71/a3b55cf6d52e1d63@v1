@@ -1,0 +1,56 @@
+package com.raycloud.yc.eco.ding.app.sr.report.handler.impl;
+
+import com.raycloud.ding.schedule.task.client.crm.report.enums.UserType;
+import com.raycloud.ding.schedule.task.client.crm.report.rsp.FlowInstanceStatisticsDataResponse;
+import com.raycloud.yc.eco.ding.app.com.common.enums.DateFormat;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+import com.raycloud.yc.eco.ding.app.sr.report.service.FlowInstanceStaticsService;
+import com.raycloud.yc.eco.ding.app.sr.report.vo.response.FlowInstanceStatisticsVO;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * 审批实例首页报表处理器
+ */
+@Component
+public class FlowInstanceHomeReportHandler extends AbsHomeReportHandler<FlowInstanceStatisticsVO> {
+
+    @Autowired
+    private FlowInstanceStaticsService instanceStaticsService;
+
+    @Override
+    public HomeIntelRptId reportId() {
+        return HomeIntelRptId.CREATE_FLOW_INSTANCE;
+    }
+
+    @Override
+    public Class<FlowInstanceStatisticsVO> voClass() {
+        return FlowInstanceStatisticsVO.class;
+    }
+
+    @Override
+    protected FlowInstanceStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                          Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                          HomeStatisticsRequest request) throws Exception {
+        // 查询审批实例统计数据
+        FlowInstanceStatisticsDataResponse response = instanceStaticsService.findStatistics(userInfo, corpId, userIds,
+                UserType.CHARGER.getKey(), dateFrom, dateTo, groupByDateType.getFormat(), request.getDimensionId());
+        // 创建VO
+        FlowInstanceStatisticsVO vo = new FlowInstanceStatisticsVO();
+        // 响应不为空
+        if (Objects.nonNull(response) && Objects.nonNull(response.getResults())) {
+            // 复制属性
+            BeanUtils.copyProperties(response.getResults(), vo);
+        }
+        // 返回结果
+        return vo;
+    }
+}

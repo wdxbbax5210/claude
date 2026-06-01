@@ -1,0 +1,171 @@
+package com.raycloud.yc.eco.ding.app.sale.order.service;
+
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.dic.sys.FlowStatus;
+import com.raycloud.ding.form.engine.module.dic.sys.InvalidStatus;
+import com.raycloud.ding.form.engine.module.dic.sys.OutStorehouseStatus;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.OrderInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.ons.enums.ParticularSynPurchaseDemandAction;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrder;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrderSO;
+import com.raycloud.yc.eco.ding.app.sale.order.query.CorpSaleOrderQuery;
+import org.apache.commons.lang3.tuple.Pair;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+public interface SaleOrderDataService {
+
+    /**
+     * 查询合同订单
+     *
+     * @return
+     */
+    CorpSaleOrder findSaleOrder(String corpId, Long customerId, String orderNumber);
+
+    /**
+     * 查询合同订单
+     *
+     * @return
+     */
+    CorpSaleOrder getCorpSaleOrder(String corpId, Long id);
+
+    CorpSaleOrderSO getCorpSaleOrderSO(String corpId, Long id) throws ParameterException;
+
+    /**
+     * 查询列表(单表)
+     *
+     * @return
+     */
+    List<CorpSaleOrder> querySaleOrderList(String corpId, List<Long> saleOrderIds, Long customerId, Long dimensionId, String orderNumber, Long excludeSaleOrderId, FlowStatus flowStatus, InvalidStatus invalidStatus);
+
+    /**
+     * 查询列表(单表)
+     *
+     * @return
+     */
+    List<CorpSaleOrder> querySaleOrderList(String corpId, List<Long> saleOrderIds, Long customerId, Long dimensionId, String orderNumber, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo, Integer page, Integer pageSize);
+
+    /**
+     * 查询列表(单表)
+     *
+     * @return
+     */
+    List<CorpSaleOrder> querySaleOrderList(String corpId, List<Long> saleOrderIds, Long customerId, Long dimensionId, String orderNumber, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo, Date orderBeginDateFrom, Date orderBeginDateTo, Date orderEndDateFrom, Date orderEndDateTo, Integer page, Integer pageSize);
+
+    /**
+     * 查询列表(单表)
+     *
+     * @return
+     */
+    List<CorpSaleOrder> querySaleOrderList(String corpId, String[] saleOrderIds);
+
+    /**
+     * 查询列表名称
+     */
+    List<CorpSaleOrder> querySaleOrderListSearchName(String corpId, String[] saleOrderIds);
+
+    /**
+     * 查询记录数(单表)
+     *
+     * @return
+     */
+    Integer querySaleOrderCount(String corpId, Long customerId, String orderNumber, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo);
+
+    /**
+     * 查询列表(关联表)
+     *
+     * @return
+     */
+    List<CorpSaleOrderSO> queryCorpSaleOrderList(String corpId, Long customerId, String orderNumber, List<Long> relationIds, Long excludeSaleOrderId, FlowStatus flowStatus, InvalidStatus invalidStatus);
+
+
+    List<CorpSaleOrderSO> queryCorpSaleOrderList(String corpId, FlowStatus flowStatus);
+
+    /**
+     * 查询列表(关联表)
+     *
+     * @return
+     */
+    List<CorpSaleOrderSO> queryCorpSaleOrderList(String corpId, Long customerId, String orderNumber, List<Long> relationIds, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo);
+
+
+    List<CorpSaleOrderSO> queryCorpSaleOrderList(String corpId, List<Long> idList);
+
+
+    List<CorpSaleOrderSO> queryCorpSaleOrderList(CorpSaleOrderQuery query);
+
+    List<CorpSaleOrderSO> queryCorpSaleOrderListWithPage(CorpSaleOrderQuery query);
+
+    /**
+     * 判断是否存在引用的仓库
+     *
+     * @param corpId      企业id
+     * @param warehouseId 仓库id
+     * @return
+     */
+    List<CorpSaleOrder> getWarehouseOrderList(String corpId, Long warehouseId);
+
+    /**
+     * 更新合同订单的出库状态
+     *
+     * @return
+     */
+    void updateSaleOrderOutStorehouseStatus(String corpId, Long saleOrderId, OutStorehouseStatus outStorehouseStatus) throws ParameterException;
+
+    /**
+     * 批量更新负责人所属部门
+     *
+     * @return
+     */
+    void batchUpdateSaleOrderChargerDepartment(String corpId, String chargerId, String[] chargerDepartmentIds) throws ParameterException;
+
+    CorpSaleOrderSO getReturnPaymentAmount(String corpId, CorpSaleOrderSO saleOrder, List<String> flowStatus) throws ParameterException;
+
+    BigDecimal notCollectAmount(String corpId, List<Map<String, Object>> saleOrderSOs);
+
+    Pair<Boolean, String> saleOrderPerssion(CorpUserInfo userInfo, CorpSaleOrderSO saleOrder) throws ParameterException;
+
+    List<CorpSaleOrder> queryCorpSaleOrderListPlus(List<OrderInfo> filter);
+
+    /**
+     * 同步需求池
+     *
+     * @param corpId
+     * @param saleOrderId
+     * @return
+     * @throws ParameterException
+     */
+    Integer synPurchaseDemand(String corpId, Long saleOrderId, ParticularSynPurchaseDemandAction action) throws ParameterException;
+
+    /**
+     * 专门用于历史数据同步###仅会调用一次，即上线的时候会调用一下，将历史数据处理一遍就完事了
+     *
+     * @param corpId
+     * @return
+     * @throws ParameterException
+     */
+    Integer historyDataSynPurchaseDemand(String corpId) throws ParameterException;
+
+    /**
+     * 客户关联的审批状态为「审批通过」的合同订单，计算「合同订单金额」累计值
+     *
+     * @param corpId
+     * @param customerId
+     * @return
+     */
+    BigDecimal querySaleOrderAmount(String corpId, Long customerId);
+
+    /**
+     * 查询客户成交状态
+     *
+     * @param corpId
+     * @param customerId
+     * @return
+     */
+    String getCustomerSignStatus(String corpId, Long customerId);
+}

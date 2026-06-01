@@ -1,0 +1,160 @@
+package com.raycloud.yc.eco.ding.app.project.service.impl;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.project.dao.CorpProjectBasicDao;
+import com.raycloud.yc.eco.ding.app.sr.project.pojo.CorpProject;
+import com.raycloud.yc.eco.ding.app.project.query.CorpProjectBasicQuery;
+import com.raycloud.yc.eco.ding.app.project.service.CorpProjectBasicService;
+import org.apache.commons.collections.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 项目基础服务实现（MySQL）
+ * 提供标准CRUD操作，统一异常处理和日志记录
+ *
+ * 设计思路：
+ * - 异常捕获：所有DAO异常统一捕获，记录日志后返回默认值
+ * - 日志规范：错误日志包含corpId等上下文参数，便于问题定位
+ * - 返回值约定：失败返回-1/-1L/null/空列表，由调用方判断
+ *
+ * @author 管辉俊
+ */
+@Service("CorpProjectBasicService")
+public class CorpProjectBasicServiceImpl implements CorpProjectBasicService {
+
+    private static Logger logger = LoggerFactory.getLogger(CorpProjectBasicServiceImpl.class);
+
+    @Resource
+    private CorpProjectBasicDao corpProjectBasicDao;
+
+    @Override
+    public Long insertSingleBean(String corpId, CorpProject project) {
+        try {
+            return corpProjectBasicDao.insertSingleBean(corpId, project);
+        } catch (Exception e) {
+            // 数据库操作异常时记录日志并返回失败标识
+            logger.warn("新增项目失败: corpId={}, error={}", corpId, e.getMessage());
+        }
+        return -1L;
+    }
+
+    @Override
+    public CorpProject querySingleBeanByKey(String corpId, Long id) {
+        try {
+            return corpProjectBasicDao.querySingleBeanByKey(corpId, id);
+        } catch (Exception e) {
+            // 查询异常时记录日志并返回null
+            logger.warn("查询项目失败: corpId={}, id={}, error={}", corpId, id, e.getMessage());
+        }
+        return null;
+    }
+
+    @Override
+    public List<CorpProject> querySingleBeanByKeys(String corpId, List<Long> ids) {
+        // 空列表时直接返回空列表
+        if (CollectionUtils.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        try {
+            return corpProjectBasicDao.querySingleBeanByKeys(corpId, ids);
+        } catch (Exception e) {
+            // 批量查询异常时记录日志并返回空列表
+            logger.warn("批量查询项目失败: corpId={}, ids={}, error={}", corpId, ids, e.getMessage());
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Integer deleteSingleBeanByKey(String corpId, Long id) {
+        try {
+            return corpProjectBasicDao.deleteSingleBeanByKey(corpId, id);
+        } catch (Exception e) {
+            // 删除异常时记录日志并返回失败标识
+            logger.warn("删除项目失败: corpId={}, id={}, error={}", corpId, id, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteSingleBeanByKeys(String corpId, List<Long> ids) {
+        // 空列表时直接返回失败
+        if (CollectionUtils.isEmpty(ids)) {
+            return -1;
+        }
+        try {
+            return corpProjectBasicDao.deleteSingleBeanByKeys(corpId, ids);
+        } catch (Exception e) {
+            // 批量删除异常时记录日志并返回失败标识
+            logger.warn("批量删除项目失败: corpId={}, ids={}, error={}", corpId, ids, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteSingleBeanByCorpId(String corpId) {
+        try {
+            return corpProjectBasicDao.deleteSingleBeanByCorpId(corpId);
+        } catch (Exception e) {
+            // 企业删除异常时记录日志并返回失败标识
+            logger.warn("按企业删除项目失败: corpId={}, error={}", corpId, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer updateSingleBeanByKey(String corpId, CorpProject project) {
+        try {
+            return corpProjectBasicDao.updateSingleBeanByKey(corpId, project);
+        } catch (Exception e) {
+            // 更新异常时记录日志并返回失败标识
+            logger.warn("更新项目失败: corpId={}, id={}, error={}", corpId, project.getId(), e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Result<CorpProject> querySingleBeanListWithPage(CorpProjectBasicQuery query) {
+        Result<CorpProject> rs = null;
+        try {
+            rs = corpProjectBasicDao.querySingleBeanListWithPage(query);
+            // 查询失败时记录错误日志
+            if (null == rs || !rs.isSuccess()) {
+                logger.warn("分页查询项目失败: corpId={}, errorMsg={}",
+                        query.getCorpId(), null == rs ? "result is null" : rs.getErrorMsg());
+            }
+        } catch (SQLException e) {
+            // SQL异常时记录日志
+            logger.warn("分页查询项目异常: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return rs;
+    }
+
+    @Override
+    public List<CorpProject> querySingleBeanList(CorpProjectBasicQuery query) {
+        try {
+            return corpProjectBasicDao.querySingleBeanList(query);
+        } catch (SQLException e) {
+            // 查询异常时记录日志并返回空列表
+            logger.warn("查询项目列表失败: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Long querySingleBeanListCount(CorpProjectBasicQuery query) {
+        try {
+            return (long) corpProjectBasicDao.querySingleBeanListCount(query);
+        } catch (SQLException e) {
+            // 查询异常时记录日志并返回失败标识
+            logger.warn("查询项目总数失败: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return -1L;
+    }
+}

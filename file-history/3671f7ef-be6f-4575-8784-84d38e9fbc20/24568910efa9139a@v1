@@ -1,0 +1,85 @@
+package com.raycloud.yc.eco.ding.app.visit.plan.dao;
+
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import com.raycloud.yc.eco.ding.app.visit.plan.pojo.CorpVisitPlanSO;
+import com.raycloud.yc.eco.ding.app.com.common.dao.adapter.PgSqlSessionMapClient;
+import org.springframework.stereotype.Repository;
+
+import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 拜访计划基础DAO（PostgreSQL）
+ * 提供标准CRUD操作，支持批量插入和选择性更新
+ * <p>
+ * 设计思路：
+ * - 分表策略：使用CORP_SHARING_32，基于corpId定位表
+ * - sqlId命名：遵循fullBean前缀规范（PostgreSQL标准），sqlId带pg_前缀
+ * - 批量操作：batchInsert用于数据同步，ON CONFLICT处理重复插入
+ * - 选择性更新：updateFullBeanByKey支持selective参数控制更新策略
+ *
+ * @author 管辉俊
+ */
+@Repository("CorpVisitPlanBasicPGDao")
+public class CorpVisitPlanBasicPGDao {
+
+    @Resource
+    private PgSqlSessionMapClient pgSqlSessionMapClient;
+
+    /**
+     * 新增拜访计划（PostgreSQL）
+     * 使用ON CONFLICT处理重复插入
+     *
+     * @param corpId 企业ID，用于分表定位
+     * @param record 拜访计划实体（SO扩展版）
+     * @return 插入成功返回记录ID，冲突或失败返回-1L
+     */
+    public Long insertFullBeanByKey(String corpId, CorpVisitPlanSO record) throws Exception {
+        record.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        int insert = pgSqlSessionMapClient.insert("CorpVisitPlanBasicPG.pg_insertFullBeanByKey", record);
+        if (insert > 0) {
+            return record.getId();
+        }
+        return -1L;
+    }
+
+    /**
+     * 批量新增拜访计划（PostgreSQL）
+     * 适合数据同步和迁移场景，使用ON CONFLICT处理重复
+     *
+     * @param corpId 企业ID，用于分表定位
+     * @param list   拜访计划列表（SO扩展版）
+     */
+    public void batchInsertFullBeanByKey(String corpId, List<CorpVisitPlanSO> list) throws Exception {
+        if (list == null || list.isEmpty()) {
+            return;
+        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        params.put("list", list);
+        pgSqlSessionMapClient.insert("CorpVisitPlanBasicPG.pg_batchInsertFullBeanByKey", params);
+    }
+
+    /**
+     * 根据主键更新拜访计划（PostgreSQL）
+     * 通过selective参数控制更新策略：
+     * - selective=true：仅更新非null字段
+     * - selective=false：全量更新，null值字段也会被更新
+     *
+     * @param selective 是否选择性更新
+     * @param corpId    企业ID
+     * @param record    拜访计划实体（SO扩展版）
+     * @return 更新成功返回影响行数，异常返回-1
+     */
+    public Integer updateFullBeanByKey(boolean selective, String corpId, CorpVisitPlanSO record) throws Exception {
+        Map<String, Object> params = new HashMap<>();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        params.put("selective", selective);
+        params.put("record", record);
+        return pgSqlSessionMapClient.update("CorpVisitPlanBasicPG.pg_updateFullBeanByKey", params);
+    }
+}

@@ -1,0 +1,102 @@
+package com.raycloud.yc.eco.ding.app.contactor.service;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.contactor.pojo.CorpContactor;
+import com.raycloud.yc.eco.ding.app.contactor.query.CorpContactorBasicQuery;
+
+import java.util.List;
+
+/**
+ * 联系人基础服务接口（MySQL）
+ * 提供标准CRUD操作，统一异常处理和日志记录
+ *
+ * @author 管辉俊
+ */
+public interface CorpContactorBasicService {
+
+    /**
+     * 新增联系人
+     *
+     * @param corpId   企业ID，用于分表和权限校验
+     * @param contactor 联系人实体
+     * @return 插入成功返回记录ID，失败返回-1L
+     */
+    Long insertSingleBean(String corpId, CorpContactor contactor);
+
+    /**
+     * 根据主键查询联系人
+     *
+     * @param corpId 企业ID
+     * @param id     记录主键ID
+     * @return 联系人实体，不存在返回null
+     */
+    CorpContactor querySingleBeanByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量查询联系人
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表
+     * @return 联系人列表，不存在返回空列表
+     */
+    List<CorpContactor> querySingleBeanByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据主键删除联系人
+     *
+     * @param corpId 企业ID
+     * @param id     记录主键ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量删除联系人
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表，空列表返回-1
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据企业删除所有联系人
+     *
+     * @param corpId 企业ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByCorpId(String corpId);
+
+    /**
+     * 根据主键更新联系人
+     *
+     * @param corpId   企业ID
+     * @param contactor 联系人实体
+     * @return 更新成功返回影响行数，异常返回-1
+     */
+    Integer updateSingleBeanByKey(String corpId, CorpContactor contactor);
+
+    /**
+     * 分页查询联系人
+     *
+     * @param query 查询条件对象
+     * @return 分页结果对象，包含记录列表和总数
+     */
+    Result<CorpContactor> querySingleBeanListWithPage(CorpContactorBasicQuery query);
+
+    /**
+     * 查询联系人列表
+     *
+     * @param query 查询条件对象
+     * @return 联系人列表，无数据返回空列表
+     */
+    List<CorpContactor> querySingleBeanList(CorpContactorBasicQuery query);
+
+    /**
+     * 查询联系人总数
+     *
+     * @param query 查询条件对象
+     * @return 记录总数，异常返回-1L
+     */
+    Long querySingleBeanListCount(CorpContactorBasicQuery query);
+}

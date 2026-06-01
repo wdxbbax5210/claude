@@ -1,0 +1,765 @@
+# 首页报表查询队列优化 - 开发 Spec
+
+> 基于 `docs/2026-05-25-首页报表查询队列优化设计.md`，结合代码分析后的开发规格说明
+
+---
+
+## 一、目标
+
+将首页 12 张报表接口从"同步查询 + 30 分钟固定缓存"改造为"reqId 请求合并 + 异步查询 + 短缓存"模式，解决：
+- 同企业多用户重复查询相同报表
+- 缓存雪崩风险（固定 TTL 同时过期）
+- 同步查询阻塞 Tomcat 线程
+- 无请求去重
+
+---
+
+## 二、现有代码结构
+
+### 2.1 核心文件
+
+| 文件 | 路径 | 改动类型 |
+|------|------|---------|
+| AbsHomeReportHandler | `appsr-report/.../handler/AbsHomeReportHandler.java` | **修改** |
+| HomeStatisticsVO | `appsr-report/.../vo/response/HomeStatisticsVO.java` | **修改** |
+| HomeStatisticsRequest | `appsr-report-data/.../model/request/HomeStatisticsRequest.java` | **不变** |
+| HomeStatisticsServiceImpl | `appsr-report/.../service/impl/HomeStatisticsServiceImpl.java` | **不变** |
+| HomeReportHandlerFactory | `appsr-report/.../handler/HomeReportHandlerFactory.java` | **不变** |
+| HomeStatisticsController | `appsr-report/.../controller/HomeStatisticsController.java` | **不变** |
+| CacheService | `dingcrm-commons/.../cache/CacheService.java`（外部依赖） | **不变** |
+| 13 个 Handler 子类 | `appsr-report/.../handler/impl/*.java` | **不变** |
+
+### 2.2 关键依赖确认
+
+| 依赖 | 状态 | 说明 |
+|------|------|------|
+| `CacheService.add(key, value, expire)` | **已确认存在** | Memcached 原子 set-if-not-exists，返回 boolean |
+| `CacheService.get(key)` | 已有 | 返回 Serializable |
+| `CacheService.put(key, value, expire)` | 已有 | 覆盖写入 |
+| `CacheService.delete(key)` | 已有 | 删除缓存 |
+| `MD5Utils.md5(input)` | 已有 | `com.raycloud.ding.commons.model.utils.MD5Utils` |
+
+### 2.3 CacheService.add() 方法签名
+
+```java
+// CacheService 接口（dingcrm-commons）
+boolean add(String key, Serializable value, int expire)
+    throws InterruptedException, MemcachedException, TimeoutException;
+
+// 实现：DingOcsCacheService
+public boolean add(String key, Serializable value, int expire)
+    throws InterruptedException, MemcachedException, TimeoutException {
+    return this.memcachedClient.add(this.namespace + "_" + key, expire, value);
+}
+```
+
+---
+
+## 三、新增文件
+
+### 3.1 LoadingCode 枚举
+
+**路径**: `appsr-report-data/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/model/enums/LoadingCode.java`
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.model.enums;
+
+public enum LoadingCode {
+
+    LOADED(0),
+    LOADING(1),
+    FAILED(2);
+
+    private final int code;
+
+    LoadingCode(int code) {
+        this.code = code;
+    }
+
+    public int getCode() {
+        return code;
+    }
+}
+```
+
+**放在 `appsr-report-data` 模块**：因为 `HomeStatisticsVO` 在 `appsr-report` 模块中引用此枚举，而 `appsr-report` 依赖 `appsr-report-data`。枚举作为模型定义放在 data 层符合项目分层规范。
+
+### 3.2 HomeReportCachePreheator
+
+**路径**: `appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/cache/HomeReportCachePreheator.java`
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.service.cache;
+
+import com.raycloud.yc.eco.ding.app.com.common.cache.CacheService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.io.Serializable;
+import java.util.concurrent.Callable;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@Service
+public class HomeReportCachePreheator {
+
+    private static final Logger logger = LoggerFactory.getLogger(HomeReportCachePreheator.class);
+
+    private static final String RESULT_PREFIX = "home_rpt_result:";
+    private static final String LOADING_PREFIX = "home_rpt_loading:";
+    private static final String FAIL_PREFIX = "home_rpt_fail:";
+
+    private static final int BASE_TTL_SECONDS = 300;
+    private static final int JITTER_SECONDS = 120;
+    private static final int FAIL_TTL_SECONDS = 60;
+    private static final int LOADING_TTL_SECONDS = 90;
+
+    @Autowired
+    private CacheService cacheService;
+
+    private final ThreadPoolExecutor queryPool = new ThreadPoolExecutor(
+            10, 30, 60L, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<Runnable>(500),
+            new HomeReportThreadFactory("home-rpt-query"),
+            new ThreadPoolExecutor.CallerRunsPolicy()
+    );
+
+    /**
+     * 提交异步查询任务
+     *
+     * @param corpId      企业ID
+     * @param reqId       请求ID
+     * @param dataFetcher 数据获取函数
+     */
+    public void submitQuery(String corpId, String reqId, Callable<Serializable> dataFetcher) {
+        queryPool.submit(new QueryTask(corpId, reqId, dataFetcher));
+    }
+
+    /**
+     * 异步查询任务
+     */
+    private class QueryTask implements Runnable {
+
+        private final String corpId;
+        private final String reqId;
+        private final Callable<Serializable> dataFetcher;
+
+        QueryTask(String corpId, String reqId, Callable<Serializable> dataFetcher) {
+            this.corpId = corpId;
+            this.reqId = reqId;
+            this.dataFetcher = dataFetcher;
+        }
+
+        @Override
+        public void run() {
+            String resultKey = RESULT_PREFIX + corpId + ":" + reqId;
+            String loadingKey = LOADING_PREFIX + corpId + ":" + reqId;
+            String failKey = FAIL_PREFIX + corpId + ":" + reqId;
+            try {
+                Serializable data = dataFetcher.call();
+                int ttl = BASE_TTL_SECONDS + ThreadLocalRandom.current().nextInt(JITTER_SECONDS);
+                cacheService.put(resultKey, data, ttl);
+                logger.info("报表查询完成: corpId={}, reqId={}, ttl={}s", corpId, reqId, ttl);
+            } catch (Exception e) {
+                logger.error("报表查询失败: corpId={}, reqId={}", corpId, reqId, e);
+                try {
+                    cacheService.put(failKey, "1", FAIL_TTL_SECONDS);
+                } catch (Exception ignored) {
+                    logger.warn("写入失败标记异常: corpId={}, reqId={}", corpId, reqId, ignored);
+                }
+            } finally {
+                try {
+                    cacheService.delete(loadingKey);
+                } catch (Exception ignored) {
+                    logger.warn("删除加载标记异常: corpId={}, reqId={}", corpId, reqId, ignored);
+                }
+            }
+        }
+    }
+
+    /**
+     * 自定义线程工厂
+     */
+    private static class HomeReportThreadFactory implements ThreadFactory {
+
+        private final AtomicInteger threadNumber = new AtomicInteger(1);
+        private final String namePrefix;
+
+        HomeReportThreadFactory(String namePrefix) {
+            this.namePrefix = namePrefix;
+        }
+
+        @Override
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r, namePrefix + "-" + threadNumber.getAndIncrement());
+            t.setDaemon(true);
+            if (t.getPriority() != Thread.NORM_PRIORITY) {
+                t.setPriority(Thread.NORM_PRIORITY);
+            }
+            return t;
+        }
+    }
+}
+```
+
+**设计说明**：
+
+- **线程池参数**：核心 10、最大 30、队列 500、CallerRunsPolicy 降级
+- **自定义 ThreadFactory**：线程命名 `home-rpt-query-{N}`，daemon 线程不阻止 JVM 关闭
+- **CallerRunsPolicy**：队列满时由调用线程（Tomcat 线程）执行，不丢弃任务，冷启动时自然降级
+- **TTL 随机抖动**：300s + random(0~120s)，防止缓存雪崩
+- **异常处理**：查询失败写 fail 标记（60s），finally 清理 loading 标记
+
+---
+
+## 四、修改文件
+
+### 4.1 HomeStatisticsVO 扩展
+
+**路径**: `appsr-report/.../vo/response/HomeStatisticsVO.java`
+
+新增三个字段：
+
+```java
+/** 是否正在加载 */
+private Boolean loading;
+
+/** 加载状态码：0=已加载，1=加载中，2=失败 */
+private Integer loadingCode;
+
+/** 当前请求的 reqId */
+private String reqId;
+```
+
+完整改动后的 HomeStatisticsVO：
+
+```java
+@Setter
+@Getter
+@ApiModel("首页统计返回数据")
+public class HomeStatisticsVO implements Serializable {
+
+    private static final long serialVersionUID = -4111115079719664188L;
+
+    @ApiModelProperty(value = "数据刷新时间")
+    private Date updateTime;
+
+    @ApiModelProperty(value = "是否正在加载")
+    private Boolean loading;
+
+    @ApiModelProperty(value = "加载状态码：0=已加载，1=加载中，2=失败")
+    private Integer loadingCode;
+
+    @ApiModelProperty(value = "当前请求的reqId")
+    private String reqId;
+}
+```
+
+### 4.2 AbsHomeReportHandler.doExecute() 改造
+
+**路径**: `appsr-report/.../handler/AbsHomeReportHandler.java`
+
+#### 4.2.1 删除的内容
+
+- `CACHE_KEY_PREFIX` 常量（不再使用旧的缓存键格式）
+- `CACHE_EXPIRE_MINUTES` 常量（不再使用 30 分钟固定缓存）
+- `buildCacheKey()` 私有方法（替换为 `buildReqId()`）
+
+#### 4.2.2 新增的常量
+
+```java
+/** 结果缓存前缀 */
+private static final String RESULT_PREFIX = "home_rpt_result:";
+/** 加载标记前缀 */
+private static final String LOADING_PREFIX = "home_rpt_loading:";
+/** 失败标记前缀 */
+private static final String FAIL_PREFIX = "home_rpt_fail:";
+/** 加载标记 TTL（秒） */
+private static final int LOADING_TTL_SECONDS = 90;
+```
+
+#### 4.2.3 新增注入
+
+```java
+@Autowired
+protected HomeReportCachePreheator homeReportCachePreheator;
+```
+
+#### 4.2.4 新增方法
+
+**buildReqId()** — 生成请求合并标识：
+
+```java
+/**
+ * 构建请求ID（用于请求合并）
+ * 相同查询条件（企业+报表+权限用户+时间）生成相同 reqId
+ *
+ * @param userInfo 用户信息
+ * @param request  查询参数
+ * @param userIds  权限过滤后的用户列表
+ * @return 请求ID
+ */
+protected String buildReqId(CorpUserInfo userInfo, HomeStatisticsRequest request, List<String> userIds) {
+    String corpId = userInfo.getCorpId();
+    String rptId = reportId().getKey();
+    String userIdsHash = digestUserIds(userIds);
+    String timeKey = buildTimeKey(request);
+    return MD5Utils.md5(corpId + "_" + rptId + "_" + userIdsHash + "_" + timeKey);
+}
+```
+
+**digestUserIds()** — 计算用户列表哈希：
+
+```java
+/**
+ * 计算用户ID列表的摘要
+ * 排序后取 MD5 前 8 位，保证相同用户列表生成相同摘要
+ *
+ * @param userIds 用户ID列表
+ * @return 用户列表摘要
+ */
+protected String digestUserIds(List<String> userIds) {
+    if (userIds == null || userIds.isEmpty()) {
+        return "empty";
+    }
+    List<String> sorted = new ArrayList<>(userIds);
+    Collections.sort(sorted);
+    String fullMd5 = MD5Utils.md5(StringUtils.join(sorted, ","));
+    return fullMd5.substring(0, 8);
+}
+```
+
+**buildTimeKey()** — 构建时间维度键：
+
+```java
+/**
+ * 构建时间维度键
+ *
+ * @param request 查询参数
+ * @return 时间键字符串
+ */
+protected String buildTimeKey(HomeStatisticsRequest request) {
+    DateRangeType rangeType = request.getRangeType();
+    if (Objects.nonNull(rangeType)) {
+        if (DateRangeType.CUSTOM.equals(rangeType)) {
+            return "custom_" + request.getStart() + "_" + request.getEnd();
+        }
+        return rangeType.name();
+    }
+    return "default";
+}
+```
+
+**wrapResult()** — 包装有数据的返回：
+
+```java
+/**
+ * 包装有数据的返回结果
+ *
+ * @param data        缓存数据
+ * @param loading     是否加载中
+ * @param loadingCode 加载状态码
+ * @param reqId       请求ID
+ * @return 包装后的结果
+ */
+private T wrapResult(Serializable data, boolean loading, LoadingCode loadingCode, String reqId) {
+    T result = CastUtils.cast(data);
+    if (Objects.nonNull(result)) {
+        result.setLoading(loading);
+        result.setLoadingCode(loadingCode.getCode());
+        result.setReqId(reqId);
+    }
+    return result;
+}
+```
+
+**wrapEmptyResult()** — 包装空数据的返回：
+
+```java
+/**
+ * 包装空数据的返回结果（loading 或 failed 状态）
+ *
+ * @param loading     是否加载中
+ * @param loadingCode 加载状态码
+ * @param reqId       请求ID
+ * @return 空VO对象
+ */
+private T wrapEmptyResult(boolean loading, LoadingCode loadingCode, String reqId) {
+    T vo = createEmptyVO();
+    if (Objects.isNull(vo)) {
+        return null;
+    }
+    vo.setLoading(loading);
+    vo.setLoadingCode(loadingCode.getCode());
+    vo.setReqId(reqId);
+    return vo;
+}
+```
+
+**isCacheException()** — 判断是否为缓存异常：
+
+```java
+/**
+ * 判断是否为缓存相关异常
+ *
+ * @param e 异常
+ * @return true-缓存异常
+ */
+private boolean isCacheException(Exception e) {
+    return e instanceof net.rubyeye.xmemcached.exception.MemcachedException
+            || e instanceof java.util.concurrent.TimeoutException;
+}
+```
+
+#### 4.2.5 doExecute() 改造后的完整流程
+
+```java
+/**
+ * 模板方法：执行报表查询
+ *
+ * 改造要点：
+ * - 权限处理提前到缓存检查之前（buildReqId 需要 userIds）
+ * - 三状态缓存：result / loading / fail
+ * - 异步查询 + loading 状态立即返回
+ *
+ * @param userInfo 用户信息
+ * @param request  查询参数
+ * @return 报表数据
+ * @throws Exception 查询异常
+ */
+public T doExecute(CorpUserInfo userInfo, HomeStatisticsRequest request) throws Exception {
+    // ========== 第一阶段：变量提取 ==========
+    String corpId = userInfo.getCorpId();
+
+    // ========== 第二阶段：开关检查 ==========
+    if (isSwitchCheckEnabled()) {
+        T switchResult = checkHomePageSwitch();
+        if (Objects.nonNull(switchResult)) {
+            return switchResult;
+        }
+    }
+
+    // ========== 第三阶段：权限处理（提前，buildReqId 需要 userIds）==========
+    List<String> userIds = commonProcessService.makeUserIdList(userInfo, request.getDeptIds(), request.getUserIds());
+
+    // ========== 第四阶段：构建 reqId ==========
+    String reqId = buildReqId(userInfo, request, userIds);
+    String resultKey = RESULT_PREFIX + corpId + ":" + reqId;
+    String failKey = FAIL_PREFIX + corpId + ":" + reqId;
+    String loadingKey = LOADING_PREFIX + corpId + ":" + reqId;
+
+    // ========== 第五阶段：查结果缓存 ==========
+    try {
+        Serializable cached = cacheService.get(resultKey);
+        if (Objects.nonNull(cached)) {
+            return wrapResult(cached, false, LoadingCode.LOADED, reqId);
+        }
+    } catch (Exception e) {
+        if (!isCacheException(e)) {
+            throw e;
+        }
+        logger.warn("查询结果缓存异常，降级为无缓存模式: corpId={}, reqId={}", corpId, reqId, e);
+    }
+
+    // ========== 第六阶段：查失败标记 ==========
+    try {
+        Serializable failMark = cacheService.get(failKey);
+        if (Objects.nonNull(failMark)) {
+            return wrapEmptyResult(true, LoadingCode.FAILED, reqId);
+        }
+    } catch (Exception e) {
+        if (!isCacheException(e)) {
+            throw e;
+        }
+        logger.warn("查询失败标记异常: corpId={}, reqId={}", corpId, reqId, e);
+    }
+
+    // ========== 第七阶段：争取执行权（原子操作）==========
+    boolean locked;
+    try {
+        locked = cacheService.add(loadingKey, "1", LOADING_TTL_SECONDS);
+    } catch (Exception e) {
+        if (!isCacheException(e)) {
+            throw e;
+        }
+        // Memcached 不可用时降级为同步查询
+        logger.warn("Memcached add 异常，降级为同步查询: corpId={}, reqId={}", corpId, reqId, e);
+        return executeSync(userInfo, request, corpId, userIds);
+    }
+
+    if (!locked) {
+        return wrapEmptyResult(true, LoadingCode.LOADING, reqId);
+    }
+
+    // ========== 第八阶段：异步查询 ==========
+    // 时间范围计算（提前到异步提交前，lambda 需要 effectively final）
+    Date now = new Date();
+    DateRangeType dateRangeType = request.getRangeType();
+    DateRange dateRange = TimeUtils.calcDateRange(now, dateRangeType, request.getStart(), request.getEnd());
+    Date dateFrom = dateRange.getDateFrom();
+    Date dateTo = dateRange.getDateTo();
+    DateFormat groupByDateType = getGroupByDateType(dateRangeType);
+    List<String> dateList = getDateList(dateFrom, dateTo, groupByDateType);
+
+    homeReportCachePreheator.submitQuery(corpId, reqId, () -> {
+        T result = fetchData(userInfo, corpId, userIds, dateFrom, dateTo, groupByDateType, request);
+        if (Objects.nonNull(result)) {
+            postProcess(result, dateList);
+            result.setUpdateTime(new Date());
+        }
+        return (Serializable) result;
+    });
+
+    // ========== 第九阶段：立即返回 loading ==========
+    return wrapEmptyResult(true, LoadingCode.LOADING, reqId);
+}
+```
+
+#### 4.2.6 executeSync() — Memcached 降级时的同步查询
+
+```java
+/**
+ * 同步查询（Memcached 不可用时的降级路径）
+ *
+ * @param userInfo 用户信息
+ * @param request  查询参数
+ * @param corpId   企业ID
+ * @param userIds  用户列表
+ * @return 报表数据
+ * @throws Exception 查询异常
+ */
+private T executeSync(CorpUserInfo userInfo, HomeStatisticsRequest request,
+                      String corpId, List<String> userIds) throws Exception {
+    Date now = new Date();
+    DateRangeType dateRangeType = request.getRangeType();
+    DateRange dateRange = TimeUtils.calcDateRange(now, dateRangeType, request.getStart(), request.getEnd());
+    Date dateFrom = dateRange.getDateFrom();
+    Date dateTo = dateRange.getDateTo();
+    DateFormat groupByDateType = getGroupByDateType(dateRangeType);
+    List<String> dateList = getDateList(dateFrom, dateTo, groupByDateType);
+
+    T result = fetchData(userInfo, corpId, userIds, dateFrom, dateTo, groupByDateType, request);
+    if (Objects.isNull(result)) {
+        return createEmptyVO();
+    }
+    postProcess(result, dateList);
+    result.setUpdateTime(new Date());
+    return result;
+}
+```
+
+---
+
+## 五、子类扩展点
+
+### 5.1 默认行为
+
+所有 13 个 Handler 子类**不需要任何改动**。默认的 `buildReqId()` 基于 `corpId + rptId + userIdsHash + timeKey` 生成就适用于绝大多数报表。
+
+### 5.2 可选覆写
+
+子类如需自定义 reqId 生成逻辑，可覆写 `buildReqId()`：
+
+```java
+// 示例：ReminderHomeReportHandler 不需要时间维度
+@Override
+protected String buildReqId(CorpUserInfo userInfo, HomeStatisticsRequest request, List<String> userIds) {
+    return MD5Utils.md5(userInfo.getCorpId() + "_" + reportId().getKey() + "_" + digestUserIds(userIds));
+}
+```
+
+> **注意**：设计文档提到此扩展点，但本次实现中 ReminderHomeReportHandler 暂不覆写，使用默认行为即可。待后续观察是否需要优化。
+
+---
+
+## 六、缓存 Key 设计
+
+### 6.1 Key 格式
+
+| 类型 | Key 格式 | TTL | 示例 |
+|------|---------|-----|------|
+| 结果缓存 | `home_rpt_result:{corpId}:{reqId}` | 300s + random(0~120s) | `home_rpt_result:corp123:a1b2c3d4` |
+| 加载标记 | `home_rpt_loading:{corpId}:{reqId}` | 90s | `home_rpt_loading:corp123:a1b2c3d4` |
+| 失败标记 | `home_rpt_fail:{corpId}:{reqId}` | 60s | `home_rpt_fail:corp123:a1b2c3d4` |
+
+### 6.2 reqId 生成
+
+```
+reqId = MD5(corpId + "_" + rptId + "_" + userIdsHash + "_" + timeKey)
+```
+
+| 组成 | 说明 |
+|------|------|
+| corpId | 企业隔离 |
+| rptId | 报表类型标识（HomeIntelRptId.getKey()） |
+| userIdsHash | 权限过滤后的用户列表排序后取 MD5 前 8 位 |
+| timeKey | 时间维度键（rangeType.name() 或 custom_start_end） |
+
+### 6.3 与旧缓存的过渡
+
+- 旧缓存 Key 格式：`homeCache_{md5}`，30 分钟自然过期
+- 新缓存 Key 格式：`home_rpt_result:{corpId}:{reqId}`
+- **无需清理旧缓存**，30 分钟后自动过期消失
+
+---
+
+## 七、状态流转
+
+```
+请求到达
+  ├─ 开关检查 → 未开启 → 返回空VO
+  ├─ 权限处理 → userIds
+  ├─ buildReqId → reqId
+  ├─ get(result:{corpId}:{reqId}) → 命中 → 返回数据 (loading=false, loadingCode=0)
+  ├─ get(fail:{corpId}:{reqId}) → 命中 → 返回失败 (loading=true, loadingCode=2)
+  ├─ add(loading:{corpId}:{reqId}, 90s)
+  │     ├─ 成功 → 提交异步查询 → 返回 loading (loading=true, loadingCode=1)
+  │     └─ 失败 → 返回 loading (loading=true, loadingCode=1)
+  └─ Memcached 异常 → 降级同步查询 → 直接返回数据
+
+异步查询完成：
+  ├─ 成功 → put(result, data, 300s+jitter) + delete(loading)
+  ├─ 失败 → put(fail, "1", 60s) + delete(loading)
+  └─ 异常 → delete(loading)（finally 保证）
+```
+
+---
+
+## 八、Memcached 降级策略
+
+| 场景 | 处理方式 |
+|------|---------|
+| `cacheService.get()` 抛异常 | 捕获缓存异常，降级为无缓存模式（走同步查询） |
+| `cacheService.add()` 抛异常 | 捕获缓存异常，调用 `executeSync()` 同步查询 |
+| `cacheService.put()` 抛异常（异步任务中） | 忽略，查询结果丢失但不影响业务 |
+| `cacheService.delete()` 抛异常（异步任务中） | 忽略，loading 标记 90s 后自动过期 |
+
+**判断缓存异常的逻辑**：异常类型为 `MemcachedException` 或 `TimeoutException` 时视为缓存故障，其他异常正常抛出。
+
+---
+
+## 九、前端集成
+
+### 9.1 重试策略
+
+渐进退避 + 统一调度：
+
+| 参数 | 值 | 说明 |
+|------|-----|------|
+| 前 10 次间隔 | 3s | 快速获取短时查询结果 |
+| 中 10 次间隔 | 5s | 等待排队中的查询 |
+| 后 5 次间隔 | 10s | 兜底长尾查询 |
+| 总窗口 | 130s | 覆盖冷启动消化时间 |
+| 判断条件 | loadingCode === 1 | 仅 loading 状态重试 |
+
+### 9.2 前端判断逻辑
+
+| loadingCode | loading | 含义 | 前端行为 |
+|-------------|---------|------|---------|
+| 0 | false | 数据已就绪 | 渲染数据 |
+| 1 | true | 查询中 | 显示 loading，加入重试队列 |
+| 2 | true | 查询失败 | 显示错误提示，不重试 |
+
+> **前端改造不在本次后端 spec 范围内**，此处仅记录前端对接约定。
+
+---
+
+## 十、线程池配置参数
+
+| 参数 | 值 | 说明 |
+|------|-----|------|
+| 核心线程 | 10 | 保守基线 |
+| 最大线程 | 30 | 高峰弹性 |
+| 队列容量 | 500 | 缓冲冷启动突发 |
+| 空闲存活 | 60s | 线程回收 |
+| 拒绝策略 | CallerRunsPolicy | 队列满时由调用线程执行 |
+| 线程命名 | home-rpt-query-{N} | 便于监控和日志排查 |
+| daemon | true | 不阻止 JVM 关闭 |
+
+---
+
+## 十一、容量评估
+
+| 维度 | 数量 |
+|------|------|
+| 活跃企业数 | 2,000+ |
+| 应用节点数 | 10 |
+| 首波唯一 reqId（估算） | 2,000 × 6 × 2 = 24,000 |
+| 分摊到 10 节点 | 2,400/节点 |
+| 线程池吞吐 | 30 线程 × 1 QPS = 30 QPS/节点 |
+| 首波消化时间 | 2,400 ÷ 30 ≈ 80s |
+| 前端重试窗口 | 3s×10 + 5s×10 + 10s×5 = 130s |
+| 稳态 | 5 分钟缓存生效后线程池大部分时间空闲 |
+
+---
+
+## 十二、改动清单
+
+| 序号 | 文件 | 模块 | 改动类型 | 内容 |
+|------|------|------|---------|------|
+| 1 | LoadingCode.java | appsr-report-data | **新增** | 加载状态码枚举 |
+| 2 | HomeReportCachePreheator.java | appsr-report | **新增** | 异步查询服务 + 线程池 |
+| 3 | HomeStatisticsVO.java | appsr-report | **修改** | 新增 loading、loadingCode、reqId 字段 |
+| 4 | AbsHomeReportHandler.java | appsr-report | **修改** | doExecute() 三状态模型；新增 buildReqId/digestUserIds/buildTimeKey/wrapResult/wrapEmptyResult/executeSync/isCacheException；删除 buildCacheKey/CACHE_KEY_PREFIX/CACHE_EXPIRE_MINUTES |
+
+**不改动的文件**：
+- 13 个 Handler 子类（fetchData、postProcess 完全不动）
+- Controller（接口签名、路径不动）
+- HomeStatisticsServiceImpl（调度逻辑不动）
+- HomeReportHandlerFactory（工厂注册不动）
+- CacheService（外部依赖不动）
+
+---
+
+## 十三、风险与缓解
+
+| 风险 | 缓解措施 |
+|------|---------|
+| 冷启动首波积压 | 130s 前端重试窗口覆盖 80s 消化时间 + loading 标记 90s 自动过期 |
+| 线程池队列溢出 | CallerRunsPolicy 降级，不丢弃任务 |
+| 异步查询异常 | catch 写入失败标记 + finally 清理 loading 标记 |
+| Memcached 不可用 | 降级为同步查询（executeSync），无缓存模式 |
+| 权限变更导致缓存不一致 | userIdsHash 变化 → 新 reqId → 自动重新查询 |
+| 旧缓存过渡 | 旧 key 30 分钟自然过期，无需清理 |
+
+---
+
+## 十四、import 清单
+
+AbsHomeReportHandler 新增的 import：
+
+```java
+import com.raycloud.yc.eco.ding.app.sr.report.model.enums.LoadingCode;
+import com.raycloud.yc.eco.ding.app.sr.report.service.cache.HomeReportCachePreheator;
+import java.util.ArrayList;
+import java.util.Collections;
+```
+
+需移除的 import（如果不再被其他方法使用）：
+
+```java
+// 无需移除，DEFAULT_EXPIRE_TIME_MIN 仍被其他地方引用则保留
+```
+
+---
+
+## 十五、测试要点
+
+| 测试场景 | 预期行为 |
+|---------|---------|
+| 缓存命中 | 返回 loading=false, loadingCode=0，不触发异步查询 |
+| 缓存未命中（首个请求） | 返回 loading=true, loadingCode=1，提交异步查询 |
+| 缓存未命中（后续请求） | 返回 loading=true, loadingCode=1，不重复提交查询 |
+| 异步查询完成 | 下次请求返回 loading=false, loadingCode=0 |
+| 异步查询失败 | 返回 loading=true, loadingCode=2 |
+| 失败标记过期 | 60s 后重新触发查询 |
+| loading 标记过期 | 90s 后允许重新抢锁 |
+| Memcached 不可用 | 降级为同步查询，直接返回数据 |
+| 开关关闭 | 返回空 VO（行为不变） |
+| 权限不同 | 生成不同 reqId，独立查询 |

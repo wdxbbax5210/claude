@@ -1,0 +1,211 @@
+package com.raycloud.yc.eco.ding.data.engine.handler.visit.plan;
+
+import com.google.common.collect.Lists;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.ConditionArea;
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.utils.CommonCheckUtils;
+import com.raycloud.yc.eco.ding.app.visit.plan.pojo.CorpVisitPlan;
+import com.raycloud.yc.eco.ding.app.visit.plan.pojo.CorpVisitPlanSO;
+import com.raycloud.yc.eco.ding.app.visit.plan.query.CorpVisitPlanBasicQuery;
+import com.raycloud.yc.eco.ding.app.visit.plan.service.CorpVisitPlanBasicService;
+import com.raycloud.yc.eco.ding.data.engine.handler.DataOptAbsHandler;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * 拜访计划数据操作处理器
+ * 提供拜访计划的标准CRUD操作，仅支持MySQL数据源
+ * <p>
+ * 设计思路：
+ * - 单数据源：仅使用RDS(MySQL)进行主数据存储
+ * - Bean转换：单表Bean(CorpVisitPlan)转全表Bean(CorpVisitPlanSO)
+ * - 基类复用：继承DataOptAbsHandler，复用makeQuery/makeQueryDataIds等通用查询构建逻辑
+ * <p>
+ * 配置示例：
+ * deployId 为 "visit_plan"
+ */
+@Component
+public class CorpVisitPlanDataOptHandler extends DataOptAbsHandler<CorpVisitPlan, CorpVisitPlanSO> {
+
+    @Resource
+    private CorpVisitPlanBasicService corpVisitPlanBasicService;
+
+    @Override
+    public String getDeployId() {
+        return "visit_plan";
+    }
+
+    @Override
+    public boolean isCustom() {
+        return false;
+    }
+
+    @Override
+    public Class<CorpVisitPlan> singleClass() {
+        return CorpVisitPlan.class;
+    }
+
+    @Override
+    public Class<CorpVisitPlanSO> fullClass() {
+        return CorpVisitPlanSO.class;
+    }
+
+    @Override
+    public Long queryDataCount(String corpId, String deployId) throws ParameterException {
+        // 构建查询对象
+        CorpVisitPlanBasicQuery query = makeQuery(corpId, deployId, null, null, CorpVisitPlanBasicQuery.class);
+        // 查询对象构建失败时返回失败标识
+        if (null == query) {
+            return -1L;
+        }
+        // 查询记录数
+        return corpVisitPlanBasicService.querySingleBeanListCount(query);
+    }
+
+    @Override
+    public CorpVisitPlan querySingleBean(String corpId, String deployId, Long dataId) throws ParameterException {
+        // 查询记录
+        return corpVisitPlanBasicService.querySingleBeanByKey(corpId, dataId);
+    }
+
+    @Override
+    public List<CorpVisitPlan> querySingleBeanList(String corpId, String deployId, List<Long> dataIds) throws ParameterException {
+        // 构建ID列表查询对象
+        CorpVisitPlanBasicQuery query = makeQueryDataIds(corpId, deployId, dataIds, CorpVisitPlanBasicQuery.class);
+        // 查询对象构建失败时返回空列表
+        if (null == query) {
+            // 中断流程
+            return Lists.newArrayList();
+        }
+        // 查询结果
+        return corpVisitPlanBasicService.querySingleBeanList(query);
+    }
+
+    @Override
+    public List<CorpVisitPlan> querySingleBeanList(String corpId, String deployId, List<ConditionArea> areaList, List<OrderField> orderList) throws ParameterException {
+        // 构建查询对象
+        CorpVisitPlanBasicQuery query = makeQuery(corpId, deployId, areaList, orderList, CorpVisitPlanBasicQuery.class);
+        // 查询对象构建失败时返回空列表
+        if (null == query) {
+            // 中断流程
+            return Lists.newArrayList();
+        }
+        // 查询结果
+        return corpVisitPlanBasicService.querySingleBeanList(query);
+    }
+
+    @Override
+    public Result<CorpVisitPlan> querySingleBeanResult(String corpId, String deployId, List<ConditionArea> areaList, List<OrderField> orderList, Integer page, Integer pageSize) throws ParameterException {
+        // 构建查询对象
+        CorpVisitPlanBasicQuery query = makeQuery(corpId, deployId, areaList, orderList, CorpVisitPlanBasicQuery.class);
+        // 查询对象构建失败时
+        if (null == query) {
+            // 返回null
+            return null;
+        }
+        // 设置分页参数
+        query.setPage(page);
+        // 设置分页参数
+        query.setPageSize(pageSize);
+        // 查询分页结果
+        return corpVisitPlanBasicService.querySingleBeanListWithPage(query);
+    }
+
+    @Override
+    public CorpVisitPlanSO queryFullBean(String corpId, String deployId, Long dataId) throws ParameterException {
+        return null;
+    }
+
+    @Override
+    public List<CorpVisitPlanSO> queryFullBeanList(String corpId, String deployId, List<Long> dataIds) throws ParameterException {
+        return null;
+    }
+
+    @Override
+    public List<CorpVisitPlanSO> queryFullBeanList(String corpId, String deployId, List<ConditionArea> areaList, List<OrderField> orderList) throws ParameterException {
+        return null;
+    }
+
+    @Override
+    public Result<CorpVisitPlanSO> queryFullBeanResult(String corpId, String deployId, List<ConditionArea> areaList, List<OrderField> orderList, Integer page, Integer pageSize) throws ParameterException {
+        return null;
+    }
+
+    @Override
+    protected CorpVisitPlan addBean(String corpId, String deployId, CorpVisitPlan bean) throws ParameterException {
+        // 新增数据
+        Long id = corpVisitPlanBasicService.insertSingleBean(corpId, bean);
+        // 新增失败时抛出异常
+        if (!CommonCheckUtils.RelationIdNotEmpty(id)) {
+            // 中断流程
+            throw new ParameterException("新增拜访计划失败");
+        }
+        // 设置返回ID
+        bean.setId(id);
+        // 返回结果
+        return bean;
+    }
+
+    @Override
+    protected void updBean(String corpId, String deployId, Long dataId, CorpVisitPlan bean) throws ParameterException {
+        // 更新数据
+        corpVisitPlanBasicService.updateSingleBeanByKey(corpId, bean);
+    }
+
+    @Override
+    protected void delCorp(String corpId, String deployId) throws ParameterException {
+        // 删除企业数据
+        corpVisitPlanBasicService.deleteSingleBeanByCorpId(corpId);
+    }
+
+    @Override
+    protected void delBean(String corpId, String deployId, Long dataId) throws ParameterException {
+        // 删除单条数据
+        corpVisitPlanBasicService.deleteSingleBeanByKey(corpId, dataId);
+    }
+
+    @Override
+    protected void delBeanList(String corpId, String deployId, List<Long> dataIds) throws ParameterException {
+        // 批量删除数据
+        corpVisitPlanBasicService.deleteSingleBeanByKeys(corpId, dataIds);
+    }
+
+    @Override
+    protected void delBeanAreaList(String corpId, String deployId, List<ConditionArea> areaList) throws ParameterException {
+        // TODO 待实现
+    }
+
+    @Override
+    protected CorpVisitPlanSO convertFullBean(CorpVisitPlan singleBean) {
+        return null;
+    }
+
+    @Override
+    protected CorpVisitPlanSO addPGBean(String corpId, String deployId, CorpVisitPlanSO bean) throws ParameterException {
+        return null;
+    }
+
+    @Override
+    protected void updPGBean(String corpId, String deployId, Long dataId, CorpVisitPlanSO bean) throws ParameterException {
+    }
+
+    @Override
+    protected void delPGCorp(String corpId, String deployId) throws ParameterException {
+    }
+
+    @Override
+    protected void delPGBean(String corpId, String deployId, Long dataId) throws ParameterException {
+    }
+
+    @Override
+    protected void delPGBeanList(String corpId, String deployId, List<Long> dataIds) throws ParameterException {
+    }
+
+    @Override
+    protected void delPGBeanAreaList(String corpId, String deployId, List<ConditionArea> areaList) throws ParameterException {
+    }
+}

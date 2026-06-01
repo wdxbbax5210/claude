@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpVisitPlanBasicPG">
+
+    <!-- 表名定义 -->
+    <sql id="table_name">corp_visit_plan_record_${tableId}</sql>
+
+    <!-- 全部字段列（直接来自原始pg-sqlmap，不含custom_name，不引用BusinessDeployBase） -->
+    <sql id="all_col">id,corp_id,template_id,content,customer_id,begin_time,end_time,spend_mins,status,remind,remind_time,
+flow_status,flow_remark,flow_pass_time,flow_cur_node_name,flow_cur_node_approver_id,charger_id,changer_id,charger_department_id,
+collaborator_id,creator_id,created,modified,extend_json,print_count,plan_no,keep_type,schedule_remind</sql>
+
+    <!-- SO扩展字段列 -->
+    <sql id="so_col">custom_name</sql>
+
+    <!-- 根据主键插入（PostgreSQL）使用ON CONFLICT处理重复 -->
+    <insert id="pg_insertFullBeanByKey" parameterType="CorpVisitPlanSO" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+        INSERT INTO <include refid="table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,id</if>
+            <if test="id != null">,inst_id</if>
+            <if test="corpId != null">,corp_id</if>
+            <if test="templateId != null">,template_id</if>
+            <if test="content != null">,content</if>
+            <if test="customerId != null">,customer_id</if>
+            <if test="beginTime != null">,begin_time</if>
+            <if test="endTime != null">,end_time</if>
+            <if test="spendMins != null">,spend_mins</if>
+            <if test="status != null">,status</if>
+            <if test="remind != null">,remind</if>
+            <if test="remindTime != null">,remind_time</if>
+            <if test="flowStatus != null">,flow_status</if>
+            <if test="flowRemark != null">,flow_remark</if>
+            <if test="flowPassTime != null">,flow_pass_time</if>
+            <if test="flowCurNodeName != null">,flow_cur_node_name</if>
+            <if test="flowCurNodeApproverId != null">,flow_cur_node_approver_id</if>
+            <if test="chargerId != null">,charger_id</if>
+            <if test="changerId != null">,changer_id</if>
+            <if test="chargerDepartmentId != null">,charger_department_id</if>
+            <if test="collaboratorId != null">,collaborator_id</if>
+            <if test="creatorId != null">,creator_id</if>
+            <if test="created != null">,created</if>
+            <if test="modified != null">,modified</if>
+            <if test="extendJson != null">,extend_json</if>
+            <if test="printCount != null">,print_count</if>
+            <if test="planNo != null">,plan_no</if>
+            <if test="keepType != null">,keep_type</if>
+            <if test="scheduleRemind != null">,schedule_remind</if>
+            <if test="customName != null">,custom_name</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,#{id}</if>
+            <if test="id != null">,#{id}</if>
+            <if test="corpId != null">,#{corpId}</if>
+            <if test="templateId != null">,#{templateId}</if>
+            <if test="content != null">,#{content}</if>
+            <if test="customerId != null">,#{customerId}</if>
+            <if test="beginTime != null">,#{beginTime}</if>
+            <if test="endTime != null">,#{endTime}</if>
+            <if test="spendMins != null">,#{spendMins}</if>
+            <if test="status != null">,#{status}</if>
+            <if test="remind != null">,#{remind}</if>
+            <if test="remindTime != null">,#{remindTime}</if>
+            <if test="flowStatus != null">,#{flowStatus}</if>
+            <if test="flowRemark != null">,#{flowRemark}</if>
+            <if test="flowPassTime != null">,#{flowPassTime}</if>
+            <if test="flowCurNodeName != null">,#{flowCurNodeName}</if>
+            <if test="flowCurNodeApproverId != null">,#{flowCurNodeApproverId}</if>
+            <if test="chargerId != null">,#{chargerId}</if>
+            <if test="changerId != null">,#{changerId}</if>
+            <if test="chargerDepartmentId != null">,#{chargerDepartmentId}</if>
+            <if test="collaboratorId != null">,#{collaboratorId}</if>
+            <if test="creatorId != null">,#{creatorId}</if>
+            <if test="created != null">,#{created}</if>
+            <if test="modified != null">,#{modified}</if>
+            <if test="extendJson != null">,#{extendJson}</if>
+            <if test="printCount != null">,#{printCount}</if>
+            <if test="planNo != null">,#{planNo}</if>
+            <if test="keepType != null">,#{keepType}</if>
+            <if test="scheduleRemind != null">,#{scheduleRemind}</if>
+            <if test="customName != null">,#{customName}</if>
+        </trim>
+        ON CONFLICT (corp_id,id) DO NOTHING
+    </insert>
+
+    <!-- 批量插入（PostgreSQL） -->
+    <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+        INSERT INTO <include refid="table_name"/>
+        (
+            id,
+            inst_id,
+            corp_id,
+            template_id,
+            content,
+            customer_id,
+            begin_time,
+            end_time,
+            spend_mins,
+            status,
+            remind,
+            remind_time,
+            flow_status,
+            flow_remark,
+            flow_pass_time,
+            flow_cur_node_name,
+            flow_cur_node_approver_id,
+            charger_id,
+            changer_id,
+            charger_department_id,
+            collaborator_id,
+            creator_id,
+            created,
+            modified,
+            extend_json,
+            print_count,
+            plan_no,
+            keep_type,
+            schedule_remind,
+            custom_name
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id},
+                #{item.id},
+                #{item.corpId},
+                #{item.templateId},
+                #{item.content},
+                #{item.customerId},
+                #{item.beginTime},
+                #{item.endTime},
+                #{item.spendMins},
+                #{item.status},
+                #{item.remind},
+                #{item.remindTime},
+                #{item.flowStatus},
+                #{item.flowRemark},
+                #{item.flowPassTime},
+                #{item.flowCurNodeName},
+                #{item.flowCurNodeApproverId},
+                #{item.chargerId},
+                #{item.changerId},
+                #{item.chargerDepartmentId},
+                #{item.collaboratorId},
+                #{item.creatorId},
+                #{item.created},
+                #{item.modified},
+                #{item.extendJson},
+                #{item.printCount},
+                #{item.planNo},
+                #{item.keepType},
+                #{item.scheduleRemind},
+                #{item.customName}
+            )
+        </foreach>
+        ON CONFLICT (corp_id,id) DO NOTHING
+    </insert>
+
+    <!-- 根据主键更新（PostgreSQL）支持选择性更新 -->
+    <update id="pg_updateFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+        UPDATE <include refid="table_name"/>
+        <choose>
+            <!-- 选择性更新：仅更新非null字段 -->
+            <when test="selective == true">
+                <trim prefix="SET" prefixOverrides=",">
+                    <if test="record.id != null">,id=#{record.id}</if>
+                    <if test="record.id != null">,inst_id=#{record.id}</if>
+                    <if test="record.corpId != null">,corp_id=#{record.corpId}</if>
+                    <if test="record.templateId != null">,template_id=#{record.templateId}</if>
+                    <if test="record.content != null">,content=#{record.content}</if>
+                    <if test="record.customerId != null">,customer_id=#{record.customerId}</if>
+                    <if test="record.beginTime != null">,begin_time=#{record.beginTime}</if>
+                    <if test="record.endTime != null">,end_time=#{record.endTime}</if>
+                    <if test="record.spendMins != null">,spend_mins=#{record.spendMins}</if>
+                    <if test="record.status != null">,status=#{record.status}</if>
+                    <if test="record.remind != null">,remind=#{record.remind}</if>
+                    <if test="record.remindTime != null">,remind_time=#{record.remindTime}</if>
+                    <if test="record.flowStatus != null">,flow_status=#{record.flowStatus}</if>
+                    <if test="record.flowRemark != null">,flow_remark=#{record.flowRemark}</if>
+                    <if test="record.flowPassTime != null">,flow_pass_time=#{record.flowPassTime}</if>
+                    <if test="record.flowCurNodeName != null">,flow_cur_node_name=#{record.flowCurNodeName}</if>
+                    <if test="record.flowCurNodeApproverId != null">,flow_cur_node_approver_id=#{record.flowCurNodeApproverId}</if>
+                    <if test="record.chargerId != null">,charger_id=#{record.chargerId}</if>
+                    <if test="record.changerId != null">,changer_id=#{record.changerId}</if>
+                    <if test="record.chargerDepartmentId != null">,charger_department_id=#{record.chargerDepartmentId}</if>
+                    <if test="record.collaboratorId != null">,collaborator_id=#{record.collaboratorId}</if>
+                    <if test="record.creatorId != null">,creator_id=#{record.creatorId}</if>
+                    <if test="record.created != null">,created=#{record.created}</if>
+                    <if test="record.modified != null">,modified=#{record.modified}</if>
+                    <if test="record.extendJson != null">,extend_json=#{record.extendJson}</if>
+                    <if test="record.printCount != null">,print_count=#{record.printCount}</if>
+                    <if test="record.planNo != null">,plan_no=#{record.planNo}</if>
+                    <if test="record.keepType != null">,keep_type=#{record.keepType}</if>
+                    <if test="record.scheduleRemind != null">,schedule_remind=#{record.scheduleRemind}</if>
+                    <if test="record.customName != null">,custom_name=#{record.customName}</if>
+                </trim>
+            </when>
+            <!-- 全量更新：更新所有字段，包括null值 -->
+            <otherwise>
+                SET
+                id=#{record.id},
+                inst_id=#{record.id},
+                template_id=#{record.templateId},
+                content=#{record.content},
+                customer_id=#{record.customerId},
+                begin_time=#{record.beginTime},
+                end_time=#{record.endTime},
+                spend_mins=#{record.spendMins},
+                status=#{record.status},
+                remind=#{record.remind},
+                remind_time=#{record.remindTime},
+                flow_status=#{record.flowStatus},
+                flow_remark=#{record.flowRemark},
+                flow_pass_time=#{record.flowPassTime},
+                flow_cur_node_name=#{record.flowCurNodeName},
+                flow_cur_node_approver_id=#{record.flowCurNodeApproverId},
+                charger_id=#{record.chargerId},
+                changer_id=#{record.changerId},
+                charger_department_id=#{record.chargerDepartmentId},
+                collaborator_id=#{record.collaboratorId},
+                creator_id=#{record.creatorId},
+                created=#{record.created},
+                modified=#{record.modified},
+                extend_json=#{record.extendJson},
+                print_count=#{record.printCount},
+                plan_no=#{record.planNo},
+                keep_type=#{record.keepType},
+                schedule_remind=#{record.scheduleRemind},
+                custom_name=#{record.customName}
+            </otherwise>
+        </choose>
+        WHERE id=#{record.id}
+    </update>
+
+</mapper>

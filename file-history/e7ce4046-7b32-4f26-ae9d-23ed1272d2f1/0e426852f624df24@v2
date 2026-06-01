@@ -1,0 +1,570 @@
+# FormData MCP Tool 设计文档
+
+> 创建日期: 2026-05-13
+> 状态: 待实现
+
+---
+
+## 1. 背景
+
+将 dingcrm-mcpapi 的 FormDataController（业务对象数据 CRUD）接口暴露为 ding-mcp-server 的 MCP Tool，供 AI Agent 调用。
+
+**源接口**：
+- `/api/form/data/list` - 数据列表查询（分页）
+- `/api/form/data/detail` - 数据详情查询
+- `/api/form/data/insert` - 新增数据
+- `/api/form/data/update` - 更新数据
+
+---
+
+## 2. 设计决策
+
+| 决策项 | 选择 | 理由 |
+|--------|------|------|
+| 接口范围 | 全部 4 个 | 用户确认全部提供 |
+| 字段验证 | 保持分离，AI 决策是否先查字段 | 符合 MCP 设计原则 |
+| 身份参数 | 每次调用必传 corpId/userId | 沿用现有 OrgTool/FormDeployTool 模式 |
+| 模型处理 | 新建独立模型，复制辅助类 | JDK 版本差异（21 vs 1.8）无法复用 |
+| 参数结构 | Params 封装（复杂接口统一封装） | 代码更清晰，便于复用 |
+| 响应结构 | 复制 Result<T> 供复用 | 其他列表接口也可使用 |
+
+---
+
+## 3. 模块划分
+
+```
+ding-mcp-server/
+└── src/main/java/com/raycloud/yc/eco/ding/mcp/server/
+    ├── api/
+    │   ├── enums/
+    │   │   └── FormDataApiType.java          # API 类型枚举
+    │   └── handler/
+    │       └── form/
+    │           └── data/                      # 新增模块
+    │               ├── FormDataListHandler.java
+    │               ├── FormDataDtlHandler.java
+    │               ├── FormDataInsertHandler.java
+    │               ├── FormDataUpdateHandler.java
+    │               ├── model/
+    │               │   ├── base/
+    │               │   │   ├── Result.java    # 复制的分页结果类
+    │               │   ├── SelectConditionGroup.java
+    │               │   ├── SelectCondition.java
+    │               │   ├── OrderField.java
+    │               │   ├── DataType.java      # 枚举
+    │               │   ├── SortDirection.java # 枚举
+    │               │   ├── SelectComparison.java # 枚举
+    │               │   ├── DateRangeType.java # 枚举
+    │               │   ├── DynamicDateRangeCondition.java
+    │               │   ├── req/
+    │               │   │   ├── FormDataListReq.java
+    │               │   │   ├── FormDataDtlReq.java
+    │               │   │   ├── FormDataInsertReq.java
+    │               │   │   ├── FormDataUpdateReq.java
+    │               │   └── rsp/
+    │               │       ├── FormDataListRsp.java
+    │               │       ├── FormDataDtlRsp.java
+    │               │       ├── FormDataInsertRsp.java
+    │               │       ├── FormDataUpdateRsp.java
+    │               ├── params/
+    │               │   ├── FormDataListParams.java
+    │               │   ├── FormDataDtlParams.java
+    │               │   ├── FormDataInsertParams.java
+    │               │   ├── FormDataUpdateParams.java
+    └── tool/
+        └── form/
+            └── FormDataTool.java              # 新增 Tool
+```
+
+**模块职责**：
+- `form/engine`（已有）：元数据查询（字段、模板、业务对象定义）
+- `form/data`（新增）：数据 CRUD（客户、订单等实际业务数据）
+
+---
+
+## 4. 类设计
+
+### 4.1 FormDataApiType 枚举
+
+```java
+package com.raycloud.yc.eco.ding.mcp.server.api.enums;
+
+import lombok.Getter;
+
+@Getter
+public enum FormDataApiType implements McpApiType {
+
+    DATA_LIST("查询业务对象数据列表"),
+    DATA_DTL("查询业务对象数据详情"),
+    DATA_INSERT("新增业务对象数据"),
+    DATA_UPDATE("更新业务对象数据");
+
+    private final String desc;
+
+    FormDataApiType(String desc) {
+        this.desc = desc;
+    }
+}
+```
+
+### 4.2 Result 类（复制）
+
+```java
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base;
+
+import java.io.Serializable;
+import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter @Setter
+public class Result<T> implements Serializable {
+
+    private static final long serialVersionUID = 5907686226047745734L;
+
+    private boolean isSuccess = true;
+
+    private List<T> list;
+
+    private long count;
+
+    private String errorMsg;
+}
+```
+
+### 4.3 辅助类（复制并适配）
+
+从 dingcrm-commons/ding-commons 复制，简化注解：
+
+```java
+// SelectConditionGroup
+@Getter @Setter
+public class SelectConditionGroup implements Serializable {
+    private List<SelectCondition> conditions;
+}
+
+// SelectCondition - 复制核心字段
+@Getter @Setter
+public class SelectCondition implements Serializable {
+    private SelectComparison comparison;
+    private String deployId;
+    private String deployAlias;
+    private String fieldName;
+    private String fullName;
+    private String fieldType;
+    private String fieldTitle;
+    private Object fieldValue;
+    private Object showValue;
+    private String domType;
+    private String deployDataType;
+    private Boolean multiValue = false;
+    private String referRule;
+    private String referFieldName;
+    private DataType dataType;
+    private DateRangeType dateRangeType;
+    private Date dateRangeFrom;
+    private Date dateRangeTo;
+    private DynamicDateRangeCondition dynamicDateRangeFrom;
+    private DynamicDateRangeCondition dynamicDateRangeTo;
+    private boolean visible;
+    private String valueType;
+    private String filterShowValue;
+}
+
+// OrderField - 复制核心字段
+@Getter @Setter
+public class OrderField implements Serializable {
+    private String alias;
+    private Integer fieldType;
+    private String deployId;
+    private String fieldName;
+    private DataType dataType;
+    private SortDirection order;
+
+    public OrderField() {}
+
+    public OrderField(String fieldName, SortDirection order) {
+        this.fieldName = fieldName;
+        this.order = order;
+    }
+
+    public OrderField(String fieldName, DataType dataType, SortDirection order) {
+        this.fieldName = fieldName;
+        this.dataType = dataType;
+        this.order = order;
+    }
+
+    public OrderField(String deployId, String fieldName, DataType dataType, SortDirection order) {
+        this.deployId = deployId;
+        this.fieldName = fieldName;
+        this.dataType = dataType;
+        this.order = order;
+    }
+}
+```
+
+**枚举类**（复制）：
+- `DataType` - 数据类型枚举
+- `SortDirection` - 排序方向枚举（ASC/DESC）
+- `SelectComparison` - 比较运算符枚举（eq/ne/gt/lt/gte/lte/like/in/notIn/isNull/isNotNull）
+- `DateRangeType` - 日期范围类型枚举
+- `DynamicDateRangeCondition` - 动态日期范围条件
+
+### 4.4 Params 类
+
+```java
+// FormDataListParams
+@Getter @Setter
+public class FormDataListParams {
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("业务对象ID，如 customer、order、线索等")
+    private String deployId;
+
+    @JsonPropertyDescription("模板ID，可选，筛选指定模板的数据")
+    private String templateId;
+
+    @JsonPropertyDescription("筛选条件列表，多个条件组之间为AND关系")
+    private List<SelectConditionGroup> conditions;
+
+    @JsonPropertyDescription("排序字段列表")
+    private List<OrderField> orderFields;
+
+    @JsonPropertyDescription("页码，默认1")
+    private Integer page;
+
+    @JsonPropertyDescription("每页条数，默认20")
+    private Integer pageSize;
+
+    @JsonPropertyDescription("是否格式化数据，true返回显示值而非原始值")
+    private Boolean formated;
+}
+
+// FormDataDtlParams
+@Getter @Setter
+public class FormDataDtlParams {
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("业务对象ID")
+    private String deployId;
+
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("数据ID")
+    private Long dataId;
+
+    @JsonPropertyDescription("是否需要子表单数据")
+    private Boolean needSubForm;
+
+    @JsonPropertyDescription("是否格式化数据")
+    private Boolean formated;
+}
+
+// FormDataInsertParams
+@Getter @Setter
+public class FormDataInsertParams {
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("业务对象ID")
+    private String deployId;
+
+    @JsonPropertyDescription("模板ID")
+    private String templateId;
+
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("主表单数据，key为字段名，value为字段值")
+    private Map<String, Object> data;
+
+    @JsonPropertyDescription("子表单数据，key为子对象ID，value为数据列表")
+    private Map<String, List<Map<String, Object>>> relationDatas;
+}
+
+// FormDataUpdateParams
+@Getter @Setter
+public class FormDataUpdateParams {
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("业务对象ID")
+    private String deployId;
+
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("数据ID")
+    private Long dataId;
+
+    @JsonPropertyDescription("模板ID")
+    private String templateId;
+
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("主表单数据，key为字段名，value为字段值")
+    private Map<String, Object> data;
+
+    @JsonPropertyDescription("子表单数据，key为子对象ID，value为数据列表")
+    private Map<String, List<Map<String, Object>>> relationDatas;
+
+    @JsonPropertyDescription("是否增量更新，true只更新传入字段，false全量更新")
+    private Boolean incrUpd;
+}
+```
+
+### 4.5 Req 类
+
+```java
+// FormDataListReq
+@Getter @Setter
+public class FormDataListReq implements ApiReq {
+    private String deployId;
+    private String templateId;
+    private List<SelectConditionGroup> conditions;
+    private List<OrderField> orderFields;
+    private Integer page;
+    private Integer pageSize;
+    private Boolean formated;
+}
+
+// FormDataDtlReq
+@Getter @Setter
+public class FormDataDtlReq implements ApiReq {
+    private String deployId;
+    private Long dataId;
+    private Boolean needSubForm;
+    private Boolean formated;
+}
+
+// FormDataInsertReq
+@Getter @Setter
+public class FormDataInsertReq implements ApiReq {
+    private String deployId;
+    private String templateId;
+    private Map<String, Object> data;
+    private Map<String, List<Map<String, Object>>> relationDatas;
+}
+
+// FormDataUpdateReq
+@Getter @Setter
+public class FormDataUpdateReq implements ApiReq {
+    private String deployId;
+    private Long dataId;
+    private String templateId;
+    private Map<String, Object> data;
+    private Map<String, List<Map<String, Object>>> relationDatas;
+    private Boolean incrUpd;
+}
+```
+
+### 4.6 Rsp 类
+
+```java
+// FormDataListRsp
+@Getter @Setter
+public class FormDataListRsp extends ApiRsp<Result<Map<String, Object>>> {
+    // data 为 Result<Map<String, Object>>，包含 list、count
+}
+
+// FormDataDtlRsp
+@Getter @Setter
+public class FormDataDtlRsp extends ApiRsp<Map<String, Object>> {
+    // data 为字段名 → 字段值的 Map
+}
+
+// FormDataInsertRsp
+@Getter @Setter
+public class FormDataInsertRsp extends ApiRsp<Map<String, Object>> {
+    // data 包含 id 字段
+}
+
+// FormDataUpdateRsp
+@Getter @Setter
+public class FormDataUpdateRsp extends ApiRsp<Map<String, Object>> {
+    // data 包含 id 字段
+}
+```
+
+### 4.7 Handler 类
+
+```java
+// FormDataListHandler
+@Component
+public class FormDataListHandler extends AbsApiHandler<ApiContext, FormDataListReq, FormDataListRsp> {
+
+    @Override
+    public FormDataApiType api() {
+        return FormDataApiType.DATA_LIST;
+    }
+
+    @Override
+    public String apiUrl() {
+        return "/api/form/data/list";
+    }
+
+    @Override
+    public Class<FormDataListReq> reqClass() {
+        return FormDataListReq.class;
+    }
+
+    @Override
+    public Class<FormDataListRsp> rspClass() {
+        return FormDataListRsp.class;
+    }
+
+    @Override
+    protected FormDataListRsp execute(ApiContext context, FormDataListReq req, Map<String, String> headers) {
+        String url = buildUrl();
+        return httpUtils.post(url, req, headers, getDefaultTimeout(), FormDataListRsp.class);
+    }
+}
+
+// 其他 3 个 Handler 类似
+```
+
+### 4.8 FormDataTool
+
+```java
+package com.raycloud.yc.eco.ding.mcp.server.tool.form;
+
+@Service("FormDataTool")
+@Tag(name = "业务对象数据工具", description = "查询和操作 CRM 业务对象数据")
+public class FormDataTool {
+
+    @Autowired
+    private ApiHandlerFactory handlerFactory;
+
+    @Tool(description = "查询指定业务对象的数据列表，支持分页、筛选、排序。返回数据列表和分页信息。建议先调用字段查询工具了解字段结构。")
+    public String dataList(
+            @ToolParam(description = "企业 ID") String corpId,
+            @ToolParam(description = "用户 ID") String userId,
+            FormDataListParams params) {
+        AbsApiHandler<ApiContext, FormDataListReq, FormDataListRsp> handler = handlerFactory.getHandler(FormDataApiType.DATA_LIST);
+        FormDataListReq req = buildReq(params);
+        ApiContext context = ApiContext.builder().corpId(corpId).userId(userId).build();
+        FormDataListRsp rsp = handler.doExecute(context, req);
+        return handler.formatResponse(rsp);
+    }
+
+    @Tool(description = "查询指定业务对象单条数据的详情，返回所有字段值。")
+    public String dataDtl(
+            @ToolParam(description = "企业 ID") String corpId,
+            @ToolParam(description = "用户 ID") String userId,
+            FormDataDtlParams params) {
+        AbsApiHandler<ApiContext, FormDataDtlReq, FormDataDtlRsp> handler = handlerFactory.getHandler(FormDataApiType.DATA_DTL);
+        FormDataDtlReq req = buildReq(params);
+        ApiContext context = ApiContext.builder().corpId(corpId).userId(userId).build();
+        FormDataDtlRsp rsp = handler.doExecute(context, req);
+        return handler.formatResponse(rsp);
+    }
+
+    @Tool(description = "新增指定业务对象的数据。建议先调用字段查询工具了解字段结构。返回新增数据ID。")
+    public String dataInsert(
+            @ToolParam(description = "企业 ID") String corpId,
+            @ToolParam(description = "用户 ID") String userId,
+            FormDataInsertParams params) {
+        AbsApiHandler<ApiContext, FormDataInsertReq, FormDataInsertRsp> handler = handlerFactory.getHandler(FormDataApiType.DATA_INSERT);
+        FormDataInsertReq req = buildReq(params);
+        ApiContext context = ApiContext.builder().corpId(corpId).userId(userId).build();
+        FormDataInsertRsp rsp = handler.doExecute(context, req);
+        return handler.formatResponse(rsp);
+    }
+
+    @Tool(description = "更新指定业务对象的数据。建议先调用字段查询工具了解字段结构。返回更新数据ID。")
+    public String dataUpdate(
+            @ToolParam(description = "企业 ID") String corpId,
+            @ToolParam(description = "用户 ID") String userId,
+            FormDataUpdateParams params) {
+        AbsApiHandler<ApiContext, FormDataUpdateReq, FormDataUpdateRsp> handler = handlerFactory.getHandler(FormDataApiType.DATA_UPDATE);
+        FormDataUpdateReq req = buildReq(params);
+        ApiContext context = ApiContext.builder().corpId(corpId).userId(userId).build();
+        FormDataUpdateRsp rsp = handler.doExecute(context, req);
+        return handler.formatResponse(rsp);
+    }
+
+    // Params → Req 转换方法
+    private FormDataListReq buildReq(FormDataListParams params) {
+        FormDataListReq req = new FormDataListReq();
+        req.setDeployId(params.getDeployId());
+        req.setTemplateId(params.getTemplateId());
+        req.setConditions(params.getConditions());
+        req.setOrderFields(params.getOrderFields());
+        req.setPage(params.getPage());
+        req.setPageSize(params.getPageSize());
+        req.setFormated(params.getFormated());
+        return req;
+    }
+
+    // 其他 buildReq 方法类似
+}
+```
+
+---
+
+## 5. 文件清单
+
+| 类别 | 文件 | 说明 |
+|------|------|------|
+| 公共类 | Result.java | 分页结果类，供复用 |
+| 枚举 | FormDataApiType.java | API 类型枚举 |
+| 辅助类 | SelectConditionGroup.java | 筛选条件组 |
+| 辅助类 | SelectCondition.java | 单个筛选条件 |
+| 辅助类 | OrderField.java | 排序字段 |
+| 枚举 | DataType.java | 数据类型枚举 |
+| 枚举 | SortDirection.java | 排序方向枚举 |
+| 枚举 | SelectComparison.java | 比较运算符枚举 |
+| 枚举 | DateRangeType.java | 日期范围类型枚举 |
+| 辅助类 | DynamicDateRangeCondition.java | 动态日期范围条件 |
+| Params | FormDataListParams.java | Tool 层参数 |
+| Params | FormDataDtlParams.java | Tool 层参数 |
+| Params | FormDataInsertParams.java | Tool 层参数 |
+| Params | FormDataUpdateParams.java | Tool 层参数 |
+| Req | FormDataListReq.java | Handler 层请求 |
+| Req | FormDataDtlReq.java | Handler 层请求 |
+| Req | FormDataInsertReq.java | Handler 层请求 |
+| Req | FormDataUpdateReq.java | Handler 层请求 |
+| Rsp | FormDataListRsp.java | Handler 层响应 |
+| Rsp | FormDataDtlRsp.java | Handler 层响应 |
+| Rsp | FormDataInsertRsp.java | Handler 层响应 |
+| Rsp | FormDataUpdateRsp.java | Handler 层响应 |
+| Handler | FormDataListHandler.java | API 处理器 |
+| Handler | FormDataDtlHandler.java | API 处理器 |
+| Handler | FormDataInsertHandler.java | API 处理器 |
+| Handler | FormDataUpdateHandler.java | API 处理器 |
+| Tool | FormDataTool.java | MCP 工具类 |
+
+**总计：26 个新文件**
+
+---
+
+## 6. API 映射
+
+| MCP Tool 方法 | dingcrm-mcpapi 接口 | HTTP Method |
+|---------------|---------------------|-------------|
+| FormDataTool.dataList | /api/form/data/list | POST |
+| FormDataTool.dataDtl | /api/form/data/detail | POST |
+| FormDataTool.dataInsert | /api/form/data/insert | POST |
+| FormDataTool.dataUpdate | /api/form/data/update | POST |
+
+---
+
+## 7. 调用链路
+
+```
+AI Agent
+    ↓ MCP Tool 调用
+FormDataTool.dataList(corpId, userId, params)
+    ↓ HandlerFactory 获取 Handler
+FormDataListHandler.doExecute(context, req)
+    ↓ HTTP POST
+dingcrm-mcpapi /api/form/data/list
+    ↓ FormDataMcpService.dataList()
+FormDataHandler.dataList()
+    ↓ 业务处理
+返回 Result<Map<String, Object>>
+```
+
+---
+
+## 8. 待确认项
+
+无。所有设计决策已与用户确认。
+
+---
+
+## 9. 验收标准
+
+1. 4 个 MCP Tool 方法可正常调用
+2. Handler 正确调用 dingcrm-mcpapi 接口
+3. 响应格式符合 ApiRsp 结构
+4. 身份参数（corpId/userId）正确传递到 Header
+5. 辅助类字段与原始类对齐

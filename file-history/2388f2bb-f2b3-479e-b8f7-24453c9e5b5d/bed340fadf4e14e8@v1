@@ -1,0 +1,194 @@
+#---------------CRM \u5E93-------------------------
+crm.jdbc.url=jdbc:mysql://yc-test.rwlb.zhangbei.rds.aliyuncs.com/ding_crm_1?useUnicode=true&amp;characterEncoding=UTF-8&amp;useSSL=true
+crm.jdbc.username=youcheng
+crm.jdbc.password=qTemX6MPAU2P
+crm.jdbc.driverClassName=com.mysql.jdbc.Driver
+crm.jdbc.diamond-coord=test.local
+crm.jdbc.maxActive=10
+crm.jdbc.maxWait=10000
+
+#---------------\u5E7F\u544A \u5E93--------------------------
+adv.jdbc.url=jdbc:mysql://yc-test.rwlb.zhangbei.rds.aliyuncs.com/ding_crm_1?useUnicode=true&amp;characterEncoding=UTF-8&amp;useSSL=true
+adv.jdbc.username=youcheng
+adv.jdbc.password=qTemX6MPAU2P
+adv.jdbc.driverClassName=com.mysql.jdbc.Driver
+adv.jdbc.diamond-coord=test.local
+adv.jdbc.maxActive=10
+adv.jdbc.maxWait=10000
+
+# pg\u6570\u636E\u5E93\u914D\u7F6E
+pg.jdbc.url=jdbc:postgresql://gp-k2jbmu4yyno757g94-master.gpdb.zhangbei.rds.aliyuncs.com:5432/test_ding_crm?useUnicode=true&amp;characterEncoding=UTF-8
+pg.jdbc.username=test_ding_crm
+pg.jdbc.password=Ae4m1FcgmE3D
+pg.jdbc.driverClassName=org.postgresql.Driver
+pg.jdbc.maxActive=10
+pg.jdbc.maxWait=10000
+
+# \u65E5\u5FD7\u4ED3\u5E93
+log.jdbc.url=jdbc:mysql://rm-8vb245bdkaeyz5318.mysql.zhangbei.rds.aliyuncs.com/ding_crm_log?useUnicode=true&amp;characterEncoding=UTF-8&amp;useSSL=true
+log.jdbc.username=youcheng
+log.jdbc.password=qTemX6MPAU2P
+log.jdbc.driverClassName=com.mysql.jdbc.Driver
+log.jdbc.diamond-coord=test.local
+log.jdbc.maxActive=10
+log.jdbc.maxWait=10000
+
+log2.jdbc.url=jdbc:mysql://yc-test.rwlb.zhangbei.rds.aliyuncs.com/ding_crm_1?useUnicode=true&amp;characterEncoding=UTF-8&amp;useSSL=true
+log2.jdbc.username=youcheng
+log2.jdbc.password=qTemX6MPAU2P
+log2.jdbc.driverClassName=com.mysql.jdbc.Driver
+log2.jdbc.diamond-coord=test.local
+log2.jdbc.maxActive=10
+log2.jdbc.maxWait=10000
+
+#memcachedClient \u914D\u7F6E
+cache.namespace=DingCrmManageDev
+cache.defaultExpire=60
+
+# OCS \u5750\u6807
+memcached.coord=ocs.memcache_199_12
+
+# \u626B\u4E8C\u7EF4\u7801\u767B\u9646\u53C2\u6570
+qrcodeAppId=dingoasmjkomdth16paxtb
+qrcodeAppSecret=JBjy8YfVppyKmoIwfCujV5ZIWl2RVfwYpUz7mEEGiRxZ13n8EXbNhAIwXptOE1F7
+
+corp.suite.callBack.url = http://dingcrmsuite.superboss.cc/corp/callBack
+
+#Constants \u914D\u7F6E
+realToken=raycloudyccrmtest
+aesKey=r3dwgrw8vghaey1wimbjsvhlnaee6bynjylplzr7it5
+realSuiteKey=suiteih5rkcrzton4p5lw
+realAppId=3998
+apiSecret=ddpaasyouchengcrm20200112test
+
+oapi.environment=https://oapi.dingtalk.com
+
+msgUrl=http://dingcrmapp.superboss.cc
+
+app.dubbo.name=ding-report-data-dev
+
+raycloud_zk=zoo1.superboss.cc:30002,zoo2.superboss.cc:30002,zoo3.superboss.cc:30002
+
+yc_zk=yczk-inner.superboss.cc:30002
+
+# \u6838\u5FC3\u4E1A\u52A1\u7684solr
+core.biz.solr.cloud.zkHost=zoo1.superboss.cc:30004,zoo2.superboss.cc:30004,zoo3.superboss.cc:30004/dingcrmtest/solr
+
+web.env=dev
+
+onsRecycleTag=dingcrm_recycle_task
+
+dubbo.version.log=2.2.0-dev
+dubbo.version.report=2.2.0-dev
+dubbo.version.intel.rpt=2.2.0-dev
+
+fn.integrated.dubbo.init=false
+fn.integrated.dubbo.check=false
+fn.integrated.dubbo.version=1.0-dev
+
+#ding-queue
+dingqueue.dubbo.init=false
+dingqueue.dubbo.check=false
+dingqueue.dubbo.version=2.0.0-dev
+
+#\u8BA1\u7B97\u5F15\u64CE
+ding.calculate.engine.dubbo.init=false
+ding.calculate.engine.dubbo.check=false
+ding.calculate.engine.dubbo.version=1.1.2-dev
+
+# \u8868\u5355\u670D\u52A1
+ding.form.engine.dubbo.init=false
+ding.form.engine.dubbo.check=false
+ding.form.engine.dubbo.version=1.1.2-dev
+
+# \u6570\u636E\u63A8\u9001\u670D\u52A1dubbo\u914D\u7F6E
+ding.push.dubbo.api.init=true
+ding.push.dubbo.api.check=true
+ding.push.dubbo.api.version=1.0-dev
+
+business.order.api.init=true
+business.order.api.check=true
+business.order.api.version=1.0.0-dev
+business.order.api.retries=0
+
+#crm\u5E94\u7528\u73AF\u5883\u7684\u57DF\u540D-dev
+domain=https://dingcrmapp.superboss.cc
+
+#OSS\u5750\u6807
+oss.coord=oss.youcheng
+oss.endpoint=oss-cn-zhangjiakou-internal.aliyuncs.com
+oss.bucket.name=dingdingtalkcdn
+oss.visit.web.site=https://dingtalkcdn.superboss.cc
+
+
+
+
+#\u6253\u5370\u6A21\u7248\u56FE\u7247\u4E0A\u4F20OSS\u4FDD\u5B58\u76EE\u5F55
+imagePath = test/dingcrm/print/template/
+
+#\u6253\u5370\u6A21\u7248pdf\u6587\u4EF6\u4E0A\u4F20OSS\u4FDD\u5B58\u76EE\u5F55
+print.template.pdf = test/dingcrm/print/pdf/
+
+#html\u4E34\u65F6\u4FDD\u5B58\u8DEF\u5F84
+html.tmp.dir = /data/project/dingcrm-app/html_tmp/
+
+#pdf\u4E34\u65F6\u4FDD\u5B58\u8DEF\u5F84
+pdf.tmp.dir = /data/project/dingcrm-app/pdf_tmp/
+
+#wkhtmltopdf\u5E94\u7528\u4F4D\u7F6E
+wkhtmltopdf = wkhtmltopdf
+
+# \u6709\u6210\u8D22\u52A1 OpenApi \u8BF7\u6C42\u57FA\u5740
+cw.openApi.baseUrl = http://dingcwdata.superboss.cc
+
+
+#ES\u641C\u7D22\u670D\u52A1
+ding.search.dubbo.init=false
+ding.search.dubbo.check=false
+ding.search.dubbo.version=1.0.0-dev
+
+#ONS \u914D\u7F6E
+ons.topic= yc_test
+ons.group.id=GID_crm_test
+ons.namesrv.addr=http://MQ_INST_1703209196285922_BY7mnkpW.cn-zhangjiakou.mq-vpc.aliyuncs.com:8080
+ons.coord=ons.youcheng_fn
+
+#CRM\u4E1A\u52A1\u4E2D\u53F0
+ding.crm.platform.dubbo.init=false
+ding.crm.platform.dubbo.check=false
+ding.crm.platform.dubbo.version=1.0.0-dev
+
+
+#\u4E2D\u53F0oss\u5750\u6807
+platform.oss.coord=oss.ding-crm-zt
+platform.oss.endpoint=oss-cn-zhangjiakou.aliyuncs.com
+platform.oss.bucket.name=ding-crm-zt
+platform.oss.visit.web.site=https://ding-crm-zt.oss-cn-zhangjiakou.aliyuncs.com
+
+#\u9489\u9489 \u5DE5\u4F5C\u6D41 \u670D\u52A1
+dingprocess.dubbo.init=false
+dingprocess.dubbo.check=false
+dingprocess.dubbo.version=1.0.0-dev
+
+#\u9489\u9489\u6D88\u606F
+dingmsg.dubbo.init=false
+dingmsg.dubbo.check=false
+dingmsg.dubbo.version=1.0.0-dev
+
+#\u9489\u9489 \u89D2\u8272 \u670D\u52A1
+dingrole.dubbo.init=false
+dingrole.dubbo.check=false
+dingrole.dubbo.version=1.0.0-dev
+
+coolAppId=COOLAPP-1-101C7D3916C921083555000L
+
+yc.crm.calculate.engine.dubbo.init=false
+yc.crm.calculate.engine.dubbo.check=false
+yc.crm.calculate.engine.dubbo.version=1.1.2-test
+
+inner.api.dubbo.init=false
+inner.api.dubbo.check=false
+inner.api.dubbo.version=1.0.1_fn_dev
+
+# E\u7B7E\u5B9DV3
+esign.v3.dubbo.version=1.0.0-dev

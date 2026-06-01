@@ -1,0 +1,142 @@
+package com.raycloud.yc.eco.ding.app.mcp.service.impl;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.mcp.dao.McpApiKeyDao;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.query.McpApiKeyQuery;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiKeyService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * @author 胡桃
+ * @since 2026-05-20
+ */
+@Service("McpApiKeyService")
+public class McpApiKeyServiceImpl implements McpApiKeyService {
+
+    private static Logger logger = LoggerFactory.getLogger(McpApiKeyServiceImpl.class);
+
+    @Resource
+    private McpApiKeyDao mcpApiKeyDao;
+
+    @Override
+    public String generateApiKey() {
+        return "mcp_" + UUID.randomUUID().toString().replace("-", "");
+    }
+
+    @Override
+    public McpApiKey verifyApiKey(String apiKey) {
+        // 查询apikey
+        McpApiKey keyInfo = getMcpApiKeyByApiKey(apiKey);
+        // Key不存在或状态无效时返回null
+        if (Objects.isNull(keyInfo) || !Objects.equals(keyInfo.getStatus(), 1)) {
+            // 中断流程
+            return null;
+        }
+        // 返回结果
+        return keyInfo;
+    }
+
+    @Override
+    public Long addMcpApiKey(McpApiKey record) {
+        try {
+            return mcpApiKeyDao.addMcpApiKey(record);
+        } catch (SQLException e) {
+            // 数据库异常时返回失败标识
+            logger.error("dao addMcpApiKey error: " + e.getMessage(), e);
+        }
+        return -1L;
+    }
+
+    @Override
+    public McpApiKey getMcpApiKeyByApiKey(String apiKey) {
+        try {
+            return mcpApiKeyDao.getMcpApiKeyByApiKey(apiKey);
+        } catch (SQLException e) {
+            // 数据库异常时返回null
+            logger.error("dao getMcpApiKeyByApiKey error: " + e.getMessage(), e);
+        }
+        return null;
+    }
+
+    @Override
+    public List<McpApiKey> getMcpApiKeyListByCorpAndUser(String corpId, String userId) {
+        try {
+            return mcpApiKeyDao.getMcpApiKeyListByCorpAndUser(corpId, userId);
+        } catch (SQLException e) {
+            // 数据库异常时返回空列表
+            logger.error("dao getMcpApiKeyListByCorpAndUser error: " + e.getMessage(), e);
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<McpApiKey> getMcpApiKeyListByCorpId(String corpId) {
+        try {
+            return mcpApiKeyDao.getMcpApiKeyListByCorpId(corpId);
+        } catch (SQLException e) {
+            // 数据库异常时返回空列表
+            logger.error("dao getMcpApiKeyListByCorpId error: " + e.getMessage(), e);
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Integer updateMcpApiKeyStatus(Long id, Integer status, String changerId) {
+        try {
+            return mcpApiKeyDao.updateMcpApiKeyStatus(id, status, changerId);
+        } catch (SQLException e) {
+            // 数据库异常时返回失败标识
+            logger.error("dao updateMcpApiKeyStatus error: " + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteMcpApiKeyById(Long id) {
+        try {
+            return mcpApiKeyDao.deleteMcpApiKeyById(id);
+        } catch (SQLException e) {
+            // 数据库异常时返回失败标识
+            logger.error("dao deleteMcpApiKeyById error: " + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Result<McpApiKey> getMcpApiKeyListWithPage(McpApiKeyQuery query) {
+        Result<McpApiKey> rs = null;
+        try {
+            rs = mcpApiKeyDao.getMcpApiKeyListWithPage(query);
+            // 查询失败时记录错误日志
+            if (!rs.isSuccess()) {
+                logger.error("get McpApiKey error." + rs.getErrorMsg());
+            }
+        } catch (SQLException e) {
+            // 数据库异常时记录错误日志
+            logger.error(e.getMessage());
+        }
+        return rs;
+    }
+
+    @Override
+    public List<McpApiKey> getMcpApiKeyList(McpApiKeyQuery query) {
+        try {
+            return mcpApiKeyDao.getMcpApiKeyList(query);
+        } catch (SQLException e) {
+            // 数据库异常时返回空列表
+            logger.error("get McpApiKey list error." + e.getMessage(), e);
+        }
+        return Collections.emptyList();
+    }
+}

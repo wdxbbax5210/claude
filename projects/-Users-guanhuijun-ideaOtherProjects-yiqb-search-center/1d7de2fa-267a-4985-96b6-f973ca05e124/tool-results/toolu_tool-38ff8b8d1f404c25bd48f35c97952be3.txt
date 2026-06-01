@@ -1,0 +1,120 @@
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/process/adapter/IndexDocProcessorAdapter.java-100-                .withObject(JSON.parseObject(source))
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/process/adapter/IndexDocProcessorAdapter.java-101-                .build();
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/process/adapter/IndexDocProcessorAdapter.java-102-        try {
+search-data/src/main/java/com/raycloud/youcheng/search/data/process/adapter/IndexDocProcessorAdapter.java:103:            return elasticsearchRestTemplate.index(indexQuery, indexCoordinates);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/process/adapter/IndexDocProcessorAdapter.java-104-        } catch (Exception e) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/process/adapter/IndexDocProcessorAdapter.java-105-            sendMsg(e);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/process/adapter/IndexDocProcessorAdapter.java-106-            logger.error("企业{}，KEY{}，CODE{}", request.getCorpId(), JSON.toJSONString(request), ResponseEnum.INDEX_DOC_FAIL.getCode(), e);
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-71-            if (isOrderTaskDocClass(indexClass) || isOrderTaskLogicalIndex(indexClass)) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-72-                return createOrderTaskPhysicalIndexes();
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-73-            }
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:74:            IndexOperations indexOperations = elasticsearchRestTemplate.indexOps(Class.forName(indexClass));
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-75-            return indexOperations.create();
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-76-        } catch (ClassNotFoundException e) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-77-            logger.error("EsIndexOpTemplateService createIndex error",e);
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-87-     */
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-88-    public boolean deleteIndex(String indexName) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-89-        IndexCoordinates indexCoordinates = IndexCoordinates.of(indexName);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:90:        return elasticsearchRestTemplate.indexOps(indexCoordinates).delete();
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-91-    }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-92-    /**
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-93-     * 判断索引是否存在
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-100-            return false;
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-101-        }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-102-        IndexCoordinates indexCoordinates = IndexCoordinates.of(indexName);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:103:        return elasticsearchRestTemplate.indexOps(indexCoordinates).exists();
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-104-    }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-105-
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-106-    /**
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-110-     */
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-111-    public Map<String, Object> getMapping(String indexName) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-112-        IndexCoordinates indexCoordinates = IndexCoordinates.of(indexName);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:113:        return elasticsearchRestTemplate.indexOps(indexCoordinates).getMapping();
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-114-    }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-115-
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-116-    /**
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-120-     */
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-121-    public Map<String, Object> getSetting(String indexName) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-122-        IndexCoordinates indexCoordinates = IndexCoordinates.of(indexName);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:123:        return elasticsearchRestTemplate.indexOps(indexCoordinates).getSettings();
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-124-    }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-125-
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-126-    /**
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-133-        Document mappingDoc = Document.parse(mapping);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-134-        return runIndexBatchOperation("putMapping", indexName, currentIndexName -> {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-135-            IndexCoordinates indexCoordinates = IndexCoordinates.of(currentIndexName);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:136:            return elasticsearchRestTemplate.indexOps(indexCoordinates).putMapping(mappingDoc);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-137-        });
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-138-    }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-139-
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-142-            Class<?> indexClazz = Class.forName(indexClass);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-143-            return runIndexBatchOperation("putMappingByBean", indexName, currentIndexName -> {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-144-                IndexCoordinates indexCoordinates = IndexCoordinates.of(currentIndexName);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:145:                return elasticsearchRestTemplate.indexOps(indexCoordinates).putMapping(indexClazz);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-146-            });
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-147-        } catch (ClassNotFoundException e) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-148-            logger.error("EsIndexOpTemplateService putMappingByBean error",e);
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-159-        Document settingDoc= Document.parse(setting);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-160-        return runIndexBatchOperation("putSetting", indexName, currentIndexName -> {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-161-            IndexCoordinates indexCoordinates = IndexCoordinates.of(currentIndexName);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:162:            return elasticsearchRestTemplate.indexOps(indexCoordinates).create(settingDoc);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-163-        });
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-164-    }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-165-
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-168-     */
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-169-    public Set<String> getAlias(String index) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-170-        Preconditions.checkNotNull(index);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:171:        final IndexOperations indexOps = elasticsearchRestTemplate.indexOps(IndexCoordinates.of(index));
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-172-        final Map<String, Set<AliasData>> aliases = indexOps.getAliasesForIndex(index);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-173-        final Set<AliasData> dataSet = aliases.get(index);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-174-        Set<String> set = new HashSet<>(dataSet.size());
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-190-            return false;
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-191-        }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-192-        return runIndexBatchOperation("addAlias", index, currentIndexName -> {
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:193:            final IndexOperations indexOps = elasticsearchRestTemplate.indexOps(IndexCoordinates.of(currentIndexName));
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-194-            AliasActions aliasActions = new AliasActions(new AliasAction.Add(
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-195-                    AliasActionParameters.builder().withIndices(currentIndexName).withAliases(alias.toArray(new String[0])).build()
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-196-            ));
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-212-            return false;
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-213-        }
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-214-        return runIndexBatchOperation("delAlias", index, currentIndexName -> {
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:215:            final IndexOperations indexOps = elasticsearchRestTemplate.indexOps(IndexCoordinates.of(currentIndexName));
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-216-            AliasActions aliasActions = new AliasActions(new AliasAction.Remove(
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-217-                    AliasActionParameters.builder().withIndices(currentIndexName).withAliases(alias.toArray(new String[0])).build()
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-218-            ));
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-232-        if (!validateOrderTaskAliasOperation(index, "replaceAlias")) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-233-            return false;
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-234-        }
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:235:        IndexOperations indexOps = elasticsearchRestTemplate.indexOps(IndexCoordinates.of(index));
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-236-        AliasAction.Add add = new AliasAction.Add(AliasActionParameters.builder().withIndices(index).withAliases(newAlias).build());
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-237-        AliasAction.Remove remove = new AliasAction.Remove(AliasActionParameters.builder().withIndices(index).withAliases(oldAlias).build());
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-238-        AliasActions aliasActions = new AliasActions(add, remove);
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-248-     * @param newIndex 新索引
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-249-     */
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-250-    public boolean replaceIndex(String alias, String oldIndex, String newIndex) {
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:251:        IndexOperations oldIndexOps = elasticsearchRestTemplate.indexOps(IndexCoordinates.of(oldIndex));
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:252:        IndexOperations newIndexOps = elasticsearchRestTemplate.indexOps(IndexCoordinates.of(newIndex));
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-253-
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-254-        AliasAction.Add addAliasActions = new AliasAction.Add(AliasActionParameters.builder().withIndices(newIndex).withAliases(alias).build());
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-255-        AliasAction.Remove removeAliasActions = new AliasAction.Remove(AliasActionParameters.builder().withIndices(oldIndex).withAliases(alias).build());
+--
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-375-    private void createOrUpdateOrderTaskIndex(String indexName, Document settingDoc, List<String> failedIndexes) {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-376-        try {
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-377-            IndexCoordinates indexCoordinates = IndexCoordinates.of(indexName);
+search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java:378:            IndexOperations indexOperations = elasticsearchRestTemplate.indexOps(indexCoordinates);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-379-            boolean createSuccess = indexOperations.exists() || indexOperations.create(settingDoc);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-380-            boolean mappingSuccess = indexOperations.putMapping(OrderTaskInfoModuleDoc.class);
+/Users/guanhuijun/ideaOtherProjects/yiqb-search-center/search-data/src/main/java/com/raycloud/youcheng/search/data/service/EsIndexOpTemplateService.java-381-            if (!createSuccess || !mappingSuccess) {

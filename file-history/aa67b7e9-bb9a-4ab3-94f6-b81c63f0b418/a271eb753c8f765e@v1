@@ -1,0 +1,74 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.SaleFunnelData;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 销售漏斗
+ *
+ * @author jia ting shuai
+ * @email xunmu.jts@raycloud.com
+ * @date: 2020/7/22
+ */
+public class SaleFunnelStatisticsVO extends HomeStatisticsVO{
+
+    /**
+     * 各个阶段数据汇总列表
+     */
+    private List<SaleFunnelData> saleOpportunityList;
+
+    /**
+     * 到期机会数
+     */
+    private Integer expiredOpportunityCount;
+
+    /**
+     * 到期机会金额
+     */
+    private BigDecimal expiredOpportunityAmount;
+
+    /**
+     * 赢单转化率
+     */
+    private BigDecimal winConversionRate;
+
+    public List<SaleFunnelData> getSaleOpportunityList() {
+        return saleOpportunityList;
+    }
+
+    public void setSaleOpportunityList(List<SaleFunnelData> saleOpportunityList) {
+        this.saleOpportunityList = saleOpportunityList;
+    }
+
+    public Integer getExpiredOpportunityCount() {
+        return expiredOpportunityCount;
+    }
+
+    public void setExpiredOpportunityCount(Integer expiredOpportunityCount) {
+        this.expiredOpportunityCount = expiredOpportunityCount;
+    }
+
+    public BigDecimal getExpiredOpportunityAmount() {
+        return expiredOpportunityAmount;
+    }
+
+    public void setExpiredOpportunityAmount(BigDecimal expiredOpportunityAmount) {
+        this.expiredOpportunityAmount = expiredOpportunityAmount;
+    }
+
+    public BigDecimal getWinConversionRate() {
+        return winConversionRate;
+    }
+
+    public void setWinConversionRate(BigDecimal winConversionRate) {
+        this.winConversionRate = winConversionRate;
+    }
+
+    @Override
+    public String toString() {
+        return "SaleFunnelStatisticsVO{" + "saleOpportunityList=" + saleOpportunityList + ", expiredOpportunityCount=" + expiredOpportunityCount + ", expiredOpportunityAmount=" + expiredOpportunityAmount + ", winConversionRate=" + winConversionRate + '}';
+    }
+}

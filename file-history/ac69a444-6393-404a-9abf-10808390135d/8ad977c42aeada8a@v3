@@ -1,0 +1,231 @@
+# 首页报表异步查询改造 — 前端对接文档
+
+## 一、改造概述
+
+首页报表接口从**同步查询**改为**异步查询 + 轮询**模式。改造后：
+
+- 首次请求立即返回 loading 状态，后端异步查库
+- 前端根据 `loadingCode` 判断是否需要轮询
+- 相同查询条件（企业+报表+权限+时间）自动合并，不会重复查库
+- 查询结果缓存 5~7 分钟（随机抖动防雪崩）
+
+**接口地址和请求参数不变**，仅响应结构新增字段。
+
+---
+
+## 二、响应结构变化
+
+### 2.1 所有报表 VO 新增字段
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `loadingCode` | Integer | 加载状态码（见下表） |
+| `reqId` | String | 请求ID，轮询时原样传回 |
+
+**loadingCode 状态码：**
+
+| 值 | 常量名 | 含义 | 前端处理 |
+|----|--------|------|----------|
+| 0 | LOADED | 数据已加载完成 | 正常渲染数据 |
+| 1 | LOADING | 数据加载中 | 展示 loading 骨架屏，延时后重试 |
+| 2 | FAILED | 加载失败 | 展示错误提示，允许手动重试 |
+
+### 2.2 删除字段
+
+| 字段 | 说明 |
+|------|------|
+| ~~`loading`~~ | 已移除，用 `loadingCode != 0` 替代 |
+
+### 2.3 响应示例
+
+**数据已就绪（loadingCode = 0）：**
+
+```json
+{
+  "loadingCode": 0,
+  "reqId": "a1b2c3d4e5f6g7h8",
+  "updateTime": "2026-05-26 10:30:00",
+  "addCustomerCount": 15,
+  "krCustomerCount": 8,
+  "..."
+}
+```
+
+**加载中（loadingCode = 1）：**
+
+```json
+{
+  "loadingCode": 1,
+  "reqId": "a1b2c3d4e5f6g7h8",
+  "updateTime": null,
+  "addCustomerCount": 0,
+  "krCustomerCount": 0,
+  "..."
+}
+```
+
+**加载失败（loadingCode = 2）：**
+
+```json
+{
+  "loadingCode": 2,
+  "reqId": "a1b2c3d4e5f6g7h8",
+  "updateTime": null,
+  "addCustomerCount": 0,
+  "krCustomerCount": 0,
+  "..."
+}
+```
+
+---
+
+## 三、涉及的接口
+
+所有通过 `HomeStatisticsService.homeStatistics()` 调用的报表接口均受影响，基础路径 `/home/statistics`：
+
+| 接口 URL | 说明 |
+|----------|------|
+| POST `/home/statistics/customer` | 客户统计 |
+| POST `/home/statistics/sale/clue` | 线索统计 |
+| POST `/home/statistics/sale/order` | 合同订单统计 |
+| POST `/home/statistics/sale/funnel` | 销售漏斗统计 |
+| POST `/home/statistics/sales` | 销售情况统计 |
+| POST `/home/statistics/payment` | 回款统计 |
+| POST `/home/statistics/reminder` | 遗忘提醒统计 |
+| POST `/home/statistics/purchase` | 采购情况统计 |
+| POST `/home/statistics/warehouse` | 库存情况统计 |
+| POST `/home/statistics/flow/instance` | 审批实例统计 |
+| POST `/home/statistics/flow/user/operation/count` | 人员审批统计（数量） |
+| POST `/home/statistics/flow/user/operation/time` | 人员审批统计（耗时） |
+
+**请求参数完全不变**，无需任何修改。
+
+---
+
+## 四、前端处理逻辑
+
+### 4.1 核心轮询流程
+
+```
+首次请求 → loadingCode=1（展示骨架屏）
+    ↓ 等待 N 秒
+轮询请求（原参数 + reqId）→ loadingCode=1（继续等待）
+    ↓ 等待 N 秒
+轮询请求 → loadingCode=0（渲染数据）/ loadingCode=2（展示错误）
+```
+
+### 4.2 推荐实现（伪代码）
+
+```javascript
+async function fetchReport(rptId, params) {
+  const response = await api.getReport(rptId, params);
+
+  if (response.loadingCode === 0) {
+    // 数据已就绪，正常渲染
+    return response;
+  }
+
+  if (response.loadingCode === 2) {
+    // 加载失败，展示错误提示
+    showError('数据加载失败，请稍后重试');
+    return response;
+  }
+
+  // loadingCode === 1，进入轮询
+  return pollReport(rptId, params, response.reqId);
+}
+
+async function pollReport(rptId, params, reqId, maxRetries = 6) {
+  for (let i = 0; i < maxRetries; i++) {
+    // 渐进退避：2s → 3s → 4s → 5s → 5s → 5s
+    const delay = Math.min(2000 + i * 1000, 5000);
+    await sleep(delay);
+
+    const response = await api.getReport(rptId, { ...params, reqId });
+
+    if (response.loadingCode === 0) {
+      return response;
+    }
+
+    if (response.loadingCode === 2) {
+      showError('数据加载失败');
+      return response;
+    }
+    // loadingCode === 1，继续轮询
+  }
+
+  // 超过最大重试次数
+  showError('数据加载超时，请刷新页面重试');
+  return null;
+}
+```
+
+### 4.3 关键参数建议
+
+| 参数 | 推荐值 | 说明 |
+|------|--------|------|
+| 首次重试间隔 | 2 秒 | 首次轮询等待 |
+| 最大重试间隔 | 5 秒 | 退避上限 |
+| 最大重试次数 | 6 次 | 6 次 × 平均 3.5s ≈ 21 秒 |
+| 最大轮询总时长 | ~25 秒 | 超过此时间提示用户 |
+
+### 4.4 注意事项
+
+1. **reqId 不必须传回**：当前实现中后端根据查询参数（企业+报表+权限+时间）自动生成相同的 reqId，前端不传 reqId 也能正确轮询。但如果前端传了 reqId，后端会直接使用。
+2. **并行报表互不影响**：12 张报表各自独立轮询，互不干扰。某张报表 loading 不影响其他已就绪的报表渲染。
+3. **缓存命中时无轮询**：如果后端缓存中已有数据（5~7 分钟内重复请求），直接返回 `loadingCode=0`，前端无感知。
+4. **请求合并**：同一用户在短时间内对同一张报表发起多次请求，后端只会执行一次查询，所有请求返回同一个结果。
+
+---
+
+## 五、前后端交互时序图
+
+```
+前端                          后端                          Memcached
+ │                             │                             │
+ │──── GET /report ──────────→│                             │
+ │                             │── get(resultKey) ──────────→│ miss
+ │                             │── get(failKey) ────────────→│ miss
+ │                             │── add(loadingKey) ─────────→│ OK (抢锁成功)
+ │                             │── submitQuery(异步) ───────→│
+ │←─── {loadingCode:1} ───────│                             │
+ │                             │                             │
+ │   (等待 2s)                 │   (异步线程执行中)           │
+ │                             │   fetchData() → DB查询      │
+ │                             │   put(resultKey, TTL) ─────→│ 写入结果
+ │                             │   delete(loadingKey) ──────→│ 清理标记
+ │                             │                             │
+ │──── GET /report ──────────→│                             │
+ │                             │── get(resultKey) ──────────→│ hit!
+ │←─── {loadingCode:0, data} ─│                             │
+ │                             │                             │
+```
+
+---
+
+## 六、向后兼容性
+
+| 场景 | 兼容方案 |
+|------|----------|
+| 前端未改造，后端已部署 | 响应多了 `loadingCode` 和 `reqId` 字段，前端忽略即可。但首次请求永远返回 loadingCode=1（loading 状态），前端不轮询则无数据。**建议前后端同步上线** |
+| 前端已改造，后端未部署 | 前端读不到 `loadingCode` 字段（为 null），按 `loadingCode == null` 兜底处理为已加载 |
+
+### 兼容性兜底代码
+
+```javascript
+// 兼容后端未部署的情况
+const loadingCode = response.loadingCode;
+if (loadingCode === null || loadingCode === undefined) {
+  // 后端未部署新版本，按旧逻辑处理
+  return response;
+}
+```
+
+---
+
+## 七、变更文件清单
+
+| 文件 | 变更说明 |
+|------|----------|
+| HomeStatisticsVO.java | 新增 `loadingCode`、`reqId` 字段 |
+| 11 个 VO 子类 | 统一注解（不影响前端） |

@@ -1,0 +1,103 @@
+package com.raycloud.yc.eco.ding.app.contactor.service.impl;
+
+import com.raycloud.yc.eco.ding.app.contactor.dao.CorpContactorBasicPGDao;
+import com.raycloud.yc.eco.ding.app.contactor.pojo.CorpContactorSO;
+import com.raycloud.yc.eco.ding.app.contactor.service.CorpContactorBasicPGService;
+import org.apache.commons.collections.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * 联系人基础服务实现（PostgreSQL）
+ * 提供标准CRUD操作，支持批量插入和选择性更新
+ *
+ * 设计思路：
+ * - 异常捕获：所有DAO异常统一捕获，记录日志后返回默认值
+ * - 日志规范：错误日志包含corpId等上下文参数，便于问题定位
+ * - 批量操作：batchInsert用于数据同步，异常时不抛出仅记录日志
+ *
+ * @author 管辉俊
+ */
+@Service("CorpContactorBasicPGService")
+public class CorpContactorBasicPGServiceImpl implements CorpContactorBasicPGService {
+
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    @Resource
+    private CorpContactorBasicPGDao corpContactorBasicPGDao;
+
+    @Override
+    public Long addCorpContactor(String corpId, CorpContactorSO contactor) {
+        try {
+            return corpContactorBasicPGDao.addCorpContactor(corpId, contactor);
+        } catch (Exception e) {
+            // 数据库操作异常时记录日志并返回失败标识
+            logger.warn("新增联系人失败: corpId={}, error={}", corpId, e.getMessage());
+        }
+        return -1L;
+    }
+
+    @Override
+    public void batchInsertCorpContactor(String corpId, List<CorpContactorSO> list) {
+        try {
+            corpContactorBasicPGDao.batchInsertCorpContactor(corpId, list);
+        } catch (Exception e) {
+            // 批量插入异常时仅记录日志，不抛出异常
+            logger.warn("批量新增联系人失败: corpId={}, size={}, error={}",
+                    corpId, null == list ? 0 : list.size(), e.getMessage());
+        }
+    }
+
+    @Override
+    public Integer deleteByKey(String corpId, Long id) {
+        try {
+            return corpContactorBasicPGDao.deleteByKey(corpId, id);
+        } catch (Exception e) {
+            // 删除异常时记录日志并返回失败标识
+            logger.warn("删除联系人失败: corpId={}, id={}, error={}", corpId, id, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteByKeys(String corpId, List<Long> ids) {
+        // 空列表时直接返回失败
+        if (CollectionUtils.isEmpty(ids)) {
+            return -1;
+        }
+        try {
+            return corpContactorBasicPGDao.deleteByKeys(corpId, ids);
+        } catch (Exception e) {
+            // 批量删除异常时记录日志并返回失败标识
+            logger.warn("批量删除联系人失败: corpId={}, ids={}, error={}", corpId, ids, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteByCorp(String corpId) {
+        try {
+            return corpContactorBasicPGDao.deleteByCorp(corpId);
+        } catch (Exception e) {
+            // 企业删除异常时记录日志并返回失败标识
+            logger.warn("按企业删除联系人失败: corpId={}, error={}", corpId, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer updateCorpContactorByKey(boolean selective, String corpId, CorpContactorSO contactor) {
+        try {
+            return corpContactorBasicPGDao.updateCorpContactorByKey(selective, corpId, contactor);
+        } catch (Exception e) {
+            // 更新异常时记录日志并返回失败标识
+            logger.warn("更新联系人失败: corpId={}, id={}, selective={}, error={}",
+                    corpId, contactor.getId(), selective, e.getMessage());
+        }
+        return -1;
+    }
+}

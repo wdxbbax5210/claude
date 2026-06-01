@@ -1,0 +1,102 @@
+package com.raycloud.yc.eco.ding.app.visit.plan.service;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.visit.plan.pojo.CorpVisitPlan;
+import com.raycloud.yc.eco.ding.app.visit.plan.query.CorpVisitPlanBasicQuery;
+
+import java.util.List;
+
+/**
+ * 拜访计划基础服务接口（MySQL）
+ * 提供标准CRUD操作，统一异常处理和日志记录
+ *
+ * @author 管辉俊
+ */
+public interface CorpVisitPlanBasicService {
+
+    /**
+     * 新增拜访计划
+     *
+     * @param corpId 企业ID，用于分表和权限校验
+     * @param record 拜访计划实体
+     * @return 插入成功返回记录ID，失败返回-1L
+     */
+    Long insertSingleBean(String corpId, CorpVisitPlan record);
+
+    /**
+     * 根据主键查询拜访计划
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param id     记录主键ID
+     * @return 拜访计划实体，不存在或异常时返回null
+     */
+    CorpVisitPlan querySingleBeanByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量查询拜访计划
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表
+     * @return 拜访计划列表，不存在返回空列表
+     */
+    List<CorpVisitPlan> querySingleBeanByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据主键删除拜访计划
+     *
+     * @param corpId 企业ID
+     * @param id     记录主键ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量删除拜访计划
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表，空列表返回-1
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据企业删除所有拜访计划
+     *
+     * @param corpId 企业ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByCorpId(String corpId);
+
+    /**
+     * 根据主键更新拜访计划
+     *
+     * @param corpId 企业ID
+     * @param record 拜访计划实体
+     * @return 更新成功返回影响行数，异常返回-1
+     */
+    Integer updateSingleBeanByKey(String corpId, CorpVisitPlan record);
+
+    /**
+     * 分页查询拜访计划
+     *
+     * @param query 查询条件对象，包含分页参数和过滤条件
+     * @return 分页结果对象，异常时返回null
+     */
+    Result<CorpVisitPlan> querySingleBeanListWithPage(CorpVisitPlanBasicQuery query);
+
+    /**
+     * 查询拜访计划列表
+     *
+     * @param query 查询条件对象
+     * @return 拜访计划列表，无数据返回空列表
+     */
+    List<CorpVisitPlan> querySingleBeanList(CorpVisitPlanBasicQuery query);
+
+    /**
+     * 查询拜访计划总数
+     *
+     * @param query 查询条件对象
+     * @return 记录总数，异常返回-1L
+     */
+    Long querySingleBeanListCount(CorpVisitPlanBasicQuery query);
+}

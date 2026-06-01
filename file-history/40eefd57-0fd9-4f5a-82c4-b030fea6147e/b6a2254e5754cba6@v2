@@ -1,0 +1,32 @@
+package com.raycloud.yc.eco.ding.mcp.form.data.request;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+
+/**
+ * MCP 数据详情查询参数
+ * 用于查询指定业务对象单条数据的详情
+ */
+@Getter
+@Setter
+@ApiModel
+public class FormDataDtlRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "业务对象ID", required = true, example = "customer")
+    private String deployId;
+
+    @ApiModelProperty(value = "数据ID", required = true, example = "12345")
+    private Long dataId;
+
+    @ApiModelProperty(value = "是否需要子表单数据", example = "false")
+    private Boolean needSubForm = false;
+
+    @ApiModelProperty(value = "是否格式化数据，格式化后字段值为显示值而非原始值", example = "false")
+    private Boolean formated = false;
+}

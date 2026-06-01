@@ -1,0 +1,333 @@
+# 实际回款(real_payment)客户SignStatus变更与回收时间重算设计文档
+
+> 日期: 2026-05-09
+> 分支: release
+
+---
+
+## 一、背景
+
+合同订单(sale_order)的操作会变更客户(customer)的SignStatus（签约状态），同时某些操作会重新计算客户的自动回收时间（`customerRecycleAutoEventService.makeRecycleAutoEvents`）。现在实际回款(real_payment)也需要相同的处理逻辑，但仅对白名单内的企业生效。
+
+---
+
+## 二、合同订单现有触发点梳理
+
+### 2.1 SignStatus 变更位置（共7处）
+
+| # | 文件 | 操作 | 说明 |
+|---|------|------|------|
+| 1 | `SaleOrderFlowPublisher.pass()` :353 | 审批通过 | 根据客户下审批通过的合同订单数计算签约状态 |
+| 2 | `SaleOrderFormOptDelHandler.deleteSaleOrderChangeCustomer()` :304 | 删除合同订单 | 如果客户下没有其他合同订单，设为未签约 |
+| 3 | `SaleOrderFormOptDelHandler.setLastTradedTime()` :341 | 删除合同订单 | 更新最近成交时间时也重算签约状态 |
+| 4 | `SaleOrderFormOptInvalidHandler.transactionProcessor()` :151 | 作废合同订单 | 根据客户下未作废的审批通过合同订单数计算 |
+| 5 | `SaleOrderOtherProcessServiceImpl.deleteSaleOrderChangeCustomer()` :950 | 强制删除(旧流程) | 与 #2 类似 |
+| 6 | `SaleOrder4WebServiceImpl` :1590 | 作废(旧流程) | 与 #4 类似 |
+| 7 | `SaleOrderCustomerMergeServiceImpl.customerMergeRelevance()` :75-79 | 客户合并 | 根据合并后审批通过的合同订单数计算签约状态 |
+
+### 2.2 回收时间重算位置（共3处）
+
+| # | 文件 | 操作 | RecycleAction | RecycleTimeCalCuAction |
+|---|------|------|---------------|----------------------|
+| 1 | `SaleOrderFlowPublisher.pass()` :372 | 审批通过（首次） | `CustomerRecycleAction.SIGN` | `RecycleTimeCalCuAction.SALE_ORDER_PASS` |
+| 2 | `SaleOrderFormOptDelHandler.deleteSaleOrderChangeCustomer()` :314 | 删除合同订单 | `CustomerRecycleAction.REPEAT` | `RecycleTimeCalCuAction.SALE_ORDER_ADDDEL` |
+| 3 | `SaleOrderOtherProcessServiceImpl.deleteSaleOrderChangeCustomer()` :960 | 强制删除(旧流程) | `CustomerRecycleAction.REPEAT` | `RecycleTimeCalCuAction.SALE_ORDER_ADDDEL` |
+
+**注意**：作废合同订单(`SaleOrderFormOptInvalidHandler`)只变更了SignStatus，没有触发回收时间重算。
+
+---
+
+## 三、实际回款需要添加逻辑的对应点
+
+| # | 合同订单触发点 | 实际回款对应点 | SignStatus | 回收时间 |
+|---|--------------|--------------|-----------|---------|
+| 1 | 审批通过 | `RealPaymentFlowPublisher.pass()` | 需添加 | 需添加（首次审批时，SIGN + REAL_PAYMENT_PASS） |
+| 2 | 删除 | `RealPaymentFormOptDelHandler.delTransactionalMainForm()` | 需添加 | 需添加（已审批通过的回款删除时，REPEAT + REAL_PAYMENT_ADDDEL） |
+| 3 | 作废 | 实际回款无独立作废操作 | 不需要 | 不需要 |
+| 4 | 强制删除(旧流程) | 实际回款无旧流程对应 | 不需要 | 不需要 |
+| 5 | 作废(旧流程) | 实际回款无旧流程对应 | 不需要 | 不需要 |
+| 6 | 客户合并 | `RealPaymentCustomerMergeServiceImpl` | 需添加 | 不需要（合并时回收时间由CustomerMergeEventServiceImpl统一处理） |
+
+实际回款共需添加 **3处** 逻辑，所有调用都传入白名单 `enabledCorpIds`。
+
+---
+
+## 四、方案选择：抽取公共服务（方案B）
+
+将 SignStatus 变更和回收时间重算逻辑分别抽取为两个独立公共服务，职责分离，避免原有逻辑被错误引入。
+
+---
+
+## 五、架构设计
+
+### 5.1 两个独立 Service
+
+| Service | 位置 | 职责 | 白名单机制 |
+|---------|------|------|-----------|
+| `CustomerSignStatusCalcService` | `app-sale-order-data` 模块 | 计算客户SignStatus并更新DB+Solr | 普通企业仅查合同订单；白名单企业查合同订单+实际回款 |
+| `SaleOrderCustomerRecycleService` | `app-sale-order-complex` 模块 | 重算客户自动回收时间 | 白名单校验，不在白名单内则跳过 |
+
+**设计思路**：
+- SignStatus 计算放在 `app-sale-order-data`：因为核心逻辑是查询合同订单数据，属于合同订单域，且该模块已有 `saleOrderDataService.getCustomerSignStatus()`
+- 回收时间重算放在 `app-sale-order-complex`：因为只有合同订单和实际回款使用，两者都在同一模块，且回收时间重算需要依赖 `customerRecycleAutoEventService` 和 `customerEventHandler`
+- 职责分离：原来只变更 SignStatus 的地方（如作废、setLastTradedTime）不会被错误引入回收时间重算逻辑
+
+### 5.2 CustomerSignStatusCalcService
+
+**接口**：`CustomerSignStatusCalcService`
+
+**实现**：`CustomerSignStatusCalcServiceImpl`
+
+**包路径**：`com.raycloud.yc.eco.ding.app.sale.order.service` / `impl`
+
+**DTO**：
+
+```java
+/**
+ * 客户SignStatus计算参数
+ * 封装SignStatus计算所需的全部参数
+ *
+ * 使用场景：
+ * - 合同订单审批通过/删除/作废时变更客户SignStatus
+ * - 实际回款审批通过/删除时变更客户SignStatus（仅白名单企业）
+ * - 客户合并时变更SignStatus
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+public class CustomerSignStatusCalcDTO implements Serializable {
+    /** 企业ID */
+    private String corpId;
+    /** 客户ID */
+    private Long customerId;
+    /** 生效企业白名单(null表示全部生效，仅查合同订单) */
+    private Set<String> enabledCorpIds;
+}
+```
+
+**接口定义**：
+
+```java
+/**
+ * 客户SignStatus计算与变更公共服务
+ * 提供SignStatus计算和更新的统一入口
+ *
+ * 设计思路：
+ * - 统一入口：将分散在各模块的SignStatus变更逻辑收敛到公共服务
+ * - 白名单控制：通过enabledCorpIds参数区分计算逻辑
+ *   - null或不在白名单内：仅查询合同订单数量
+ *   - 在白名单内：查询合同订单数量 + 实际回款数量，合计后判断
+ * - DTO封装：参数通过DTO传递，便于后续扩展
+ */
+public interface CustomerSignStatusCalcService {
+
+    /**
+     * 计算并更新客户SignStatus
+     * 普通企业仅查合同订单数量；白名单企业查合同订单+实际回款数量
+     * 计算后更新客户DB数据和Solr数据
+     *
+     * @param dto 客户SignStatus计算参数
+     * @throws ParameterException 参数异常
+     */
+    void calcAndUpdateSignStatus(CustomerSignStatusCalcDTO dto) throws ParameterException;
+}
+```
+
+**实现类核心逻辑**：
+
+1. **获取客户**：`corpCustomerService.getCorpCustomerByKey(customerId, corpId)`
+2. **计算SignStatus**：
+   - 如果 `enabledCorpIds == null` 或 `!enabledCorpIds.contains(corpId)`（普通企业）：调用 `saleOrderDataService.getCustomerSignStatus(corpId, customerId)`
+   - 如果 `enabledCorpIds != null && enabledCorpIds.contains(corpId)`（白名单企业）：查询合同订单数 + 实际回款数，合计后判断签约状态
+3. **更新客户SignStatus**：`customer.setSignStatus(customerSignStatus)` → `corpCustomerService.updateCorpCustomerByKey()` → `customerSolrService.updateCustomerSolrData()`
+4. **ADB异步事件**：发布客户更新事件
+
+**白名单企业SignStatus计算方法**：
+
+```java
+/**
+ * 白名单企业SignStatus计算
+ * 同时查询合同订单和实际回款的审批通过数量，合计后判断签约状态
+ *
+ * @param corpId   企业ID
+ * @param customerId 客户ID
+ * @return 签约状态值：UNSIGN/SIGN/REPEATEDLY_SIGN
+ */
+private String getCustomerSignStatusWithRealPayment(String corpId, Long customerId) throws ParameterException {
+    // 查询审批通过且未作废的合同订单数量
+    int saleOrderCount = getSaleOrderPassCount(corpId, customerId);
+    // 查询审批通过且未作废的实际回款数量
+    int realPaymentCount = getRealPaymentPassCount(corpId, customerId);
+    // 合计数量
+    int totalCount = saleOrderCount + realPaymentCount;
+    // 判断签约状态
+    if (totalCount < 1) {
+        return CustomerSignStatus.UNSIGN.getStatus();
+    } else if (totalCount > 1) {
+        return CustomerSignStatus.REPEATEDLY_SIGN.getStatus();
+    } else {
+        return CustomerSignStatus.SIGN.getStatus();
+    }
+}
+```
+
+### 5.3 SaleOrderCustomerRecycleService
+
+**接口**：`SaleOrderCustomerRecycleService`
+
+**实现**：`SaleOrderCustomerRecycleServiceImpl`
+
+**包路径**：`com.raycloud.yc.eco.ding.app.sale.order.service` / `impl`
+
+**DTO**：
+
+```java
+/**
+ * 客户回收时间重算参数
+ * 封装回收时间重算所需的全部参数
+ *
+ * 使用场景：
+ * - 合同订单审批通过时重算回收时间（SIGN）
+ * - 合同订单删除时重算回收时间（REPEAT）
+ * - 实际回款审批通过时重算回收时间（SIGN，仅白名单企业）
+ * - 实际回款删除时重算回收时间（REPEAT，仅白名单企业）
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+public class CustomerRecycleCalcDTO implements Serializable {
+    /** 企业ID */
+    private String corpId;
+    /** 客户ID */
+    private Long customerId;
+    /** 回收动作(SIGN/REPEAT) */
+    private CustomerRecycleAction recycleAction;
+    /** 回收时间计算动作 */
+    private RecycleTimeCalCuAction calCuAction;
+    /** 计算动作时间 */
+    private Date calCuActionTime;
+    /** 生效企业白名单(null表示全部生效) */
+    private Set<String> enabledCorpIds;
+}
+```
+
+**接口定义**：
+
+```java
+/**
+ * 合同订单客户回收时间重算公共服务
+ * 提供回收时间重算的统一入口，合同订单和实际回款共用
+ *
+ * 设计思路：
+ * - 统一入口：将合同订单和实际回款的回收时间重算逻辑收敛到公共服务
+ * - 白名单控制：通过enabledCorpIds参数控制哪些企业生效
+ *   - null：全部生效（合同订单场景）
+ *   - 白名单集合：仅白名单内企业生效（实际回款场景）
+ * - DTO封装：参数通过DTO传递，便于后续扩展
+ */
+public interface SaleOrderCustomerRecycleService {
+
+    /**
+     * 重算客户自动回收时间
+     * 如果corpId不在白名单内，则跳过
+     *
+     * @param dto 客户回收时间重算参数
+     * @throws ParameterException 参数异常
+     */
+    void recalcCustomerRecycleTime(CustomerRecycleCalcDTO dto) throws ParameterException;
+}
+```
+
+**实现类核心逻辑**：
+
+1. **白名单校验**：如果 `enabledCorpIds != null && !enabledCorpIds.contains(corpId)`，直接返回
+2. **获取客户**：`corpCustomerService.getCorpCustomerByKey(customerId, corpId)`
+3. **重算回收时间**：`customerRecycleAutoEventService.makeRecycleAutoEvents(customer, recycleAction, true, true, CustomerRecycleAutoPO.builder().calCuAction(calCuAction).calCuActionTime(calCuActionTime).build())`
+4. **发送事件**：`customerEventHandler.recycleAutoEvent(event)`
+
+### 5.4 白名单机制
+
+在两个 Service 实现类中分别硬编码白名单常量（后续填入）：
+
+```java
+/**
+ * 实际回款触发SignStatus变更和回收时间重算的企业白名单
+ * 完整键格式：硬编码corpId集合
+ * 示例：后续填入白名单 corpId
+ */
+private static final Set<String> REAL_PAYMENT_ENABLED_CORP_IDS = Sets.newHashSet(
+    // TODO: 后续填入白名单 corpId
+);
+```
+
+调用方传入白名单：
+- **sale_order 调用**：`enabledCorpIds = null`（全部生效）
+- **real_payment 调用**：`enabledCorpIds = REAL_PAYMENT_ENABLED_CORP_IDS`
+
+### 5.5 新增枚举值
+
+在 `RecycleTimeCalCuAction` 中新增：
+- `REAL_PAYMENT_PASS` — 实际回款审批通过
+- `REAL_PAYMENT_ADDDEL` — 实际回款新增/删除
+
+---
+
+## 六、调用点改造
+
+### 6.1 sale_order 现有调用点改造
+
+**原则**：保持原有逻辑不变，原来有回收时间的地方继续有，原来没有的地方不会新增。
+
+| # | 文件 | 原逻辑 | SignStatus 改为 | 回收时间 |
+|---|------|--------|----------------|---------|
+| 1 | `SaleOrderFlowPublisher.pass()` | 手动 setSignStatus + makeRecycleAutoEvents | `calcAndUpdateSignStatus(dto)` enabledCorpIds=null | `recalcCustomerRecycleTime(dto)` enabledCorpIds=null（保持原有） |
+| 2 | `SaleOrderFormOptDelHandler.deleteSaleOrderChangeCustomer()` | 手动 setSignStatus + makeRecycleAutoEvents | `calcAndUpdateSignStatus(dto)` enabledCorpIds=null | `recalcCustomerRecycleTime(dto)` enabledCorpIds=null（保持原有） |
+| 3 | `SaleOrderFormOptDelHandler.setLastTradedTime()` | 仅手动 setSignStatus | `calcAndUpdateSignStatus(dto)` enabledCorpIds=null | **不变**（原来没有） |
+| 4 | `SaleOrderFormOptInvalidHandler` | 仅手动 setSignStatus | `calcAndUpdateSignStatus(dto)` enabledCorpIds=null | **不变**（原来没有） |
+| 5 | `SaleOrderOtherProcessServiceImpl.deleteSaleOrderChangeCustomer()` | 手动 setSignStatus + makeRecycleAutoEvents | `calcAndUpdateSignStatus(dto)` enabledCorpIds=null | `recalcCustomerRecycleTime(dto)` enabledCorpIds=null（保持原有） |
+| 6 | `SaleOrder4WebServiceImpl` | 仅手动 setSignStatus | `calcAndUpdateSignStatus(dto)` enabledCorpIds=null | **不变**（原来没有） |
+| 7 | `SaleOrderCustomerMergeServiceImpl` | 仅手动 setSignStatus | `calcAndUpdateSignStatus(dto)` enabledCorpIds=null | **不变**（原来没有） |
+
+### 6.2 real_payment 新增调用点（3处）
+
+| # | 文件 | 操作 | SignStatus | 回收时间 |
+|---|------|------|-----------|---------|
+| 1 | `RealPaymentFlowPublisher.pass()` | 审批通过 | `calcAndUpdateSignStatus(dto)` enabledCorpIds=白名单 | `recalcCustomerRecycleTime(dto)` enabledCorpIds=白名单, recycleAction=SIGN, calCuAction=REAL_PAYMENT_PASS |
+| 2 | `RealPaymentFormOptDelHandler.delTransactionalMainForm()` | 删除 | `calcAndUpdateSignStatus(dto)` enabledCorpIds=白名单 | `recalcCustomerRecycleTime(dto)` enabledCorpIds=白名单, recycleAction=REPEAT, calCuAction=REAL_PAYMENT_ADDDEL |
+| 3 | `RealPaymentCustomerMergeServiceImpl.customerMergeRelevance()` | 客户合并 | `calcAndUpdateSignStatus(dto)` enabledCorpIds=白名单 | **不需要**（合并时回收时间由CustomerMergeEventServiceImpl统一处理） |
+
+---
+
+## 七、SignStatus 计算逻辑（核心差异点）
+
+### 7.1 两种计算模式
+
+SignStatus 的计算逻辑根据企业是否在白名单内分为两种模式：
+
+**普通企业（不在白名单内）**：
+- 只查询客户下审批通过且未作废的合同订单数量
+- 0 → 未签约(UNSIGN)，1 → 已签约(SIGN)，>1 → 多次签约(REPEATEDLY_SIGN)
+- 与现有 `saleOrderDataService.getCustomerSignStatus()` 逻辑一致
+
+**白名单企业**：
+- 同时查询客户下审批通过且未作废的合同订单数量 + 审批通过且未作废的实际回款数量
+- 合计数量后判断：0 → 未签约(UNSIGN)，1 → 已签约(SIGN)，>1 → 多次签约(REPEATEDLY_SIGN)
+- 即：`totalCount = saleOrderCount + realPaymentCount`
+
+**重要**：白名单企业的 SignStatus 计算不仅在实际回款操作时生效，在合同订单操作时也生效。即合同订单审批通过/删除/作废时，如果该企业在白名单内，也需要同时查实际回款数量。
+
+---
+
+## 八、编码风格规范
+
+遵循项目编码风格规范：
+
+- **类注释**：概述 + 设计思路 + 配置示例
+- **方法注释**：完整JavaDoc，所有参数都有说明
+- **常量注释**：用途 + 完整格式示例
+- **行内注释**：意图而非实现，3-12字，紧邻代码无空行
+- **DTO注解**：`@Data + @NoArgsConstructor + @AllArgsConstructor + @SuperBuilder`
+- **Service注解**：`@Service("BeanName")` 显式指定名称
+- **空值判断**：使用 `null == variable` 风格

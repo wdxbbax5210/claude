@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpVisitSignRecord">
+
+    <!-- 根据主键插入（PostgreSQL）使用ON CONFLICT处理重复 -->
+    <insert id="pg_insertFullBeanByKey" parameterType="CorpVisitSignRecordSO" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+        INSERT INTO <include refid="basic_table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,id</if>
+            <if test="id != null">,inst_id</if>
+            <if test="corpId != null">,corp_id</if>
+            <if test="templateId != null">,template_id</if>
+            <if test="recordCreatorId != null">,record_creator_id</if>
+            <if test="visitType != null">,visit_type</if>
+            <if test="content != null">,content</if>
+            <if test="customerId != null">,customer_id</if>
+            <if test="contactorId != null">,contactor_id</if>
+            <if test="relationPictures != null">,relation_pictures</if>
+            <if test="signAddress != null">,sign_address</if>
+            <if test="signAddressLon != null">,sign_address_lon</if>
+            <if test="signAddressLat != null">,sign_address_lat</if>
+            <if test="signAddressPoint != null">,sign_address_point</if>
+            <if test="visitWarn != null">,visit_warn</if>
+            <if test="warnDistance != null">,warn_distance</if>
+            <if test="extendJson != null">,extend_json</if>
+            <if test="created != null">,created</if>
+            <if test="modified != null">,modified</if>
+            <if test="enableStatus != null">,enable_status</if>
+            <if test="likes != null">,likes</if>
+            <if test="comment != null">,comment</if>
+            <if test="signInTime != null">,sign_in_time</if>
+            <if test="signOutTime != null">,sign_out_time</if>
+            <if test="projectId != null">,project_id</if>
+            <if test="dimensionId != null">,dimension_id</if>
+            <if test="printCount != null">,print_count</if>
+            <if test="signOutAddress != null">,sign_out_address</if>
+            <if test="signOutAddressLon != null">,sign_out_address_lon</if>
+            <if test="signOutAddressLat != null">,sign_out_address_lat</if>
+            <if test="signOutAddressPoint != null">,sign_out_address_point</if>
+            <if test="visitDuration != null">,visit_duration</if>
+            <if test="visitStatus != null">,visit_status</if>
+            <if test="visitPlanId != null">,visit_plan_id</if>
+            <if test="customName != null">,custom_name</if>
+            <if test="contactorName != null">,contactor_name</if>
+            <if test="receiverId != null">,receiver_id</if>
+            <if test="recordCreatorDepartmentId != null">,record_creator_department_id</if>
+            <if test="projectName != null">,project_name</if>
+            <if test="dimensionName != null">,dimension_name</if>
+            <if test="planNo != null">,plan_no</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,#{id}</if>
+            <if test="id != null">,#{id}</if>
+            <if test="corpId != null">,#{corpId}</if>
+            <if test="templateId != null">,#{templateId}</if>
+            <if test="recordCreatorId != null">,#{recordCreatorId}</if>
+            <if test="visitType != null">,#{visitType}</if>
+            <if test="content != null">,#{content}</if>
+            <if test="customerId != null">,#{customerId}</if>
+            <if test="contactorId != null">,#{contactorId}</if>
+            <if test="relationPictures != null">,#{relationPictures}</if>
+            <if test="signAddress != null">,#{signAddress}</if>
+            <if test="signAddressLon != null">,#{signAddressLon}</if>
+            <if test="signAddressLat != null">,#{signAddressLat}</if>
+            <if test="signAddressPoint != null">,#{signAddressPoint}</if>
+            <if test="visitWarn != null">,#{visitWarn}</if>
+            <if test="warnDistance != null">,#{warnDistance}</if>
+            <if test="extendJson != null">,#{extendJson}</if>
+            <if test="created != null">,#{created}</if>
+            <if test="modified != null">,#{modified}</if>
+            <if test="enableStatus != null">,#{enableStatus}</if>
+            <if test="likes != null">,#{likes}</if>
+            <if test="comment != null">,#{comment}</if>
+            <if test="signInTime != null">,#{signInTime}</if>
+            <if test="signOutTime != null">,#{signOutTime}</if>
+            <if test="projectId != null">,#{projectId}</if>
+            <if test="dimensionId != null">,#{dimensionId}</if>
+            <if test="printCount != null">,#{printCount}</if>
+            <if test="signOutAddress != null">,#{signOutAddress}</if>
+            <if test="signOutAddressLon != null">,#{signOutAddressLon}</if>
+            <if test="signOutAddressLat != null">,#{signOutAddressLat}</if>
+            <if test="signOutAddressPoint != null">,#{signOutAddressPoint}</if>
+            <if test="visitDuration != null">,#{visitDuration}</if>
+            <if test="visitStatus != null">,#{visitStatus}</if>
+            <if test="visitPlanId != null">,#{visitPlanId}</if>
+            <if test="customName != null">,#{customName}</if>
+            <if test="contactorName != null">,#{contactorName}</if>
+            <if test="receiverId != null">,#{receiverId}</if>
+            <if test="recordCreatorDepartmentId != null">,#{recordCreatorDepartmentId}</if>
+            <if test="projectName != null">,#{projectName}</if>
+            <if test="dimensionName != null">,#{dimensionName}</if>
+            <if test="planNo != null">,#{planNo}</if>
+        </trim>
+        ON CONFLICT (corp_id,id) DO NOTHING
+    </insert>
+
+    <!-- 批量插入（PostgreSQL） -->
+    <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+        INSERT INTO <include refid="basic_table_name"/>
+        (
+            id,
+            inst_id,
+            corp_id,
+            template_id,
+            record_creator_id,
+            visit_type,
+            content,
+            customer_id,
+            custom_name,
+            contactor_id,
+            contactor_name,
+            receiver_id,
+            record_creator_department_id,
+            relation_pictures,
+            sign_address,
+            sign_address_lon,
+            sign_address_lat,
+            sign_address_point,
+            visit_warn,
+            warn_distance,
+            extend_json,
+            created,
+            modified,
+            enable_status,
+            likes,
+            comment,
+            sign_in_time,
+            sign_out_time,
+            project_id,
+            project_name,
+            dimension_id,
+            dimension_name,
+            print_count,
+            visit_status,
+            sign_out_address,
+            sign_out_address_lon,
+            sign_out_address_lat,
+            sign_out_address_point,
+            visit_duration,
+            visit_plan_id,
+            plan_no
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id},
+                #{item.id},
+                #{item.corpId},
+                #{item.templateId},
+                #{item.recordCreatorId},
+                #{item.visitType},
+                #{item.content},
+                #{item.customerId},
+                #{item.customName},
+                #{item.contactorId},
+                #{item.contactorName},
+                #{item.receiverId},
+                #{item.recordCreatorDepartmentId},
+                #{item.relationPictures},
+                #{item.signAddress},
+                #{item.signAddressLon},
+                #{item.signAddressLat},
+                #{item.signAddressPoint},
+                #{item.visitWarn},
+                #{item.warnDistance},
+                #{item.extendJson},
+                #{item.created},
+                #{item.modified},
+                #{item.enableStatus},
+                #{item.likes},
+                #{item.comment},
+                #{item.signInTime},
+                #{item.signOutTime},
+                #{item.projectId},
+                #{item.projectName},
+                #{item.dimensionId},
+                #{item.dimensionName},
+                #{item.printCount},
+                #{item.visitStatus},
+                #{item.signOutAddress},
+                #{item.signOutAddressLon},
+                #{item.signOutAddressLat},
+                #{item.signOutAddressPoint},
+                #{item.visitDuration},
+                #{item.visitPlanId},
+                #{item.planNo}
+            )
+        </foreach>
+        ON CONFLICT (corp_id,id) DO NOTHING
+    </insert>
+
+    <!-- 根据主键更新（PostgreSQL）支持选择性更新 -->
+    <update id="pg_updateFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+        UPDATE <include refid="basic_table_name"/>
+        <trim prefix="SET" prefixOverrides=",">
+            <if test="selective == false or corpId != null">,corp_id=#{corpId}</if>
+            <if test="selective == false or templateId != null">,template_id=#{templateId}</if>
+            <if test="selective == false or recordCreatorId != null">,record_creator_id=#{recordCreatorId}</if>
+            <if test="selective == false or visitType != null">,visit_type=#{visitType}</if>
+            <if test="selective == false or content != null">,content=#{content}</if>
+            <if test="selective == false or customerId != null">,customer_id=#{customerId}</if>
+            <if test="selective == false or contactorId != null">,contactor_id=#{contactorId}</if>
+            <if test="selective == false or relationPictures != null">,relation_pictures=#{relationPictures}</if>
+            <if test="selective == false or signAddress != null">,sign_address=#{signAddress}</if>
+            <if test="selective == false or signAddressLon != null">,sign_address_lon=#{signAddressLon}</if>
+            <if test="selective == false or signAddressLat != null">,sign_address_lat=#{signAddressLat}</if>
+            <if test="selective == false or signAddressPoint != null">,sign_address_point=#{signAddressPoint}</if>
+            <if test="selective == false or visitWarn != null">,visit_warn=#{visitWarn}</if>
+            <if test="selective == false or warnDistance != null">,warn_distance=#{warnDistance}</if>
+            <if test="selective == false or extendJson != null">,extend_json=#{extendJson}</if>
+            <if test="selective == false or created != null">,created=#{created}</if>
+            <if test="selective == false or modified != null">,modified=#{modified}</if>
+            <if test="selective == false or enableStatus != null">,enable_status=#{enableStatus}</if>
+            <if test="selective == false or signInTime != null">,sign_in_time=#{signInTime}</if>
+            <if test="selective == false or signOutTime != null">,sign_out_time=#{signOutTime}</if>
+            <if test="selective == false or projectId != null">,project_id=#{projectId}</if>
+            <if test="selective == false or dimensionId != null">,dimension_id=#{dimensionId}</if>
+            <if test="selective == false or printCount != null">,print_count=#{printCount}</if>
+            <if test="selective == false or signOutAddress != null">,sign_out_address=#{signOutAddress}</if>
+            <if test="selective == false or signOutAddressLon != null">,sign_out_address_lon=#{signOutAddressLon}</if>
+            <if test="selective == false or signOutAddressLat != null">,sign_out_address_lat=#{signOutAddressLat}</if>
+            <if test="selective == false or signOutAddressPoint != null">,sign_out_address_point=#{signOutAddressPoint}</if>
+            <if test="selective == false or visitDuration != null">,visit_duration=#{visitDuration}</if>
+            <if test="selective == false or visitStatus != null">,visit_status=#{visitStatus}</if>
+            <if test="selective == false or visitPlanId != null">,visit_plan_id=#{visitPlanId}</if>
+            <if test="selective == false or customName != null">,custom_name=#{customName}</if>
+            <if test="selective == false or contactorName != null">,contactor_name=#{contactorName}</if>
+            <if test="selective == false or receiverId != null">,receiver_id=#{receiverId}</if>
+            <if test="selective == false or recordCreatorDepartmentId != null">,record_creator_department_id=#{recordCreatorDepartmentId}</if>
+            <if test="selective == false or projectName != null">,project_name=#{projectName}</if>
+            <if test="selective == false or dimensionName != null">,dimension_name=#{dimensionName}</if>
+            <if test="selective == false or planNo != null">,plan_no=#{planNo}</if>
+        </trim>
+        WHERE corp_id=#{corpId} AND id=#{id}
+    </update>
+
+</mapper>

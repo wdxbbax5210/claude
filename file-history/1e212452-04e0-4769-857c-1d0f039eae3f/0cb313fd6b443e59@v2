@@ -1,0 +1,86 @@
+package com.raycloud.yc.eco.ding.app.warehouse.query;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.common.enums.QueryType;
+import com.raycloud.ding.form.engine.module.common.query.BusinessDeployBaseQuery;
+import com.raycloud.ding.form.engine.module.field.enums.DomType;
+import com.raycloud.ding.form.engine.module.field.enums.FieldType;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import org.apache.commons.lang3.StringUtils;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ * 核算维度基础查询对象
+ * 用于标准CRUD查询条件构建，不包含JOIN关联表
+ *
+ * 设计思路：
+ * - 分表策略：仅设置主表tableId，去除JOIN关联表的tableId
+ * - 字段映射：不带表别名前缀（无JOIN时直接使用字段名）
+ * - 继承基类：复用BusinessDeployBaseQuery的通用查询逻辑
+ *
+ * @author 管辉俊
+ */
+public class CorpAccountingDimensionBasicQuery extends BusinessDeployBaseQuery {
+
+    @Override
+    public Map<String, Object> getParams() throws SQLException {
+        Map<String, Object> params = super.getParams();
+        try {
+            String corpId = this.getCorpId();
+            // corpId为空时无法定位分表，抛出异常
+            if (StringUtils.isBlank(corpId)) {
+                throw new SQLException("分表ID所需的corpId为空");
+            }
+            // 仅设置主表tableId，去除JOIN关联表的tableId
+            params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        } catch (ParameterException e) {
+            throw new SQLException(e.getMessage());
+        }
+        return params;
+    }
+
+    @Override
+    public Map<String, QueryType> getTypeSet() {
+        super.getTypeSet();
+        // 公共字段（BusinessDeployBase）
+        typeMap.put("corp_id", new QueryType("corp_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("id", new QueryType("id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("template_id", new QueryType("template_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("charger_id", new QueryType("charger_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("charger_data_id", new QueryType("charger_data_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("charger_department_id", new QueryType("charger_department_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("charger_department_data_id", new QueryType("charger_department_data_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("collaborator_id", new QueryType("collaborator_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("collaborator_data_id", new QueryType("collaborator_data_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("flow_status", new QueryType("flow_status", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("flow_remark", new QueryType("flow_remark", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("flow_pass_time", new QueryType("flow_pass_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("creator_id", new QueryType("creator_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("creator_data_id", new QueryType("creator_data_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("created", new QueryType("created", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("changer_id", new QueryType("changer_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("changer_data_id", new QueryType("changer_data_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("invalid_status", new QueryType("invalid_status", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("invalid_operator", new QueryType("invalid_operator", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("invalid_operator_data_id", new QueryType("invalid_operator_data_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("invalid_time", new QueryType("invalid_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("invalid_reason", new QueryType("invalid_reason", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("invalid_remark", new QueryType("invalid_remark", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("modified", new QueryType("modified", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("data_order", new QueryType("data_order", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("print_count", new QueryType("print_count", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("extend_json", new QueryType("extend_json", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        // 业务字段类型映射，不带表别名前缀
+        typeMap.put("dimension_name", new QueryType("dimension_name", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("init_status", new QueryType("init_status", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("receivable_init_status", new QueryType("receivable_init_status", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("warehouse_id", new QueryType("warehouse_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("permission_type", new QueryType("permission_type", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("permission_user_id", new QueryType("permission_user_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("permission_dept_id", new QueryType("permission_dept_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("accounts_receivable", new QueryType("accounts_receivable", FieldType.SYSTEM_FIELD, DomType.DECIMAL));
+        return super.typeMap;
+    }
+}

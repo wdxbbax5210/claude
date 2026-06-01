@@ -1,0 +1,499 @@
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/CustomerHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/CustomerHomeReportHandler.java
+index 3ba5b4ca79b..2046149f484 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/CustomerHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/CustomerHomeReportHandler.java
+@@ -8,7 +8,6 @@ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.CustomerStatisticsService;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.CustomerStatisticsVO;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+ import org.springframework.beans.factory.annotation.Autowired;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 客户首页报表处理器
+  */
+ @Component
+-public class CustomerHomeReportHandler extends AbsHomeReportHandler {
++public class CustomerHomeReportHandler extends AbsHomeReportHandler<CustomerStatisticsVO> {
+ 
+     @Autowired
+     private CustomerStatisticsService customerStatisticsService;
+@@ -33,12 +32,12 @@ public class CustomerHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<CustomerStatisticsVO> voClass() {
+         return CustomerStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected CustomerStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询客户统计数据
+@@ -56,14 +55,12 @@ public class CustomerHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    protected void postProcess(HomeStatisticsVO result, List<String> dateList) {
+-        // 强转为CustomerStatisticsVO
+-        CustomerStatisticsVO vo = (CustomerStatisticsVO) result;
++    protected void postProcess(CustomerStatisticsVO result, List<String> dateList) {
+         // 填充新增客户列表
+-        vo.setAddCustomerList(fillAndSortData(dateList, vo.getAddCustomerList()));
++        result.setAddCustomerList(fillAndSortData(dateList, result.getAddCustomerList()));
+         // 填充跟进客户列表
+-        vo.setKrCustomerList(fillAndSortData(dateList, vo.getKrCustomerList()));
++        result.setKrCustomerList(fillAndSortData(dateList, result.getKrCustomerList()));
+         // 填充成交客户列表
+-        vo.setDealCustomerList(fillAndSortData(dateList, vo.getDealCustomerList()));
++        result.setDealCustomerList(fillAndSortData(dateList, result.getDealCustomerList()));
+     }
+ }
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowInstanceHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowInstanceHomeReportHandler.java
+index 091b34d0fb7..dc88930f062 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowInstanceHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowInstanceHomeReportHandler.java
+@@ -8,7 +8,6 @@ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.FlowInstanceStaticsService;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.FlowInstanceStatisticsVO;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+ import org.springframework.beans.factory.annotation.Autowired;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 审批实例首页报表处理器
+  */
+ @Component
+-public class FlowInstanceHomeReportHandler extends AbsHomeReportHandler {
++public class FlowInstanceHomeReportHandler extends AbsHomeReportHandler<FlowInstanceStatisticsVO> {
+ 
+     @Autowired
+     private FlowInstanceStaticsService instanceStaticsService;
+@@ -33,12 +32,12 @@ public class FlowInstanceHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<FlowInstanceStatisticsVO> voClass() {
+         return FlowInstanceStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected FlowInstanceStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询审批实例统计数据
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowUserOperationHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowUserOperationHomeReportHandler.java
+index 03d3040bae3..a356c61c384 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowUserOperationHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowUserOperationHomeReportHandler.java
+@@ -8,7 +8,6 @@ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.FlowUserOperationStatisticsService;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.FlowUserOperationStatisticsVO;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+ import org.springframework.beans.factory.annotation.Autowired;
+@@ -23,7 +22,7 @@ import java.util.Objects;
+  * 处理 FLOW_USER_OPERATION_TIME 报表类型
+  */
+ @Component
+-public class FlowUserOperationHomeReportHandler extends AbsHomeReportHandler {
++public class FlowUserOperationHomeReportHandler extends AbsHomeReportHandler<FlowUserOperationStatisticsVO> {
+ 
+     @Autowired
+     private FlowUserOperationStatisticsService flowUserOperationStatisticsService;
+@@ -34,12 +33,12 @@ public class FlowUserOperationHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<FlowUserOperationStatisticsVO> voClass() {
+         return FlowUserOperationStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected FlowUserOperationStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询人员审批统计数据（TIME）
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowUserOperationInstanceCountHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowUserOperationInstanceCountHomeReportHandler.java
+index 0f81ed5c36c..e6ce4cd5955 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowUserOperationInstanceCountHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/FlowUserOperationInstanceCountHomeReportHandler.java
+@@ -8,7 +8,6 @@ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.FlowUserOperationStatisticsService;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.FlowUserOperationStatisticsVO;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+ import org.springframework.beans.factory.annotation.Autowired;
+@@ -23,7 +22,7 @@ import java.util.Objects;
+  * 处理 FLOW_USER_OPERATION_INSTANCE_COUNT 报表类型
+  */
+ @Component
+-public class FlowUserOperationInstanceCountHomeReportHandler extends AbsHomeReportHandler {
++public class FlowUserOperationInstanceCountHomeReportHandler extends AbsHomeReportHandler<FlowUserOperationStatisticsVO> {
+ 
+     @Autowired
+     private FlowUserOperationStatisticsService flowUserOperationStatisticsService;
+@@ -34,12 +33,12 @@ public class FlowUserOperationInstanceCountHomeReportHandler extends AbsHomeRepo
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<FlowUserOperationStatisticsVO> voClass() {
+         return FlowUserOperationStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected FlowUserOperationStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询人员审批统计数据（INSTANCE_COUNT）
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/OpportunityHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/OpportunityHomeReportHandler.java
+index def2e754936..c2149b74014 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/OpportunityHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/OpportunityHomeReportHandler.java
+@@ -12,7 +12,6 @@ import com.raycloud.yc.eco.ding.app.opportunity.service.CorpOpportunityStageServ
+ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.SaleFunnelStatisticsService;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.SaleFunnelStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.SaleFunnelData;
+@@ -30,7 +29,7 @@ import java.util.Objects;
+  * 销售机会首页报表处理器
+  */
+ @Component
+-public class OpportunityHomeReportHandler extends AbsHomeReportHandler {
++public class OpportunityHomeReportHandler extends AbsHomeReportHandler<SaleFunnelStatisticsVO> {
+ 
+     @Autowired
+     private SaleFunnelStatisticsService saleFunnelStatisticsService;
+@@ -44,12 +43,12 @@ public class OpportunityHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<SaleFunnelStatisticsVO> voClass() {
+         return SaleFunnelStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected SaleFunnelStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询销售机会统计数据
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/PaymentHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/PaymentHomeReportHandler.java
+index df8203a72c2..6e72cfe1fe9 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/PaymentHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/PaymentHomeReportHandler.java
+@@ -7,7 +7,6 @@ import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.PaymentStatisticsService;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.PaymentStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 回款首页报表处理器
+  */
+ @Component
+-public class PaymentHomeReportHandler extends AbsHomeReportHandler {
++public class PaymentHomeReportHandler extends AbsHomeReportHandler<PaymentStatisticsVO> {
+ 
+     @Autowired
+     private PaymentStatisticsService paymentStatisticsService;
+@@ -33,12 +32,12 @@ public class PaymentHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<PaymentStatisticsVO> voClass() {
+         return PaymentStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected PaymentStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询回款统计数据
+@@ -56,12 +55,10 @@ public class PaymentHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    protected void postProcess(HomeStatisticsVO result, List<String> dateList) {
+-        // 强转为PaymentStatisticsVO
+-        PaymentStatisticsVO vo = (PaymentStatisticsVO) result;
++    protected void postProcess(PaymentStatisticsVO result, List<String> dateList) {
+         // 填充计划回款金额列表
+-        vo.setAddPlanPaymentAmountList(fillAndSortData(dateList, vo.getAddPlanPaymentAmountList()));
++        result.setAddPlanPaymentAmountList(fillAndSortData(dateList, result.getAddPlanPaymentAmountList()));
+         // 填充实际回款金额列表
+-        vo.setAddRealPaymentAmountList(fillAndSortData(dateList, vo.getAddRealPaymentAmountList()));
++        result.setAddRealPaymentAmountList(fillAndSortData(dateList, result.getAddRealPaymentAmountList()));
+     }
+ }
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/PurchaseHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/PurchaseHomeReportHandler.java
+index 96aa391b234..a5e1d88dee6 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/PurchaseHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/PurchaseHomeReportHandler.java
+@@ -7,7 +7,6 @@ import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.PurchaseStatisticsService;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.PurchaseStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 采购仪表盘首页报表处理器
+  */
+ @Component
+-public class PurchaseHomeReportHandler extends AbsHomeReportHandler {
++public class PurchaseHomeReportHandler extends AbsHomeReportHandler<PurchaseStatisticsVO> {
+ 
+     @Autowired
+     private PurchaseStatisticsService purchaseStatisticsService;
+@@ -33,12 +32,12 @@ public class PurchaseHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<PurchaseStatisticsVO> voClass() {
+         return PurchaseStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected PurchaseStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询采购统计数据
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/ReminderHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/ReminderHomeReportHandler.java
+index ee6dbfe5932..63737d5c26f 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/ReminderHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/ReminderHomeReportHandler.java
+@@ -7,7 +7,6 @@ import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.ReminderStatisticsService;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.ReminderStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 遗忘提醒首页报表处理器
+  */
+ @Component
+-public class ReminderHomeReportHandler extends AbsHomeReportHandler {
++public class ReminderHomeReportHandler extends AbsHomeReportHandler<ReminderStatisticsVO> {
+ 
+     @Autowired
+     private ReminderStatisticsService reminderStatisticsService;
+@@ -33,12 +32,12 @@ public class ReminderHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<ReminderStatisticsVO> voClass() {
+         return ReminderStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected ReminderStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询遗忘提醒统计数据（无dimensionId参数）
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SaleClueHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SaleClueHomeReportHandler.java
+index 7cf5891539a..aee63e76b74 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SaleClueHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SaleClueHomeReportHandler.java
+@@ -7,7 +7,6 @@ import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.SaleClueStatisticsService;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.SaleClueStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 线索首页报表处理器
+  */
+ @Component
+-public class SaleClueHomeReportHandler extends AbsHomeReportHandler {
++public class SaleClueHomeReportHandler extends AbsHomeReportHandler<SaleClueStatisticsVO> {
+ 
+     @Autowired
+     private SaleClueStatisticsService saleClueStatisticsService;
+@@ -33,12 +32,12 @@ public class SaleClueHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<SaleClueStatisticsVO> voClass() {
+         return SaleClueStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected SaleClueStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询线索统计数据
+@@ -56,12 +55,10 @@ public class SaleClueHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    protected void postProcess(HomeStatisticsVO result, List<String> dateList) {
+-        // 强转为SaleClueStatisticsVO
+-        SaleClueStatisticsVO vo = (SaleClueStatisticsVO) result;
++    protected void postProcess(SaleClueStatisticsVO result, List<String> dateList) {
+         // 填充新增线索列表
+-        vo.setAddClueList(fillAndSortData(dateList, vo.getAddClueList()));
++        result.setAddClueList(fillAndSortData(dateList, result.getAddClueList()));
+         // 填充转化线索列表
+-        vo.setAddConversionClueList(fillAndSortData(dateList, vo.getAddConversionClueList()));
++        result.setAddConversionClueList(fillAndSortData(dateList, result.getAddConversionClueList()));
+     }
+ }
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SaleOrderHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SaleOrderHomeReportHandler.java
+index a6b8b9d3c28..03ea59a37b8 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SaleOrderHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SaleOrderHomeReportHandler.java
+@@ -7,7 +7,6 @@ import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.SaleOrderStatisticsService;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.SaleOrderStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 合同订单首页报表处理器
+  */
+ @Component
+-public class SaleOrderHomeReportHandler extends AbsHomeReportHandler {
++public class SaleOrderHomeReportHandler extends AbsHomeReportHandler<SaleOrderStatisticsVO> {
+ 
+     @Autowired
+     private SaleOrderStatisticsService saleOrderStatisticsService;
+@@ -33,12 +32,12 @@ public class SaleOrderHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<SaleOrderStatisticsVO> voClass() {
+         return SaleOrderStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected SaleOrderStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询合同订单统计数据
+@@ -56,12 +55,10 @@ public class SaleOrderHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    protected void postProcess(HomeStatisticsVO result, List<String> dateList) {
+-        // 强转为SaleOrderStatisticsVO
+-        SaleOrderStatisticsVO vo = (SaleOrderStatisticsVO) result;
++    protected void postProcess(SaleOrderStatisticsVO result, List<String> dateList) {
+         // 填充新增合同订单数列表
+-        vo.setAddSaleOrderCountList(fillAndSortData(dateList, vo.getAddSaleOrderCountList()));
++        result.setAddSaleOrderCountList(fillAndSortData(dateList, result.getAddSaleOrderCountList()));
+         // 填充新增合同订单金额列表
+-        vo.setAddSaleOrderAmountList(fillAndSortData(dateList, vo.getAddSaleOrderAmountList()));
++        result.setAddSaleOrderAmountList(fillAndSortData(dateList, result.getAddSaleOrderAmountList()));
+     }
+ }
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SalesHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SalesHomeReportHandler.java
+index ee5cb1bd6b1..b05a4fed39a 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SalesHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/SalesHomeReportHandler.java
+@@ -7,7 +7,6 @@ import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.SalesStatisticsService;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.SalesStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 销售情况首页报表处理器
+  */
+ @Component
+-public class SalesHomeReportHandler extends AbsHomeReportHandler {
++public class SalesHomeReportHandler extends AbsHomeReportHandler<SalesStatisticsVO> {
+ 
+     @Autowired
+     private SalesStatisticsService salesStatisticsService;
+@@ -33,12 +32,12 @@ public class SalesHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<SalesStatisticsVO> voClass() {
+         return SalesStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected SalesStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询销售统计数据
+diff --git a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/WarehouseHomeReportHandler.java b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/WarehouseHomeReportHandler.java
+index 87cbdbac0b3..e460dc8e46f 100644
+--- a/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/WarehouseHomeReportHandler.java
++++ b/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/handler/impl/WarehouseHomeReportHandler.java
+@@ -7,7 +7,6 @@ import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+ import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+ import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+ import com.raycloud.yc.eco.ding.app.sr.report.service.WarehouseStatisticsService;
+-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+ import com.raycloud.yc.eco.ding.app.sr.report.vo.response.WarehouseStatisticsVO;
+ import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+ import org.springframework.beans.BeanUtils;
+@@ -22,7 +21,7 @@ import java.util.Objects;
+  * 仓库仪表盘首页报表处理器
+  */
+ @Component
+-public class WarehouseHomeReportHandler extends AbsHomeReportHandler {
++public class WarehouseHomeReportHandler extends AbsHomeReportHandler<WarehouseStatisticsVO> {
+ 
+     @Autowired
+     private WarehouseStatisticsService warehouseStatisticsService;
+@@ -33,12 +32,12 @@ public class WarehouseHomeReportHandler extends AbsHomeReportHandler {
+     }
+ 
+     @Override
+-    public Class<? extends HomeStatisticsVO> voClass() {
++    public Class<WarehouseStatisticsVO> voClass() {
+         return WarehouseStatisticsVO.class;
+     }
+ 
+     @Override
+-    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
++    protected WarehouseStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                           Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                           HomeStatisticsRequest request) throws Exception {
+         // 查询仓库统计数据

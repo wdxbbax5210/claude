@@ -1,0 +1,267 @@
+# 查询业务对象数据列表
+
+## 基本信息
+
+- **工具名称：** 查询业务对象数据列表
+- **工具key：** form.data_list
+- **工具描述：** 查询指定业务对象的数据列表，支持分页、筛选、排序。返回数据列表和分页信息。建议先调用字段查询工具了解字段结构。
+- **接口路径：** http://mcp-api.superboss.cc/api/form/data/list
+
+## HTTP请求头JSON
+
+```json
+{
+  "properties": {
+    "X-User-Id": {
+      "description": "操作人对应的用户ID",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "用户ID",
+      "type": "string",
+      "version": 0,
+      "x-dd-position": "HEAD"
+    },
+    "X-Corp-Id": {
+      "description": "操作人对应的企业ID",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "企业ID",
+      "type": "string",
+      "version": 0,
+      "x-dd-position": "HEAD"
+    }
+  },
+  "required": [
+    "X-Corp-Id",
+    "X-User-Id"
+  ],
+  "sortedProps": [
+    "X-Corp-Id",
+    "X-User-Id"
+  ],
+  "title": "请求头",
+  "type": "object",
+  "version": 0
+}
+```
+
+## HTTP请求体JSON
+
+```json
+{
+  "properties": {
+    "deployId": {
+      "description": "业务对象ID，如 customer、order、线索等，必填",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "业务对象ID",
+      "type": "string",
+      "version": 0,
+      "x-dd-position": "BODY"
+    },
+    "templateId": {
+      "description": "模板ID",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "模板ID",
+      "type": "string",
+      "version": 0,
+      "x-dd-position": "BODY"
+    },
+    "conditions": {
+      "description": "筛选条件列表，多个条件组之间为AND关系",
+      "items": {
+        "description": "筛选条件组",
+        "properties": {
+          "conditions": {
+            "description": "子条件列表，组内条件为AND关系",
+            "items": {
+              "description": "筛选条件",
+              "properties": {}
+            },
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "conditions",
+            "type": "array",
+            "version": 0
+          }
+        },
+        "required": [],
+        "sortedProps": [
+          "conditions"
+        ],
+        "title": "SelectConditionGroup",
+        "type": "object",
+        "version": 0
+      },
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "筛选条件列表",
+      "type": "array",
+      "version": 0,
+      "x-dd-position": "BODY"
+    },
+    "orderFields": {
+      "description": "排序字段列表",
+      "items": {
+        "description": "排序字段",
+        "properties": {}
+      },
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "排序字段列表",
+      "type": "array",
+      "version": 0,
+      "x-dd-position": "BODY"
+    },
+    "formated": {
+      "description": "是否格式化数据，格式化后字段值为显示值而非原始值，默认false",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "是否格式化",
+      "type": "boolean",
+      "version": 0,
+      "x-dd-position": "BODY"
+    },
+    "page": {
+      "description": "当前页码，默认第1页",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "页码",
+      "type": "number",
+      "version": 0,
+      "x-dd-position": "BODY"
+    },
+    "pageSize": {
+      "description": "每页显示条数，默认20条",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "每页条数",
+      "type": "number",
+      "version": 0,
+      "x-dd-position": "BODY"
+    }
+  },
+  "required": [
+    "deployId"
+  ],
+  "sortedProps": [
+    "deployId",
+    "templateId",
+    "conditions",
+    "orderFields",
+    "formated",
+    "page",
+    "pageSize"
+  ],
+  "title": "请求体",
+  "type": "object",
+  "version": 0
+}
+```
+
+## 响应体JSON
+
+```json
+{
+  "properties": {
+    "code": {
+      "description": "响应码：0=成功，40001=参数错误，40101=身份错误，50000=系统错误",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "code",
+      "type": "number",
+      "version": 0
+    },
+    "message": {
+      "description": "响应描述：成功时为success，失败时为错误描述信息",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "message",
+      "type": "string",
+      "version": 0
+    },
+    "data": {
+      "description": "分页数据结果，查询失败时为null",
+      "properties": {
+        "isSuccess": {
+          "description": "是否成功",
+          "properties": {},
+          "required": [],
+          "sortedProps": [],
+          "title": "isSuccess",
+          "type": "boolean",
+          "version": 0
+        },
+        "list": {
+          "description": "数据列表",
+          "items": {
+            "description": "数据项，字段名到字段值的映射",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "数据项",
+            "type": "object",
+            "version": 0
+          },
+          "properties": {},
+          "required": [],
+          "sortedProps": [],
+          "title": "list",
+          "type": "array",
+          "version": 0
+        },
+        "count": {
+          "description": "数据总数",
+          "properties": {},
+          "required": [],
+          "sortedProps": [],
+          "title": "count",
+          "type": "number",
+          "version": 0
+        },
+        "errorMsg": {
+          "description": "错误信息",
+          "properties": {},
+          "required": [],
+          "sortedProps": [],
+          "title": "errorMsg",
+          "type": "string",
+          "version": 0
+        }
+      },
+      "required": [],
+      "sortedProps": [
+        "isSuccess",
+        "list",
+        "count",
+        "errorMsg"
+      ],
+      "title": "data",
+      "type": "object",
+      "version": 0
+    }
+  },
+  "required": [],
+  "sortedProps": [
+    "code",
+    "message",
+    "data"
+  ],
+  "title": "root",
+  "type": "object",
+  "version": 0
+}
+```

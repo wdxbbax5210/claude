@@ -1,0 +1,186 @@
+package com.raycloud.yc.eco.ding.mcp.org.request;
+
+import com.raycloud.yc.eco.ding.mcp.common.request.BaseRequest;
+
+/**
+ * MCP 部门列表查询请求参数
+ * 继承 BaseRequest，包含部门列表查询特有参数
+ *
+ * 设计思路：
+ * - 继承 BaseRequest：包含 traceId、page、pageSize 等公共参数
+ * - 特有字段：deptId、deptParentId、deptName、authorized 等
+ * - 不依赖外部 jar 包类，完全自主封装
+ */
+public class OrgDeptListRequest extends BaseRequest {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 部门 ID（可选）
+     */
+    private String deptId;
+
+    /**
+     * 父部门 ID（可选）
+     */
+    private String deptParentId;
+
+    /**
+     * 部门名称（可选，模糊搜索）
+     */
+    private String deptName;
+
+    /**
+     * 是否授权（可选）
+     */
+    private Boolean authorized;
+
+    /**
+     * 是否开启数据权限（可选）
+     */
+    private Boolean needViewData;
+
+    /**
+     * 是否在职（可选）
+     */
+    private Boolean staffStatus;
+
+    /**
+     * 部门有效状态（可选）
+     */
+    private Boolean deptEnableStatus;
+
+    /**
+     * 员工有效状态（可选）
+     */
+    private Boolean userEnableStatus;
+
+    /**
+     * 是否需要企业节点（可选）
+     */
+    private Boolean needRoot = false;
+
+    /**
+     * 需要显示人数（可选）
+     */
+    private Boolean needUserCount = false;
+
+    /**
+     * 是否包含下属部门（可选）
+     */
+    private Boolean needSubDept = false;
+
+    /**
+     * 是否查询部门主管（可选）
+     */
+    private Boolean needManager = false;
+
+    /**
+     * 是否特殊处理（可选）
+     */
+    private boolean specialHanding;
+
+    public String getDeptId() {
+        return deptId;
+    }
+
+    public void setDeptId(String deptId) {
+        this.deptId = deptId;
+    }
+
+    public String getDeptParentId() {
+        return deptParentId;
+    }
+
+    public void setDeptParentId(String deptParentId) {
+        this.deptParentId = deptParentId;
+    }
+
+    public String getDeptName() {
+        return deptName;
+    }
+
+    public void setDeptName(String deptName) {
+        this.deptName = deptName;
+    }
+
+    public Boolean getAuthorized() {
+        return authorized;
+    }
+
+    public void setAuthorized(Boolean authorized) {
+        this.authorized = authorized;
+    }
+
+    public Boolean getNeedViewData() {
+        return needViewData;
+    }
+
+    public void setNeedViewData(Boolean needViewData) {
+        this.needViewData = needViewData;
+    }
+
+    public Boolean getStaffStatus() {
+        return staffStatus;
+    }
+
+    public void setStaffStatus(Boolean staffStatus) {
+        this.staffStatus = staffStatus;
+    }
+
+    public Boolean getDeptEnableStatus() {
+        return deptEnableStatus;
+    }
+
+    public void setDeptEnableStatus(Boolean deptEnableStatus) {
+        this.deptEnableStatus = deptEnableStatus;
+    }
+
+    public Boolean getUserEnableStatus() {
+        return userEnableStatus;
+    }
+
+    public void setUserEnableStatus(Boolean userEnableStatus) {
+        this.userEnableStatus = userEnableStatus;
+    }
+
+    public Boolean getNeedRoot() {
+        return needRoot;
+    }
+
+    public void setNeedRoot(Boolean needRoot) {
+        this.needRoot = needRoot;
+    }
+
+    public Boolean getNeedUserCount() {
+        return needUserCount;
+    }
+
+    public void setNeedUserCount(Boolean needUserCount) {
+        this.needUserCount = needUserCount;
+    }
+
+    public Boolean getNeedSubDept() {
+        return needSubDept;
+    }
+
+    public void setNeedSubDept(Boolean needSubDept) {
+        this.needSubDept = needSubDept;
+    }
+
+    public Boolean getNeedManager() {
+        return needManager;
+    }
+
+    public void setNeedManager(Boolean needManager) {
+        this.needManager = needManager;
+    }
+
+    public boolean isSpecialHanding() {
+        return specialHanding;
+    }
+
+    public void setSpecialHanding(boolean specialHanding) {
+        this.specialHanding = specialHanding;
+    }
+}

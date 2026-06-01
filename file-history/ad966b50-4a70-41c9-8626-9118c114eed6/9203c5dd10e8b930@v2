@@ -1,0 +1,926 @@
+package com.raycloud.yc.eco.ding.app.sale.order.service.impl;
+
+import cn.hutool.core.collection.ListUtil;
+import com.alibaba.fastjson.JSON;
+import com.google.common.collect.Lists;
+import com.raycloud.ding.commons.model.constants.CommonConstants;
+import com.raycloud.ding.commons.model.enums.Comparison;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Condition;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.ding.commons.model.utils.CastUtils;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+import com.raycloud.ding.form.engine.module.dic.sys.*;
+import com.raycloud.ding.form.engine.module.field.utils.BusinessDeployUtils;
+import com.raycloud.ding.queue.entity.MessagePlatformEnum;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncEvent;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncHelper;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncOperation;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncPublisher;
+import com.raycloud.yc.eco.ding.app.com.common.constants.OnsTagConstants;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.OrderInfo;
+import com.raycloud.yc.eco.ding.app.com.common.service.AbstractOrganizationChangeService;
+import com.raycloud.yc.eco.ding.app.com.common.utils.ConditionUtils;
+import com.raycloud.yc.eco.ding.app.com.common.utils.NumericUtils;
+import com.raycloud.yc.eco.ding.app.com.deploy.collaborator.service.CollaboratorCommonService;
+import com.raycloud.yc.eco.ding.app.com.deploy.collaborator.service.CollaboratorDataService;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.AppConstants;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.service.CommonProcessService;
+import com.raycloud.yc.eco.ding.app.com.deploy.ons.enums.ParticularSynPurchaseDemandAction;
+import com.raycloud.yc.eco.ding.app.com.deploy.ons.module.ParticularSynPurchaseDemandVO;
+import com.raycloud.yc.eco.ding.app.com.deploy.ons.service.OnsMessageProxy;
+import com.raycloud.yc.eco.ding.app.com.deploy.solr.utils.SolrUtils;
+import com.raycloud.yc.eco.ding.app.com.deploy.user.service.BusinessUserInfoDataService;
+import com.raycloud.yc.eco.ding.app.contract.constants.SaleOrderConstants;
+import com.raycloud.yc.eco.ding.app.product.pojo.CorpProductParticularSO;
+import com.raycloud.yc.eco.ding.app.product.service.CorpProductParticularService;
+import com.raycloud.yc.eco.ding.app.purchaseorder.enums.SaleOrderPurchaseDemandType;
+import com.raycloud.yc.eco.ding.app.purchaseorder.model.ErpPurchaseSetupVO;
+import com.raycloud.yc.eco.ding.app.purchaseorder.pojo.CorpPurchaseDemand;
+import com.raycloud.yc.eco.ding.app.purchaseorder.pojo.CorpPurchaseDemandSO;
+import com.raycloud.yc.eco.ding.app.purchaseorder.pojo.CorpPurchaseOrderProductParticularSO;
+import com.raycloud.yc.eco.ding.app.purchaseorder.service.*;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrder;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrderProductParticularSO;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrderSO;
+import com.raycloud.yc.eco.ding.app.sale.order.query.CorpSaleOrderQuery;
+import com.raycloud.yc.eco.ding.app.sale.order.service.*;
+import com.raycloud.yc.eco.ding.app.warehouse.pojo.CorpInventory;
+import com.raycloud.yc.eco.ding.app.warehouse.service.CorpInventoryService;
+import com.raycloud.yc.eco.ding.form.engine.opt.refer.aync.ReferAyncDataHandler;
+import jdk.nashorn.internal.ir.annotations.Reference;
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
+import org.apache.solr.common.SolrInputDocument;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service("SaleOrderDataService")
+public class SaleOrderDataServiceImpl extends AbstractOrganizationChangeService implements SaleOrderDataService {
+
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    @Autowired
+    private CorpSaleOrderService corpSaleOrderService;
+
+    @Autowired
+    private CorpSaleOrderPGService corpSaleOrderPGService;
+
+    @Autowired
+    private CollaboratorDataService collaboratorDataService;
+
+    @Autowired
+    private CorpSaleOrderProductParticularService corpSaleOrderProductParticularService;
+
+    @Autowired
+    private SaleOrderSolrService saleOrderSolrService;
+
+    @Autowired
+    private CommonProcessService commonProcessService;
+
+    @Autowired
+    private SaleOrderRelationService saleOrderRelationService;
+
+    @Autowired
+    private AdbAsyncPublisher adbAsyncPublisher;
+
+    @Autowired
+    private ReferAyncDataHandler referAyncDataHandler;
+
+    @Autowired
+    private OnsMessageProxy onsMessageProxy;
+    ;
+
+    @Autowired
+    private CorpProductParticularService corpProductParticularService;
+
+    @Autowired
+    private CorpPurchaseDemandService corpPurchaseDemandService;
+
+    @Autowired
+    private PurchaseDemandSolrService purchaseDemandSolrService;
+
+    @Autowired
+    private CorpPurchaseDemandPGService corpPurchaseDemandPGService;
+
+    @Autowired
+    private PurchaseOrderProductParticularDataService purchaseOrderProductParticularDataService;
+
+    @Autowired
+    private CorpInventoryService corpInventoryService;
+
+    @Reference
+    private CollaboratorCommonService collaboratorCommonService;
+
+    @Autowired
+    private ErpPurchaseSetupDataService erpPurchaseSetupDataService;
+
+    @Autowired
+    private BusinessUserInfoDataService businessUserInfoDataService;
+
+    @Override
+    public CorpSaleOrder findSaleOrder(String corpId, Long customerId, String orderNumber) {
+        // 查询列表
+        List<CorpSaleOrder> saleOrders = querySaleOrderList(corpId, null, customerId, null, orderNumber, null, null, null, null, null, null, CommonConstants.NUMBER_ONE, CommonConstants.NUMBER_ONE);
+        // 异常判断
+        if (CollectionUtils.isEmpty(saleOrders)) {
+            // 中断流程
+            return null;
+        }
+        // 返回第一条数据
+        return saleOrders.get(0);
+    }
+
+    @Override
+    public CorpSaleOrder getCorpSaleOrder(String corpId, Long id) {
+        return corpSaleOrderService.getSaleOrderByKey(corpId, id);
+    }
+
+    @Override
+    public CorpSaleOrderSO getCorpSaleOrderSO(String corpId, Long id) throws ParameterException {
+        // 订单信息
+        CorpSaleOrderSO saleOrderSO = corpSaleOrderService.getCorpSaleOrderByKey(corpId, id);
+        // 异常判断
+        if (null != saleOrderSO) {
+            // 条件列表
+            List<Condition> conditions = Lists.newArrayList();
+            // 设置企业ID
+            conditions.add(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL));
+            // 设置合同订单IDs
+            conditions.add(ConditionUtils.generateCondition(AppConstants.ID_FIELD, id, Comparison.EQUAL));
+            // 查询对象
+            CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+            // 设置企业ID
+            query.setCorpId(corpId);
+            // 设置条件
+            query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+            // 一页
+            query.setPage(1);
+            // 一条
+            query.setPageSize(1);
+
+            saleOrderSO = saleOrderRelationService.getData(corpId, saleOrderSO, query);
+        }
+        return saleOrderSO;
+    }
+
+
+    @Override
+    public List<CorpSaleOrder> querySaleOrderList(String corpId, List<Long> saleOrderIds, Long customerId, Long dimensionId, String orderNumber, Long excludeSaleOrderId, FlowStatus flowStatus, InvalidStatus invalidStatus) {
+        // 查询列表
+        return querySaleOrderList(corpId, saleOrderIds, customerId, dimensionId, orderNumber, excludeSaleOrderId, null, flowStatus, invalidStatus, null, null, null, null);
+    }
+
+    @Override
+    public List<CorpSaleOrder> querySaleOrderList(String corpId, List<Long> saleOrderIds, Long customerId, Long dimensionId, String orderNumber, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo, Integer page, Integer pageSize) {
+        // 查询列表
+        return querySaleOrderList(corpId, saleOrderIds, customerId, dimensionId, orderNumber, excludeSaleOrderId, chargerIds, flowStatus, invalidStatus, createdFrom, createdTo, null, null, null, null, page, pageSize);
+    }
+
+    @Override
+    public List<CorpSaleOrder> querySaleOrderList(String corpId, List<Long> saleOrderIds, Long customerId, Long dimensionId, String orderNumber, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo, Date orderBeginDateFrom, Date orderBeginDateTo, Date orderEndDateFrom, Date orderEndDateTo, Integer page, Integer pageSize) {
+        // 对象列表
+        List<Condition> conditions = makeQuerySaleOrderConditions(corpId, saleOrderIds, customerId, dimensionId, orderNumber, excludeSaleOrderId, chargerIds, flowStatus, invalidStatus, createdFrom, createdTo, orderBeginDateFrom, orderBeginDateTo, orderEndDateFrom, orderEndDateTo);
+        // 查询对象
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        // 企业ID
+        query.setCorpId(corpId);
+        // 条件域列表
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+        // 当前页
+        query.setPage(page);
+        // 每页条数
+        query.setPageSize(pageSize);
+        // 查询列表
+        return corpSaleOrderService.getSaleOrderList(query);
+    }
+
+    @Override
+    public List<CorpSaleOrder> querySaleOrderList(String corpId, String[] saleOrderIds) {
+        // 合同订单列表
+        List<CorpSaleOrder> saleOrderList = Lists.newArrayList();
+        // 异常判断
+        if (StringUtils.isBlank(corpId) || ArrayUtils.isEmpty(saleOrderIds)) {
+            // 中断流程
+            return saleOrderList;
+        }
+        // 条件列表
+        List<Condition> conditions = Lists.newArrayList();
+        // 设置企业ID
+        conditions.add(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL));
+        // 设置合同订单IDs
+        conditions.add(ConditionUtils.generateCondition(AppConstants.ID_FIELD, StringUtils.join(saleOrderIds, CommonConstants.STR_COMMA), Comparison.REVERSE_IN_ARRAY));
+        // 查询对象
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        // 设置企业ID
+        query.setCorpId(corpId);
+        // 设置条件
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+        // 查询结果
+        return corpSaleOrderService.getSaleOrderList(query);
+    }
+
+    @Override
+    public List<CorpSaleOrder> querySaleOrderListSearchName(String corpId, String[] saleOrderIds) {
+        // 查询结果
+        return corpSaleOrderService.querySaleOrderListSearchName(corpId, saleOrderIds);
+    }
+
+    /**
+     * 生成查询条件列表
+     *
+     * @return
+     */
+    private List<Condition> makeQuerySaleOrderConditions(String corpId, List<Long> saleOrderIds, Long customerId, Long dimensionId, String orderNumber, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo, Date orderBeginDateFrom, Date orderBeginDateTo, Date orderEndDateFrom, Date orderEndDateTo) {
+        // 对象列表
+        List<Condition> conditions = Lists.newArrayList();
+        // 企业ID
+        conditions.add(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL));
+        // 合同订单ID
+        if (CollectionUtils.isNotEmpty(saleOrderIds)) {
+            // 合同订单ID条件
+            conditions.add(ConditionUtils.generateCondition(AppConstants.ID_FIELD, StringUtils.join(saleOrderIds, CommonConstants.STR_COMMA), Comparison.REVERSE_IN_ARRAY));
+        }
+        // 客户ID
+        if (null != customerId) {
+            // 客户ID条件
+            conditions.add(ConditionUtils.generateCondition(AppConstants.CUSTOMER_ID_FIELD, customerId, Comparison.EQUAL));
+        }
+        // 维度ID
+        if (null != dimensionId) {
+            // 维度ID条件
+            conditions.add(ConditionUtils.generateCondition(AppConstants.DIMENSION_ID_FIELD, dimensionId, Comparison.EQUAL));
+        }
+        // 合同订单编号
+        if (StringUtils.isNotBlank(orderNumber)) {
+            // 合同订单编号条件
+            conditions.add(ConditionUtils.generateCondition(SaleOrderConstants.ORDER_NUMBER_FIELD, orderNumber, Comparison.EQUAL));
+        }
+        // 排除的合同订单ID
+        if (null != excludeSaleOrderId) {
+            // 排除的合同订单ID条件
+            conditions.add(ConditionUtils.generateCondition(AppConstants.ID_FIELD, excludeSaleOrderId, Comparison.NOT_EQUAL));
+        }
+        // 负责人ID列表
+        if (CollectionUtils.isNotEmpty(chargerIds)) {
+            // 负责人ID列表条件
+            conditions.add(ConditionUtils.generateCondition(AppConstants.CHARGER_ID_FIELD, StringUtils.join(chargerIds, CommonConstants.STR_COMMA), Comparison.REVERSE_IN_ARRAY));
+        }
+        // 审批状态
+        if (null != flowStatus) {
+            // 审批状态条件
+            conditions.add(ConditionUtils.generateCondition(AppConstants.FLOW_STATUS_FIELD, flowStatus.getKey(), Comparison.EQUAL));
+        }
+        // 作废状态
+        if (null != invalidStatus) {
+            // 作废状态条件
+            conditions.add(ConditionUtils.generateCondition(AppConstants.INVALID_STATUS_FIELD, invalidStatus.getKey(), Comparison.EQUAL));
+        }
+        // 创建时间From
+        if (null != createdFrom) {
+            // 创建时间From
+            conditions.add(ConditionUtils.generateCondition(AppConstants.CREATED_FIELD, createdFrom, Comparison.MORE_EQUAL));
+        }
+        // 创建时间To
+        if (null != createdTo) {
+            // 创建时间To
+            conditions.add(ConditionUtils.generateCondition(AppConstants.CREATED_FIELD, createdTo, Comparison.LESS_EQUAL));
+        }
+        // 开始时间From
+        if (null != orderBeginDateFrom) {
+            // 开始时间From
+            conditions.add(ConditionUtils.generateCondition(SaleOrderConstants.ORDER_BEGIN_DATE_FIELD, orderBeginDateFrom, Comparison.MORE_EQUAL));
+        }
+        // 开始时间To
+        if (null != orderBeginDateTo) {
+            // 开始时间To
+            conditions.add(ConditionUtils.generateCondition(SaleOrderConstants.ORDER_BEGIN_DATE_FIELD, orderBeginDateTo, Comparison.LESS_EQUAL));
+        }
+        // 结束时间From
+        if (null != orderEndDateFrom) {
+            // 结束时间From
+            conditions.add(ConditionUtils.generateCondition(SaleOrderConstants.ORDER_END_DATE_FIELD, orderEndDateFrom, Comparison.MORE_EQUAL));
+        }
+        // 结束时间To
+        if (null != orderEndDateTo) {
+            // 结束时间To
+            conditions.add(ConditionUtils.generateCondition(SaleOrderConstants.ORDER_END_DATE_FIELD, orderEndDateTo, Comparison.LESS_EQUAL));
+        }
+        // 返回条件列表
+        return conditions;
+    }
+
+    @Override
+    public Integer querySaleOrderCount(String corpId, Long customerId, String orderNumber, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo) {
+        // 对象列表
+        List<Condition> conditions = makeQuerySaleOrderConditions(corpId, null, customerId, null, orderNumber, excludeSaleOrderId, chargerIds, flowStatus, invalidStatus, createdFrom, createdTo, null, null, null, null);
+        // 查询对象
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        // 企业ID
+        query.setCorpId(corpId);
+        // 条件域列表
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+        // 查询记录数
+        return corpSaleOrderService.getSaleOrderListCount(query);
+    }
+
+    @Override
+    public List<CorpSaleOrderSO> queryCorpSaleOrderList(String corpId, Long customerId, String orderNumber, List<Long> relationIds, Long excludeSaleOrderId, FlowStatus flowStatus, InvalidStatus invalidStatus) {
+        // 查询列表
+        return queryCorpSaleOrderList(corpId, customerId, orderNumber, relationIds, excludeSaleOrderId, null, flowStatus, invalidStatus, null, null);
+    }
+
+    @Override
+    public List<CorpSaleOrderSO> queryCorpSaleOrderList(String corpId, FlowStatus flowStatus) {
+        // 查询列表
+        return queryCorpSaleOrderList(corpId, null, null, null, null, null, flowStatus, null, null, null);
+    }
+
+    @Override
+    public List<CorpSaleOrderSO> queryCorpSaleOrderList(String corpId, Long customerId, String orderNumber, List<Long> relationIds, Long excludeSaleOrderId, List<String> chargerIds, FlowStatus flowStatus, InvalidStatus invalidStatus, Date createdFrom, Date createdTo) {
+        // 对象列表
+        List<Condition> conditions = makeQuerySaleOrderConditions(corpId, relationIds, customerId, null, orderNumber, excludeSaleOrderId, chargerIds, flowStatus, invalidStatus, createdFrom, createdTo, null, null, null, null);
+        // 查询对象
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        // 企业ID
+        query.setCorpId(corpId);
+        // 条件域列表
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+
+        List<CorpSaleOrderSO> saleOrderSOs = corpSaleOrderService.getCorpSaleOrderList(query);
+
+        if (CollectionUtils.isEmpty(saleOrderSOs)) {
+            return Lists.newArrayList();
+        }
+        // 查询列表
+        return saleOrderRelationService.getDataList(corpId, saleOrderSOs, query);
+    }
+
+    @Override
+    public List<CorpSaleOrderSO> queryCorpSaleOrderList(String corpId, List<Long> idList) {
+        // 联系人列表
+        List<CorpSaleOrderSO> quotationSOS = Lists.newArrayList();
+        // 异常判断
+        if (StringUtils.isBlank(corpId) || CollectionUtils.isEmpty(idList)) {
+            // 中断流程
+            return quotationSOS;
+        }
+        // 条件列表
+        List<Condition> conditions = Lists.newArrayList();
+        // 设置企业ID
+        conditions.add(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL));
+        // 设置联系人IDs
+        conditions.add(ConditionUtils.generateCondition(AppConstants.ID_FIELD, StringUtils.join(idList, CommonConstants.STR_COMMA), Comparison.REVERSE_IN_ARRAY));
+        // 查询对象
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        // 设置企业ID
+        query.setCorpId(corpId);
+        // 设置条件
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+        return corpSaleOrderService.getCorpSaleOrderList(query);
+    }
+
+    @Override
+    public List<CorpSaleOrderSO> queryCorpSaleOrderList(CorpSaleOrderQuery query) {
+
+        List<CorpSaleOrderSO> saleOrderSOs = corpSaleOrderService.getCorpSaleOrderList(query);
+        if (CollectionUtils.isEmpty(saleOrderSOs)) {
+            return Lists.newArrayList();
+        }
+        // 查询列表
+        return saleOrderRelationService.getDataList(query.getCorpId(), saleOrderSOs, query);
+    }
+
+    @Override
+    public List<CorpSaleOrderSO> queryCorpSaleOrderListWithPage(CorpSaleOrderQuery query) {
+
+        Result<CorpSaleOrderSO> result = corpSaleOrderService.getCorpSaleOrderListWithPage(query);
+        if (CollectionUtils.isEmpty(result.getList())) {
+            return Lists.newArrayList();
+        }
+        // 查询列表
+        return saleOrderRelationService.getDataList(query.getCorpId(), result.getList(), query);
+    }
+
+    @Override
+    public List<CorpSaleOrder> getWarehouseOrderList(String corpId, Long warehouseId) {
+        // 条件列表
+        List<Condition> conditions = Lists.newArrayList();
+        // 设置企业ID
+        conditions.add(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL));
+        // 设置联系人IDs
+        conditions.add(ConditionUtils.generateCondition(AppConstants.WAREHOUSE_ID_FIELD, warehouseId, Comparison.EQUAL));
+        // 查询对象
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        // 设置企业ID
+        query.setCorpId(corpId);
+        // 设置条件
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+        return corpSaleOrderService.getSaleOrderList(query);
+    }
+
+    @Override
+    public void updateSaleOrderOutStorehouseStatus(String corpId, Long saleOrderId, OutStorehouseStatus outStorehouseStatus) throws ParameterException {
+        // 异常判断
+        if (StringUtils.isBlank(corpId) || null == saleOrderId || null == outStorehouseStatus) {
+            // 中断流程
+            return;
+        }
+        // 实例化对象
+        CorpSaleOrderSO saleOrder = corpSaleOrderService.getCorpSaleOrderByKey(corpId, saleOrderId);
+        Map<String, Object> dbDatas = BusinessDeployUtils.parseFullData(saleOrder, saleOrder.getExtendJson());
+        // 企业ID
+        saleOrder.setCorpId(corpId);
+        // 合同订单ID
+        saleOrder.setId(saleOrderId);
+        // 出库状态
+        saleOrder.setOutStorehouseStatus(outStorehouseStatus.getKey());
+        // 修改时间
+        saleOrder.setModified(new Date());
+        // 更新数据
+        corpSaleOrderService.updateCorpSaleOrderByKey(corpId, saleOrder);
+        // 解析FullData
+        Map<String, Object> fullData = BusinessDeployUtils.parseFullData(saleOrder, saleOrder.getExtendJson());
+        //更新引用字段值
+        referAyncDataHandler.referAync(corpId, DeployObject.SALE_ORDER.getKey(), dbDatas, fullData);
+        // 生成更新文档
+        SolrInputDocument document = SolrUtils.makeSolrDoc(fullData, true, true);
+        // 添加ComId
+        document.setField(SolrUtils.COM_ID_FIELD, SolrUtils.makeComId(corpId, saleOrderId));
+        // 更新solr文档
+        saleOrderSolrService.commit(Lists.<SolrInputDocument>newArrayList(document));
+        // todo-adb-async-updateCorpSaleOrderByKey
+        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, saleOrder.getChangerId()), DeployObject.SALE_ORDER, saleOrder.getId(), AdbAsyncOperation.UPDATE);
+        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+    }
+
+    @Override
+    public void batchUpdateSaleOrderChargerDepartment(String corpId, String chargerId, String[] chargerDepartmentIds) throws ParameterException {
+        // 异常判断
+        if (StringUtils.isBlank(corpId) || StringUtils.isBlank(chargerId)) {
+            // 中断流程
+            return;
+        }
+        // 实例化对象
+        CorpSaleOrder saleOrder = new CorpSaleOrder();
+        // 企业ID
+        saleOrder.setCorpId(corpId);
+        // 负责人ID
+        saleOrder.setChargerId(chargerId);
+        businessUserInfoDataService.makeUserDataId(corpId, chargerId, DeployObject.SALE_ORDER, saleOrder::setChargerDataId);
+        // 负责人部门
+        saleOrder.setChargerDepartmentId(chargerDepartmentIds);
+        businessUserInfoDataService.makeDeptDataIds(corpId, chargerDepartmentIds, DeployObject.SALE_ORDER, saleOrder::setChargerDepartmentDataId);
+        saleOrderSolrService.batchUpdateChargerDepartment(corpId, chargerId, chargerDepartmentIds, saleOrder.getChargerDataId(), saleOrder.getChargerDepartmentDataId());
+
+        // 更新数据
+        corpSaleOrderService.updateSaleOrderChargerDepartmentByCharger(corpId, saleOrder);
+        //更新引用字段值
+        //referAync(corpId, chargerId, chargerDepartmentIds);
+        // 更新数据
+        corpSaleOrderPGService.updateSaleOrderChargerDepartmentByCharger(corpId, saleOrder);
+    }
+
+    private void referAync(String corpId, String chargerId, String[] chargerDepartmentIds) throws ParameterException {
+        try {
+            CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+            query.setCorpId(corpId);
+            List<Condition> conditionList = Lists.newArrayList(
+                    ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL),
+                    ConditionUtils.generateCondition(AppConstants.CHARGER_ID_FIELD, chargerId, Comparison.EQUAL));
+            query.setAreas(ConditionUtils.makeConditionAreas(conditionList));
+            List<CorpSaleOrder> corpSaleOrderList = corpSaleOrderService.getSaleOrderList(query);
+            for (CorpSaleOrder saleOrderDb : corpSaleOrderList) {
+                Map<String, Object> dbDatas = BusinessDeployUtils.parseFullData(saleOrderDb, saleOrderDb.getExtendJson());
+                // 企业ID
+                saleOrderDb.setCorpId(corpId);
+                // 负责人ID
+                saleOrderDb.setChargerId(chargerId);
+                businessUserInfoDataService.makeUserDataId(corpId, chargerId, DeployObject.SALE_ORDER, saleOrderDb::setChargerDataId);
+                // 负责人部门
+                saleOrderDb.setChargerDepartmentId(chargerDepartmentIds);
+                businessUserInfoDataService.makeDeptDataIds(corpId, chargerDepartmentIds, DeployObject.SALE_ORDER, saleOrderDb::setChargerDepartmentDataId);
+                //更新引用字段值
+                Map<String, Object> fullData = BusinessDeployUtils.parseFullData(saleOrderDb, saleOrderDb.getExtendJson());
+                referAyncDataHandler.referAync(corpId, DeployObject.SALE_ORDER.getKey(), dbDatas, fullData);
+            }
+        } catch (Exception e) {
+            logger.error("更新引用字段值异常：", e);
+        }
+    }
+
+    @Override
+    public Pair<Boolean, String> saleOrderPerssion(CorpUserInfo userInfo, CorpSaleOrderSO saleOrder) throws ParameterException {
+        if (saleOrder == null) {
+            return Pair.of(false, "订单详情不存在");
+        }
+        logger.debug("订单详情-datas:{}", CastUtils.castJsonString(saleOrder));
+
+        String corpId = userInfo.getCorpId();
+        String userId = userInfo.getUserId();
+        String chargerId = saleOrder.getChargerId();
+
+        if (chargerId == null) {
+            //没有负责人
+            logger.error("订单{}没有负责人", saleOrder.getId());
+            return Pair.of(false, "订单负责人不存在");
+        } else {
+            if (userInfo.getUserId().equals(chargerId)) {
+                return Pair.of(true, null);
+            }
+
+            // 查看是否是协作人
+            List<String> collaboratorIdList = ListUtil.of(saleOrder.getCollaboratorId());
+            //判断
+            if (collaboratorIdList.contains(userId)) {
+                //符合
+                return Pair.of(true, null);
+            }
+            return commonProcessService.checkRoleAndRoleData(userInfo, userInfo.getUserName(), userInfo.getUserId(), userInfo.getCorpId(), chargerId, DeployObject.SALE_ORDER.getKey());
+        }
+
+    }
+
+    @Override
+    public List<CorpSaleOrder> queryCorpSaleOrderListPlus(List<OrderInfo> filter) {
+
+        return corpSaleOrderService.getSaleOrderListPlus(filter);
+    }
+
+
+    @Override
+    public CorpSaleOrderSO getReturnPaymentAmount(String corpId, CorpSaleOrderSO saleOrder, List<String> flowStatus) throws ParameterException {
+        // 对象列表
+        List<Condition> conditions = Lists.newArrayList();
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        // 企业ID
+        conditions.add(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL));
+
+        conditions.add(ConditionUtils.generateCondition(AppConstants.ID_FIELD, saleOrder.getId(), Comparison.EQUAL));
+
+        conditions.add(ConditionUtils.generateCondition(AppConstants.FLOW_STATUS_FIELD, StringUtils.join(flowStatus, CommonConstants.STR_COMMA), Comparison.REVERSE_IN_ARRAY));
+
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+        // 一页
+        query.setPage(1);
+        // 一条
+        query.setPageSize(1);
+        saleOrder = saleOrderRelationService.getReturnPaymentAmount(corpId, saleOrder, query);
+
+        return saleOrder;
+    }
+
+    @Override
+    public BigDecimal notCollectAmount(String corpId, List<Map<String, Object>> saleOrderSOs) {
+        List<Map<String, Object>> saleOrders = saleOrderRelationService.getNotCollectedAmount(corpId, saleOrderSOs);
+        if (CollectionUtils.isNotEmpty(saleOrders)) {
+            String notCollectedAmount = CastUtils.mapStringValue(saleOrders.get(0), SaleOrderConstants.NOT_COLLECTED_AMOUNT);
+            if (StringUtils.isNotEmpty(notCollectedAmount)) {
+                return new BigDecimal(notCollectedAmount);
+            }
+        }
+        return BigDecimal.ZERO;
+    }
+
+
+    @Override
+    public void batchUpdateChargerDepartment(String corpId, String chargerId, String[] chargerDepartmentIds) throws ParameterException {
+        this.batchUpdateSaleOrderChargerDepartment(corpId, chargerId, chargerDepartmentIds);
+    }
+
+    @Override
+    public Integer synPurchaseDemand(String corpId, Long saleOrderId, ParticularSynPurchaseDemandAction action) throws ParameterException {
+
+        if (!Optional.ofNullable(saleOrderId).isPresent() || saleOrderId <= 0 || !Optional.ofNullable(action).isPresent()) {
+            return 0;
+        }
+        //是否需要执行###判断是否存在需求池模块 以及数据
+        boolean process = isProcess(corpId, saleOrderId, action);
+        if (!process) {
+            return 0;
+        }
+        logger.info("合同订单同步触发,saleOrderId:{} , action:{}", saleOrderId, action);
+        ParticularSynPurchaseDemandVO particularSynPurchaseDemandVO = new ParticularSynPurchaseDemandVO();
+        particularSynPurchaseDemandVO.setCorpId(corpId);
+        particularSynPurchaseDemandVO.setDeployId(DeployObject.SALE_ORDER.getKey());
+        particularSynPurchaseDemandVO.setRelationId(saleOrderId);
+        particularSynPurchaseDemandVO.setAction(action.getKey());
+        // 如果存在事务，则在事务提交后执行
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+                @Override
+                public void afterCommit() {
+                    // 发送mq
+                    onsMessageProxy.sendMessage(MessagePlatformEnum.YCCRM, OnsTagConstants.CommonGroup.PARTICULAR_SYN_PURCHASE_DEMAND, JSON.toJSONString(particularSynPurchaseDemandVO).getBytes());
+                }
+            });
+        } else {
+            // 没有事务则立即发送
+            onsMessageProxy.sendMessage(MessagePlatformEnum.YCCRM, OnsTagConstants.CommonGroup.PARTICULAR_SYN_PURCHASE_DEMAND, JSON.toJSONString(particularSynPurchaseDemandVO).getBytes());
+        }
+        return 1;
+    }
+
+    private boolean isProcess(String corpId, Long saleOrderId, ParticularSynPurchaseDemandAction action) throws ParameterException {
+
+        if (ParticularSynPurchaseDemandAction.DEL_SYN == action) {
+
+            List<CorpPurchaseDemandSO> relation = corpPurchaseDemandService.getCorpPurchaseDemandListByRelation(corpId, saleOrderId, PurchaseDemandRelationType.SALE_ORDER);
+            if (CollectionUtils.isEmpty(relation)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Integer historyDataSynPurchaseDemand(String corpId) throws ParameterException {
+
+        //先删除
+        if (StringUtils.isEmpty(corpId)) {
+            return 0;
+        }
+        //先删除
+        corpPurchaseDemandService.deleteByRelationType(corpId, PurchaseDemandRelationType.SALE_ORDER);
+        final int maxPageSize = 2000;
+        int start = 0;
+        while (true) {
+            start++;
+            List<CorpSaleOrderProductParticularSO> saleOrderParticularList = corpSaleOrderProductParticularService.getSaleOrderProductParticularListByFlow(corpId, "pass", start, maxPageSize);
+            if (CollectionUtils.isEmpty(saleOrderParticularList)) {
+                return 0;
+            }
+            //过滤下保留待出库数量>0的合同订单产品明细
+            saleOrderParticularList = saleOrderParticularList.stream().filter(l -> (l.getRemainingDeliveredQuantity().compareTo(new BigDecimal(0))) > 0).collect(Collectors.toList());
+            if (CollectionUtils.isEmpty(saleOrderParticularList)) {
+                continue;
+            }
+            //对应的合同订单ID
+            List<Long> saleOrderIds = saleOrderParticularList.stream().map(CorpSaleOrderProductParticularSO::getSaleOrderId).distinct().collect(Collectors.toList());
+            //查询合同订单
+            List<CorpSaleOrderSO> corpSaleOrderSOS = queryCorpSaleOrderList(corpId, null, null, saleOrderIds, null, null, null);
+            if (CollectionUtils.isEmpty(corpSaleOrderSOS)) {
+                continue;
+            }
+            //对应产品明细ID
+            List<Long> productParticularIds = saleOrderParticularList.stream().map(CorpSaleOrderProductParticularSO::getProductParticularId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+            List<CorpProductParticularSO> particularList = corpProductParticularService.getCorpProductParticularListByKeys(productParticularIds, corpId);
+            Map<Long, CorpProductParticularSO> productParticularMap = particularList.stream().collect(Collectors.toMap(CorpProductParticularSO::getId, v1 -> v1, (k1, k2) -> k2));
+            Map<Long, CorpSaleOrderSO> saleOrderMap = corpSaleOrderSOS.stream().collect(Collectors.toMap(CorpSaleOrderSO::getId, v1 -> v1, (k1, k2) -> k2));
+            //接下来就开始同步需求池了
+            List<CorpPurchaseDemand> corpPurchaseDemandSOS = saleOrderToPurchaseDemand(corpId, saleOrderMap, saleOrderParticularList, productParticularMap);
+            //RDS批量新增， PG和Solr走专门的数据同步接口
+            corpPurchaseDemandService.batchAddCorpPurchaseDemand(corpId, corpPurchaseDemandSOS);
+        }
+    }
+
+    private List<CorpPurchaseDemand> saleOrderToPurchaseDemand(String corpId, Map<Long, CorpSaleOrderSO> saleOrderMap, List<CorpSaleOrderProductParticularSO> saleOrderParticularList, Map<Long, CorpProductParticularSO> productParticularMap) throws ParameterException {
+
+        // 获取配置项
+        ErpPurchaseSetupVO detail = erpPurchaseSetupDataService.detail(corpId);
+
+        List<CorpPurchaseDemand> result = new ArrayList<CorpPurchaseDemand>();
+
+        for (CorpSaleOrderProductParticularSO saleOrderProductParticularSO : saleOrderParticularList) {
+            CorpSaleOrderSO saleOrderSO = saleOrderMap.get(saleOrderProductParticularSO.getSaleOrderId());
+            CorpProductParticularSO productParticularSO = productParticularMap.get(saleOrderProductParticularSO.getProductParticularId());
+            if (!Optional.ofNullable(saleOrderSO).isPresent() || !Optional.ofNullable(productParticularSO).isPresent()) {
+                continue;
+            }
+            result.add(saleOrderToOnePurchaseDemand(corpId, saleOrderSO, saleOrderProductParticularSO, productParticularSO, detail));
+        }
+        return result;
+    }
+
+    private CorpPurchaseDemand saleOrderToOnePurchaseDemand(String corpId, CorpSaleOrderSO saleOrder, CorpSaleOrderProductParticularSO saleOrderProductParticularSO, CorpProductParticularSO productParticular, ErpPurchaseSetupVO detail) throws ParameterException {
+
+        // 获取配置项 默认是按待出库数量
+        BigDecimal demandQuantity = saleOrderProductParticularSO.getRemainingDeliveredQuantity();
+        String saleOrderPurchaseDemandType = detail.getSaleOrderPurchaseDemandType();
+        if (SaleOrderPurchaseDemandType.AMOUNT.getKey().equals(saleOrderPurchaseDemandType)) {
+            demandQuantity = saleOrderProductParticularSO.getQuantity();
+        }
+        if (SaleOrderPurchaseDemandType.AMOUNT_RETURN_QUANTITY.getKey().equals(saleOrderPurchaseDemandType)) {
+            demandQuantity = NumericUtils.sub(saleOrderProductParticularSO.getQuantity(), saleOrderProductParticularSO.getReturnedQuantity());
+        }
+
+        //仅仅去掉SO，如果要加上，下面三个注释掉的set打开即可
+        CorpPurchaseDemand corpPurchaseDemandSO = new CorpPurchaseDemand();
+        final BigDecimal zero = new BigDecimal(0);
+        //创建时间和修改时间 取主单据的修改时间
+        corpPurchaseDemandSO.setCreated(saleOrder.getModified());
+        //创建人和修改人取主单据的修改人
+        corpPurchaseDemandSO.setCreatorId(saleOrder.getChangerId());
+        //修改时间
+        corpPurchaseDemandSO.setModified(saleOrder.getModified());
+        //修改人
+        corpPurchaseDemandSO.setChangerId(saleOrder.getChangerId());
+        //企业
+        corpPurchaseDemandSO.setCorpId(corpId);
+        //模板
+        corpPurchaseDemandSO.setTemplateId(AppConstants.DEFAULT_TEMPLATE_ID);
+        //合同订单ID
+        corpPurchaseDemandSO.setRelationId(saleOrder.getId());
+        //来源类型###采购申请类型
+        corpPurchaseDemandSO.setRelationType(PurchaseDemandRelationType.SALE_ORDER.getKey());
+        //客户ID
+        corpPurchaseDemandSO.setCustomerId(saleOrder.getCustomerId());
+        //核算维度Id
+        corpPurchaseDemandSO.setDimensionId(saleOrder.getDimensionId());
+        //业务日期
+        corpPurchaseDemandSO.setBusinessDate(saleOrder.getBusinessDate());
+        //备注
+        corpPurchaseDemandSO.setRemark(saleOrder.getRemark());
+        //负责人
+        corpPurchaseDemandSO.setChargerId(saleOrder.getChargerId());
+        //负责人所在部门
+        corpPurchaseDemandSO.setChargerDepartmentId(saleOrder.getChargerDepartmentId());
+        //产品明细ID
+        corpPurchaseDemandSO.setProductParticularId(productParticular.getId());
+        //产品明细名称
+        corpPurchaseDemandSO.setProductParticularName(productParticular.getProductParticularName());
+        //系统编码
+        corpPurchaseDemandSO.setProductNumber(productParticular.getProductNumber());
+        //产品类型
+        corpPurchaseDemandSO.setProductTypes(productParticular.getProductTypes());
+        //产品单位
+        corpPurchaseDemandSO.setProductUnit(saleOrderProductParticularSO.getProductUnit());
+        //规格型号
+        corpPurchaseDemandSO.setSpecificationModel(productParticular.getSpecificationModel());
+        //产品简介
+        corpPurchaseDemandSO.setProductBrief(productParticular.getProductBrief());
+        //条形码
+        corpPurchaseDemandSO.setProductBarCode(productParticular.getProductBarCode());
+        //期望交货日期
+        corpPurchaseDemandSO.setExpectArrivalDate(saleOrderProductParticularSO.getExpectDeliverDate());
+        //销售单价
+        corpPurchaseDemandSO.setSalePrice(saleOrderProductParticularSO.getUnitPrice());
+        //订单数量
+        corpPurchaseDemandSO.setOrderQuantity(saleOrderProductParticularSO.getQuantity());
+        //已出库数量
+        corpPurchaseDemandSO.setAlreadyStockOutQuantity(saleOrderProductParticularSO.getDeliveredQuantity());
+        //已退数量
+        corpPurchaseDemandSO.setAlreadyReturnQuantity(saleOrderProductParticularSO.getReturnedQuantity());
+        //需求数量
+        corpPurchaseDemandSO.setDemandQuantity(demandQuantity);
+        //已采购数量
+        corpPurchaseDemandSO.setAlreadyPurchaseQuantity(getAlreadyPurchaseQuantity(corpId, productParticular.getId(), saleOrderProductParticularSO.getId(), saleOrder.getId(), PurchaseDemandRelationType.SALE_ORDER.getKey()));
+        //  获取已采购数量
+        BigDecimal alreadyPurchaseQuantity = corpPurchaseDemandSO.getAlreadyPurchaseQuantity();
+        //  需求数量 减去 已采购数量
+        BigDecimal subtract = demandQuantity.subtract(alreadyPurchaseQuantity);
+        //如果<0 则等于0
+        subtract = subtract.compareTo(zero) < 0 ? zero : subtract;
+        //待采购数量
+        corpPurchaseDemandSO.setSurplusPurchaseQuantity(subtract);
+        //可用库存
+        corpPurchaseDemandSO.setAvailableQuantity(getAvailableQuantity(corpId, productParticular.getId()));
+        //明细行ID
+        corpPurchaseDemandSO.setSourceParticularId(saleOrderProductParticularSO.getId());
+        //明细行编码
+        corpPurchaseDemandSO.setSourceParticularNumber(saleOrderProductParticularSO.getSaleProductNumber());
+        PurchaseStatus ps = null;
+        if (alreadyPurchaseQuantity.compareTo(zero) == 0 && subtract.compareTo(zero) != 0) {
+            //已采购数量为0 并且待采购数量不为0
+            ps = PurchaseStatus.NOT_PURCHASED;
+        } else if (subtract.compareTo(zero) <= 0) {
+            //明细行待采购数量<=0
+            ps = PurchaseStatus.PURCHASED;
+        } else {
+            //其他情况
+            ps = PurchaseStatus.PART_PURCHASED;
+        }
+        //采购状态
+        corpPurchaseDemandSO.setPurchaseStatus(ps.getKey());
+        //明细行备注
+        corpPurchaseDemandSO.setProductParticularRemark(saleOrderProductParticularSO.getRemark());
+        return corpPurchaseDemandSO;
+    }
+
+    //根据产品明细ID、源单明细ID、源单ID、来源类型 查询所有'审批中' or '已通过'的采购单的采购数量之和
+    private BigDecimal getAlreadyPurchaseQuantity(String corpId, Long productParticularId, Long particularId, Long relationId, String relationType) throws ParameterException {
+
+        BigDecimal result = new BigDecimal(0);
+        List<CorpPurchaseOrderProductParticularSO> particularSOList = purchaseOrderProductParticularDataService.queryCorpPurchaseOrderProductParticularList(corpId, Lists.newArrayList(productParticularId), Lists.newArrayList(FlowStatus.PASS, FlowStatus.PROCESS), particularId, relationId, relationType);
+        if (CollectionUtils.isNotEmpty(particularSOList)) {
+            for (CorpPurchaseOrderProductParticularSO so : particularSOList) {
+                if (Optional.ofNullable(so.getQuantity()).isPresent()) {
+                    result = result.add(so.getQuantity());
+                }
+            }
+        }
+        return result;
+    }
+
+    //查询产品明细的所有可用库存
+    private BigDecimal getAvailableQuantity(String corpId, Long productParticularId) {
+
+        BigDecimal result = new BigDecimal(0);
+        List<CorpInventory> corpInventoryList = corpInventoryService.getCorpInventoryByKey(corpId, productParticularId, null);
+        if (CollectionUtils.isNotEmpty(corpInventoryList)) {
+            for (CorpInventory corpInventory : corpInventoryList) {
+                BigDecimal avaStock = corpInventory.getAvaStock();
+                if (Optional.ofNullable(avaStock).isPresent()) {
+                    result = result.add(avaStock);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 客户关联的审批状态为「审批通过」的合同订单，计算「合同订单金额」累计值
+     *
+     * @param corpId
+     * @param customerId
+     * @return
+     */
+    @Override
+    public BigDecimal querySaleOrderAmount(String corpId, Long customerId) {
+        return corpSaleOrderService.getSaleOrderAmount(corpId, customerId);
+    }
+
+    /**
+     * 查询客户成交状态
+     * 1. 当客户关联的“审批通过”状态的合同订单数量>1时，系统触发变更成交状态为“多次成交”
+     * 2. 原来的“已成交”，重新定义为单次成交，即审批通过”状态的合同订单数量=1
+     * 3. 当关联合同订单被删除，导致0<数量<2时，则成交状态变更为“已成交”；数量<1, 则变更为“未成交”
+     *
+     * @param corpId
+     * @param customerId
+     * @return
+     */
+    @Override
+    public String getCustomerSignStatus(String corpId, Long customerId) {
+        String customerSignStatus;
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        query.setCorpId(corpId);
+        // 自定义条件列表
+        List<Condition> conditions = Lists.newArrayList();
+        // 企业ID
+        conditions.add(new Condition(AppConstants.CORP_ID_FIELD, Comparison.EQUAL, corpId));
+        // 客户ID
+        conditions.add(new Condition(AppConstants.CUSTOMER_ID_FIELD, Comparison.EQUAL, customerId));
+        // 未作废
+        conditions.add(new Condition(AppConstants.INVALID_STATUS_FIELD, Comparison.NOT_EQUAL, InvalidStatus.INVALID.getKey()));
+        // 审批通过
+        conditions.add(ConditionUtils.generateCondition(AppConstants.FLOW_STATUS_FIELD, FlowStatus.PASS.getKey(), Comparison.EQUAL));
+        // 自定义条件列表
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+        Integer saleOrderListCount = corpSaleOrderService.getSaleOrderListCount(query);
+        logger.info("客户订单查询数量结果=={}", saleOrderListCount);
+        if (saleOrderListCount < 1) {
+            customerSignStatus = CustomerSignStatus.UNSIGN.getStatus();
+        } else if (saleOrderListCount > 1) {
+            customerSignStatus = CustomerSignStatus.REPEATEDLY_SIGN.getStatus();
+        } else {
+            customerSignStatus = CustomerSignStatus.SIGN.getStatus();
+        }
+        return customerSignStatus;
+    }
+
+    /**
+     * 查询客户审批通过且未作废的合同订单数量
+     * 用于SignStatus计算（白名单企业：合同订单+实际回款合计）
+     *
+     * @param corpId     企业ID
+     * @param customerId 客户ID
+     * @return 审批通过且未作废的合同订单数量
+     */
+    @Override
+    public Integer getPassSaleOrderCount(String corpId, Long customerId) {
+        // 构建查询条件
+        CorpSaleOrderQuery query = new CorpSaleOrderQuery();
+        // 设置企业ID
+        query.setCorpId(corpId);
+        // 自定义条件列表
+        List<Condition> conditions = Lists.newArrayList();
+        // 企业ID条件
+        conditions.add(new Condition(AppConstants.CORP_ID_FIELD, Comparison.EQUAL, corpId));
+        // 客户ID条件
+        conditions.add(new Condition(AppConstants.CUSTOMER_ID_FIELD, Comparison.EQUAL, customerId));
+        // 未作废条件
+        conditions.add(new Condition(AppConstants.INVALID_STATUS_FIELD, Comparison.NOT_EQUAL, InvalidStatus.INVALID.getKey()));
+        // 审批通过条件
+        conditions.add(ConditionUtils.generateCondition(AppConstants.FLOW_STATUS_FIELD, FlowStatus.PASS.getKey(), Comparison.EQUAL));
+        // 设置查询条件
+        query.setAreas(ConditionUtils.makeConditionAreas(conditions));
+        // 查询数量
+        Integer saleOrderListCount = corpSaleOrderService.getSaleOrderListCount(query);
+        // 返回数量（处理空值）
+        return null != saleOrderListCount ? saleOrderListCount : 0;
+    }
+}

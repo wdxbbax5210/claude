@@ -1,0 +1,24 @@
+package com.raycloud.yc.eco.ding.mcp.org.request;
+
+import com.raycloud.yc.eco.ding.app.com.common.model.po.BaseParams;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * MCP API 单个部门查询参数
+ * 用于 /api/org/dept/detail 接口，根据 deptId 查询部门详情
+ *
+ * 设计思路：
+ * - 继承 BaseParams 获取分页等基础参数
+ * - deptId 必填，Controller 层校验参数完整性
+ */
+@Getter
+@Setter
+@ApiModel(description = "MCP部门详情查询参数")
+public class McpDeptDetailParams extends BaseParams {
+
+    @ApiModelProperty(value = "部门ID", required = true)
+    private String deptId;
+}

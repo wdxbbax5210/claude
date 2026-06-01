@@ -1,0 +1,698 @@
+# 首页报表策略模式重构设计
+
+> 纯策略化重构：替换 switch-case，不引入缓存预热逻辑
+
+---
+
+## 一、问题背景
+
+`HomeStatisticsServiceImpl.homeStatistics()` 方法有一个巨大的 switch-case（约 500 行）处理 11 种报表类型，存在以下问题：
+
+- 代码臃肿：单个方法超过 1000 行
+- 维护困难：新增报表需修改 Service 类
+- 扩展受限：缓存、权限等通用逻辑与业务逻辑耦合
+- 违反开闭原则：每次新增报表都需修改已有代码
+
+---
+
+## 二、设计目标
+
+1. **策略模式重构**：用策略模式替换 switch-case
+2. **模板方法封装**：抽象类封装通用逻辑（缓存、日期计算、权限处理）
+3. **最小改动原则**：Controller 保持现状，Service 层改为策略分发
+4. **易于扩展**：新增报表只需实现 Handler 类
+
+---
+
+## 三、整体架构
+
+```
+调用链路：
+Controller → HomeStatisticsService.homeStatistics(userInfo, request, rptId)
+          → HomeStatisticsServiceImpl
+              → HomeReportHandlerFactory.getHandler(rptId)
+              → handler.doExecute(userInfo, request)  // 模板方法
+```
+
+---
+
+## 四、组件设计
+
+### 4.1 HomeReportHandler 接口
+
+**位置**: `appsr-report/src/main/java/.../report/handler/HomeReportHandler.java`
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.handler;
+
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+
+/**
+ * 首页报表处理器接口
+ *
+ * 设计思路：
+ * - 策略模式：每个报表类型对应一个处理器实现
+ * - 工厂注册：通过reportId()返回值自动注册到工厂
+ * - 模板方法：抽象类实现通用逻辑，子类专注数据查询
+ */
+public interface HomeReportHandler {
+
+    /**
+     * 报表类型标识
+     *
+     * @return HomeIntelRptId 枚举值，用于工厂注册和匹配
+     */
+    HomeIntelRptId reportId();
+
+    /**
+     * 返回的 VO 类型
+     *
+     * @return VO 类，用于开关关闭时创建空对象
+     */
+    Class<? extends HomeStatisticsVO> voClass();
+}
+```
+
+### 4.2 AbsHomeReportHandler 抽象基类
+
+**位置**: `appsr-report/src/main/java/.../report/handler/AbsHomeReportHandler.java`
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.handler;
+
+/**
+ * 首页报表处理器抽象基类
+ * 实现通用缓存、日期计算、权限处理逻辑
+ *
+ * 设计思路：
+ * - 模板方法模式：doExecute()定义执行流程，子类实现fetchData()
+ * - 钩子方法：postProcess()提供数据后置处理扩展点
+ * - 缓存策略：30分钟过期，key格式为 homeCache_md5(corpId_userId_rptId_requestJson)
+ *
+ * 缓存Key示例：
+ * homeCache_a1b2c3d4e5f6g7h8 (corpId_userId_rptId_requestJson 的 MD5)
+ */
+public abstract class AbsHomeReportHandler implements HomeReportHandler {
+
+    /**
+     * 缓存过期时间：30分钟
+     */
+    private static final int CACHE_EXPIRE_MINUTES = 30;
+
+    /**
+     * 缓存键前缀
+     * 完整键格式：homeCache_md5(corpId_userId_rptId_requestJson)
+     */
+    private static final String CACHE_KEY_PREFIX = "homeCache_";
+
+    /**
+     * 按天显示的类型
+     */
+    private static final List<DateRangeType> days = Lists.newArrayList(DateRangeType.TODAY, DateRangeType.YESTERDAY,
+        DateRangeType.THIS_WEEK, DateRangeType.LAST_WEEK, DateRangeType.THIS_MONTH, DateRangeType.LAST_MONTH, DateRangeType.CUSTOM);
+
+    /**
+     * 按月显示的类型
+     */
+    private static final List<DateRangeType> months = Lists.newArrayList(DateRangeType.THIS_QUARTER,
+        DateRangeType.LAST_QUARTER, DateRangeType.THIS_YEAR, DateRangeType.LAST_YEAR);
+
+    @Autowired
+    protected CacheService cacheService;
+
+    @Autowired
+    protected CommonProcessService commonProcessService;
+
+    @Autowired
+    protected SysConfigService sysConfigService;
+
+    /**
+     * 模板方法：执行报表查询
+     *
+     * @param userInfo 用户信息
+     * @param request  查询参数
+     * @return 报表数据
+     * @throws Exception 查询异常
+     */
+    public HomeStatisticsVO doExecute(CorpUserInfo userInfo, HomeStatisticsRequest request) throws Exception {
+        // ========== 第一阶段：变量提取 ==========
+        // 企业ID
+        String corpId = userInfo.getCorpId();
+        // 用户ID
+        String userId = userInfo.getUserId();
+
+        // ========== 第二阶段：开关检查 ==========
+        // 检查首页开关，如果关闭则返回空对象
+        HomeStatisticsVO switchResult = checkHomePageSwitch();
+        if (Objects.nonNull(switchResult)) {
+            // 中断流程
+            return switchResult;
+        }
+
+        // ========== 第三阶段：缓存查询 ==========
+        // 构建缓存键
+        String cacheKey = buildCacheKey(userInfo, request);
+        // 查询缓存
+        Serializable cached = cacheService.get(cacheKey);
+        if (Objects.nonNull(cached)) {
+            // 中断流程
+            return (HomeStatisticsVO) cached;
+        }
+
+        // ========== 第四阶段：权限处理 ==========
+        // 获取用户列表（权限过滤后）
+        List<String> userIds = commonProcessService.makeUserIdList(userInfo, request.getDeptIds(), request.getUserIds());
+
+        // ========== 第五阶段：时间范围计算 ==========
+        // 当前时间
+        Date now = new Date();
+        // 时间范围类型
+        DateRangeType dateRangeType = request.getRangeType();
+        // 计算时间范围
+        DateRange dateRange = TimeUtils.calcDateRange(now, dateRangeType, request.getStart(), request.getEnd());
+        // 开始时间
+        Date dateFrom = dateRange.getDateFrom();
+        // 结束时间
+        Date dateTo = dateRange.getDateTo();
+        // 分组类型（按天或按月）
+        DateFormat groupByDateType = getGroupByDateType(dateRangeType);
+        // 日期列表
+        List<String> dateList = getDateList(dateFrom, dateTo, groupByDateType);
+
+        // ========== 第六阶段：数据查询 ==========
+        // 调用子类查询数据
+        HomeStatisticsVO result = fetchData(userInfo, corpId, userIds, dateFrom, dateTo, groupByDateType, request);
+        if (Objects.isNull(result)) {
+            // 中断流程
+            return createEmptyVO();
+        }
+
+        // ========== 第七阶段：后置处理 ==========
+        // 填充日期数据并排序
+        postProcess(result, dateList);
+
+        // ========== 第八阶段：返回结果 ==========
+        // 设置更新时间
+        result.setUpdateTime(new Date());
+        // 写缓存
+        cacheService.put(cacheKey, result, CACHE_EXPIRE_MINUTES * DEFAULT_EXPIRE_TIME_MIN);
+        // 返回结果
+        return result;
+    }
+
+    /**
+     * 子类实现：查询报表数据
+     *
+     * @param userInfo       用户信息
+     * @param corpId         企业ID
+     * @param userIds        用户列表（权限过滤后）
+     * @param dateFrom       开始时间
+     * @param dateTo         结束时间
+     * @param groupByDateType 分组类型
+     * @param request        查询参数
+     * @return 报表数据
+     * @throws Exception 查询异常
+     */
+    protected abstract HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                                   Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                                   HomeStatisticsRequest request) throws Exception;
+
+    /**
+     * 钩子方法：后置处理
+     * 用于填充日期数据、排序等操作，子类可覆盖
+     *
+     * @param result   报表数据
+     * @param dateList 日期列表
+     */
+    protected void postProcess(HomeStatisticsVO result, List<String> dateList) {
+        // 默认不做处理
+    }
+
+    /**
+     * 构建缓存键
+     *
+     * @param userInfo 用户信息
+     * @param request  查询参数
+     * @return 缓存键
+     */
+    private String buildCacheKey(CorpUserInfo userInfo, HomeStatisticsRequest request) {
+        // 企业ID
+        String corpId = userInfo.getCorpId();
+        // 用户ID
+        String userId = userInfo.getUserId();
+        // 报表ID
+        String rptIdKey = reportId().getKey();
+        // 请求参数JSON
+        String requestJson = CastUtils.castJsonString(request);
+        // MD5散列
+        return CACHE_KEY_PREFIX + MD5Utils.md5(corpId + "_" + userId + "_" + rptIdKey + "_" + requestJson);
+    }
+
+    /**
+     * 开关检查
+     *
+     * @return 开关关闭时返回空对象，开关打开时返回null
+     */
+    private HomeStatisticsVO checkHomePageSwitch() {
+        // 开关配置值
+        String switchValue = sysConfigService.getSysConfigValueByConfigKey(AppConstants.ALL_HOME_PAGE_SWITCH);
+        // 如果开关关闭
+        if (Boolean.parseBoolean(switchValue)) {
+            // 中断流程
+            return createEmptyVO();
+        }
+        // 开关打开
+        return null;
+    }
+
+    /**
+     * 创建空VO对象
+     *
+     * @return 空VO对象
+     */
+    private HomeStatisticsVO createEmptyVO() {
+        try {
+            // 创建实例
+            HomeStatisticsVO vo = voClass().newInstance();
+            // 设置更新时间
+            vo.setUpdateTime(new Date());
+            // 返回结果
+            return vo;
+        } catch (Exception e) {
+            // 异常时返回基类空对象
+            return new HomeStatisticsVO();
+        }
+    }
+
+    /**
+     * 根据日期类型获取分组类型
+     *
+     * @param dateRangeType 日期类型
+     * @return 分组类型
+     * @throws ParameterException 不存在的分组类型
+     */
+    protected DateFormat getGroupByDateType(DateRangeType dateRangeType) throws ParameterException {
+        // 按天显示的类型
+        if (Objects.isNull(dateRangeType)) {
+            // 中断流程
+            throw new I18nParameterException(MessageCode.APPSR_REPORT_NON_ERROR2, "日期类型不能为空");
+        }
+        // 按天分组
+        if (days.contains(dateRangeType)) {
+            return DateFormat.yyyyMMdd_HYPHEN;
+        }
+        // 按月分组
+        if (months.contains(dateRangeType)) {
+            return DateFormat.yyyyMM_HYPHEN;
+        }
+        // 不存在的分组类型
+        throw new I18nParameterException(MessageCode.APPSR_REPORT_NON_ERROR2, "不存在的分组类型");
+    }
+
+    /**
+     * 获取日期列表
+     *
+     * @param dateFrom   开始时间
+     * @param dateTo     结束时间
+     * @param dateFormat 日期类型
+     * @return 日期列表
+     * @throws ParameterException 参数异常
+     */
+    protected List<String> getDateList(Date dateFrom, Date dateTo, DateFormat dateFormat) throws ParameterException {
+        // 按天分组
+        if (DateFormat.yyyyMMdd_HYPHEN.equals(dateFormat)) {
+            return AppDateUtils.convDateRange(dateFrom, dateTo, JodaDateUtils.yyyyMMdd2);
+        }
+        // 按月分组
+        if (DateFormat.yyyyMM_HYPHEN.equals(dateFormat)) {
+            return AppDateUtils.convMonthRange(dateFrom, dateTo);
+        }
+        // 不存在的分组类型
+        throw new I18nParameterException(MessageCode.APPSR_REPORT_NON_ERROR2, "不存在的分组类型");
+    }
+
+    /**
+     * 填充空数据并按日期大小排序
+     *
+     * @param dateList 日期列表
+     * @param list     数据列表
+     * @return 排序后的数据列表
+     */
+    protected static List<DateModuleData> fillAndSortData(List<String> dateList, List<DateModuleData> list) {
+        // 过滤空值
+        list = ListUtils.stream(list).filter(Objects::nonNull).filter(data -> StringUtils.isNotBlank(data.getDate())).collect(Collectors.toList());
+        // 已存在的日期列表
+        List<String> moduleDateList = ListUtils.stream(list).map(DateModuleData::getDate).collect(Collectors.toList());
+        // 循环填充空数据
+        for (String date : dateList) {
+            if (!moduleDateList.contains(date)) {
+                list.add(new DateModuleData(date, BigDecimal.ZERO));
+            }
+        }
+        // 按日期排序
+        list.sort(Comparator.comparing(DateModuleData::getDate));
+        // 返回结果
+        return list;
+    }
+}
+```
+
+### 4.3 HomeReportHandlerFactory 工厂类
+
+**位置**: `appsr-report/src/main/java/.../report/handler/HomeReportHandlerFactory.java`
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.handler;
+
+/**
+ * 首页报表处理器工厂
+ *
+ * 设计思路：
+ * - 懒加载初始化：首次调用时扫描并注册所有Handler
+ * - 双重检查锁：保证线程安全的单例初始化
+ * - Spring集成：通过ApplicationContextAware自动扫描Bean
+ */
+@Component
+public class HomeReportHandlerFactory implements ApplicationContextAware {
+
+    private Map<HomeIntelRptId, HomeReportHandler> handlerMap;
+
+    private ApplicationContext applicationContext;
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+        this.applicationContext = applicationContext;
+    }
+
+    /**
+     * 初始化处理器映射（懒加载 + 双重检查锁）
+     *
+     * @return 处理器映射Map
+     */
+    private Map<HomeIntelRptId, HomeReportHandler> initHandlers() {
+        // 已初始化
+        if (Objects.nonNull(handlerMap)) {
+            // 中断流程
+            return handlerMap;
+        }
+        // 同步锁
+        synchronized (this) {
+            // 再次检查
+            if (Objects.nonNull(handlerMap)) {
+                // 中断流程
+                return handlerMap;
+            }
+            // 获取所有Handler Bean
+            Map<String, HomeReportHandler> beans = applicationContext.getBeansOfType(HomeReportHandler.class);
+            // 实例化映射Map
+            handlerMap = Maps.newHashMap();
+            // 循环注册
+            for (HomeReportHandler handler : beans.values()) {
+                handlerMap.put(handler.reportId(), handler);
+            }
+        }
+        // 返回结果
+        return handlerMap;
+    }
+
+    /**
+     * 获取处理器
+     *
+     * @param rptId 报表类型
+     * @return 处理器，不存在时返回null
+     */
+    public HomeReportHandler getHandler(HomeIntelRptId rptId) {
+        // 报表类型为空
+        if (Objects.isNull(rptId)) {
+            // 中断流程
+            return null;
+        }
+        // 初始化并获取
+        return initHandlers().get(rptId);
+    }
+}
+```
+
+### 4.4 HomeStatisticsServiceImpl 改造
+
+```java
+@Override
+public HomeStatisticsVO homeStatistics(CorpUserInfo userInfo, HomeStatisticsRequest request, HomeIntelRptId rptId) throws Exception {
+    // ========== 第一阶段：参数校验 ==========
+    // 请求参数为空
+    if (Objects.isNull(request)) {
+        throw new I18nParameterException(MessageCode.APPSR_REPORT_REQUEST_EMPTY, "请求参数不能为空");
+    }
+
+    // ========== 第二阶段：策略分发 ==========
+    // 获取处理器
+    HomeReportHandler handler = homeReportHandlerFactory.getHandler(rptId);
+    // 处理器不存在
+    if (Objects.isNull(handler)) {
+        throw new I18nParameterException(MessageCode.APPSR_REPORT_NON_ERROR, "不存在的报表统计类型");
+    }
+
+    // ========== 第三阶段：执行查询 ==========
+    // 执行处理器
+    return handler.doExecute(userInfo, request);
+}
+```
+
+---
+
+## 五、具体 Handler 清单（11 个）
+
+| 序号 | Handler 类 | reportId | 特殊处理 |
+|------|------------|----------|----------|
+| 1 | CustomerHomeReportHandler | CUSTOMER | postProcess 填充 3 个列表 |
+| 2 | SaleOrderHomeReportHandler | SALE_ORDER | postProcess 填充 2 个列表 |
+| 3 | OpportunityHomeReportHandler | OPPORTUNITY | userId 为空时构建阶段列表 |
+| 4 | SalesHomeReportHandler | SALES | 无 |
+| 5 | SaleClueHomeReportHandler | SALE_CLUE | postProcess 填充 2 个列表 |
+| 6 | PaymentHomeReportHandler | PAYMENT | postProcess 填充 2 个列表 |
+| 7 | ReminderHomeReportHandler | REMINDER | 无 |
+| 8 | PurchaseHomeReportHandler | PURCHASE | 无 |
+| 9 | WarehouseHomeReportHandler | WAREHOUSE | 无 |
+| 10 | FlowInstanceHomeReportHandler | CREATE_FLOW_INSTANCE | 无 |
+| 11 | FlowUserOperationHomeReportHandler | FLOW_USER_OPERATION_TIME / FLOW_USER_OPERATION_INSTANCE_COUNT | 一个 Handler 处理两个 rptId |
+
+---
+
+## 六、Handler 实现示例
+
+### 6.1 CustomerHomeReportHandler
+
+**位置**: `appsr-report/src/main/java/.../report/handler/impl/CustomerHomeReportHandler.java`
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.handler.impl;
+
+/**
+ * 客户首页报表处理器
+ */
+@Component
+public class CustomerHomeReportHandler extends AbsHomeReportHandler {
+
+    @Autowired
+    private CustomerStatisticsService customerStatisticsService;
+
+    @Override
+    public HomeIntelRptId reportId() {
+        return HomeIntelRptId.CUSTOMER;
+    }
+
+    @Override
+    public Class<? extends HomeStatisticsVO> voClass() {
+        return CustomerStatisticsVO.class;
+    }
+
+    @Override
+    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                          Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                          HomeStatisticsRequest request) throws Exception {
+        // 查询客户统计数据
+        CustomerStatisticsDataResponse response = customerStatisticsService.findStatistics(userInfo, corpId, userIds,
+            UserType.CHARGER.getKey(), dateFrom, dateTo, groupByDateType.getFormat(), request.getDimensionId());
+        // 响应为空
+        if (Objects.isNull(response) || Objects.isNull(response.getResults())) {
+            // 中断流程
+            return new CustomerStatisticsVO();
+        }
+        // 创建VO
+        CustomerStatisticsVO vo = new CustomerStatisticsVO();
+        // 复制属性
+        BeanUtils.copyProperties(response.getResults(), vo);
+        // 返回结果
+        return vo;
+    }
+
+    @Override
+    protected void postProcess(HomeStatisticsVO result, List<String> dateList) {
+        // 强转为CustomerStatisticsVO
+        CustomerStatisticsVO vo = (CustomerStatisticsVO) result;
+        // 填充新增客户列表
+        vo.setAddCustomerList(fillAndSortData(dateList, vo.getAddCustomerList()));
+        // 填充跟进客户列表
+        vo.setKrCustomerList(fillAndSortData(dateList, vo.getKrCustomerList()));
+        // 填充成交客户列表
+        vo.setDealCustomerList(fillAndSortData(dateList, vo.getDealCustomerList()));
+    }
+}
+```
+
+### 6.2 OpportunityHomeReportHandler（特殊逻辑示例）
+
+**位置**: `appsr-report/src/main/java/.../report/handler/impl/OpportunityHomeReportHandler.java`
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.handler.impl;
+
+/**
+ * 销售机会首页报表处理器
+ */
+@Component
+public class OpportunityHomeReportHandler extends AbsHomeReportHandler {
+
+    @Autowired
+    private SaleFunnelStatisticsService saleFunnelStatisticsService;
+
+    @Autowired
+    private CorpOpportunityStageService corpOpportunityStageService;
+
+    @Override
+    public HomeIntelRptId reportId() {
+        return HomeIntelRptId.OPPORTUNITY;
+    }
+
+    @Override
+    public Class<? extends HomeStatisticsVO> voClass() {
+        return SaleFunnelStatisticsVO.class;
+    }
+
+    @Override
+    protected HomeStatisticsVO fetchData(CorpUserInfo userInfo, String corpId, List<String> userIds,
+                                          Date dateFrom, Date dateTo, DateFormat groupByDateType,
+                                          HomeStatisticsRequest request) throws Exception {
+        // 查询销售机会统计数据
+        SaleFunnelStatisticsDataResponse response = saleFunnelStatisticsService.findStatistics(userInfo, corpId, userIds,
+            UserType.CHARGER.getKey(), dateFrom, dateTo, groupByDateType.getFormat(), request.getStageFlowCode(), request.getDimensionId());
+        // 创建VO
+        SaleFunnelStatisticsVO vo = new SaleFunnelStatisticsVO();
+        // 用户列表为空，需要构建空的销售机会阶段列表
+        if (CollectionUtils.isEmpty(userIds)) {
+            // 构建空列表
+            vo.setSaleOpportunityList(buildEmptyOpportunityList(corpId));
+            // 中断流程
+            return vo;
+        }
+        // 响应为空
+        if (Objects.isNull(response) || Objects.isNull(response.getResults())) {
+            // 中断流程
+            return vo;
+        }
+        // 复制属性
+        BeanUtils.copyProperties(response.getResults(), vo);
+        // 返回结果
+        return vo;
+    }
+
+    /**
+     * 构建空的销售机会阶段列表
+     *
+     * @param corpId 企业ID
+     * @return 销售机会阶段列表
+     */
+    private List<SaleFunnelData> buildEmptyOpportunityList(String corpId) {
+        // 销售机会阶段列表
+        List<SaleFunnelData> opportunityList = Lists.newArrayList();
+        // 查询条件
+        CorpOpportunityStageQuery stageQuery = new CorpOpportunityStageQuery();
+        stageQuery.setCorpId(corpId);
+        stageQuery.setEnable(true);
+        stageQuery.orderbyListOrder(true);
+        // 查询企业销售机会阶段
+        List<CorpOpportunityStage> corpOpportunityStageList = corpOpportunityStageService.getCorpOpportunityStageList(stageQuery);
+        // 循环构建空数据
+        for (CorpOpportunityStage stage : corpOpportunityStageList) {
+            // 销售漏斗数据
+            SaleFunnelData saleFunnelData = new SaleFunnelData();
+            saleFunnelData.setOpportunityName(stage.getStageName());
+            saleFunnelData.setOpportunityStage(stage.getId());
+            saleFunnelData.setStageType(stage.getStageType());
+            saleFunnelData.setAddOpportunityCount(0);
+            saleFunnelData.setAddOpportunityAmount(BigDecimal.ZERO);
+            saleFunnelData.setCountSummary(0);
+            saleFunnelData.setStageConversionRate(BigDecimal.ZERO);
+            saleFunnelData.setListOrder(stage.getListOrder());
+            // 添加到列表
+            opportunityList.add(saleFunnelData);
+        }
+        // 返回结果
+        return opportunityList;
+    }
+}
+```
+
+---
+
+## 七、文件结构
+
+```
+appsr-report/src/main/java/.../report/
+├── handler/
+│   ├── HomeReportHandler.java              # 接口
+│   ├── AbsHomeReportHandler.java           # 抽象基类
+│   ├── HomeReportHandlerFactory.java       # 工厂
+│   └── impl/
+│       ├── CustomerHomeReportHandler.java
+│       ├── SaleOrderHomeReportHandler.java
+│       ├── OpportunityHomeReportHandler.java
+│       ├── SalesHomeReportHandler.java
+│       ├── SaleClueHomeReportHandler.java
+│       ├── PaymentHomeReportHandler.java
+│       ├── ReminderHomeReportHandler.java
+│       ├── PurchaseHomeReportHandler.java
+│       ├── WarehouseHomeReportHandler.java
+│       ├── FlowInstanceHomeReportHandler.java
+│       └── FlowUserOperationHomeReportHandler.java
+└── service/
+    └── impl/
+        └── HomeStatisticsServiceImpl.java  # 改造为策略分发
+```
+
+---
+
+## 八、设计决策记录
+
+| 决策项 | 选择 | 原因 |
+|--------|------|------|
+| 策略化范围 | 纯策略化重构，不引入缓存预热 | 先完成核心重构，缓存预热可后续独立迭代 |
+| 策略标识 | 直接使用 HomeIntelRptId 枚举 | 与现有代码一致，无需新增标识 |
+| Controller 层 | 保持现状，只改 Service 层 | 最小改动原则，前端无需修改 |
+| 命名风格 | Handler 模式（HomeReportHandler） | 与 ding-esign-platform 参考项目保持一致 |
+| 通用逻辑位置 | 抽象类 AbsHomeReportHandler | Handler 自包含，便于后续扩展 |
+
+---
+
+## 九、后续扩展方向
+
+1. **缓存预热**：替换 `doExecute()` 中的缓存逻辑，引入两阶段返回 + 异步预热
+2. **监控统计**：在 `doExecute()` 中加入耗时统计和成功率监控
+3. **动态注册**：支持运行时动态新增报表处理器
+
+---
+
+## 十、实施步骤
+
+| 步骤 | 任务 | 预估工时 |
+|------|------|----------|
+| 1 | 创建 HomeReportHandler 接口 | 0.5h |
+| 2 | 实现 AbsHomeReportHandler 抽象类 | 1h |
+| 3 | 实现 HomeReportHandlerFactory 工厂 | 0.5h |
+| 4 | 实现 11 个具体 Handler 类 | 2h |
+| 5 | 改造 HomeStatisticsServiceImpl | 0.5h |
+| 6 | 单元测试 + 验证 | 1h |
+| **合计** | | **5.5h** |

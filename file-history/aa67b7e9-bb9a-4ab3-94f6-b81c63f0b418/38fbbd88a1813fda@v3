@@ -1,0 +1,42 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.FlowInstanceData;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+
+/**
+ * 审批实例统计
+ */
+@Getter
+@Setter
+@ApiModel("审批实例统计")
+public class FlowInstanceStatisticsVO extends HomeStatisticsVO {
+
+    @ApiModelProperty(value = "流程总耗时")
+    private Long totalTime = 0L;
+
+    @ApiModelProperty(value = "流程总数量")
+    private Long totalNum = 0L;
+
+    @ApiModelProperty(value = "历经节点总数")
+    private Long totalNodeNum = 0L;
+
+    @ApiModelProperty(value = "完成率")
+    private Double completionRate = 0d;
+
+    @ApiModelProperty(value = "超48小时审批单量")
+    private Long over48HoursNum = 0L;
+
+    @ApiModelProperty(value = "节点平均耗时")
+    private Long nodeAverageTime = 0L;
+
+    @ApiModelProperty(value = "流程平均耗时")
+    private Long instanceAverageTime = 0L;
+
+    @ApiModelProperty(value = "统计图")
+    List<FlowInstanceData> flowInstanceDataList;
+}

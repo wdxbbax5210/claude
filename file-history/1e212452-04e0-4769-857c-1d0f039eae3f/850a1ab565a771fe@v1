@@ -1,0 +1,87 @@
+package com.raycloud.yc.eco.ding.app.project.query;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.common.enums.QueryType;
+import com.raycloud.ding.form.engine.module.common.query.BusinessDeployBaseQuery;
+import com.raycloud.ding.form.engine.module.field.enums.DomType;
+import com.raycloud.ding.form.engine.module.field.enums.FieldType;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import org.apache.commons.lang3.StringUtils;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ * 项目基础查询对象
+ * 用于标准CRUD查询条件构建，不包含JOIN关联表
+ *
+ * 设计思路：
+ * - 分表策略：仅设置主表tableId，去除JOIN关联表的tableId
+ * - 字段映射：不带表别名前缀（无JOIN时直接使用字段名）
+ * - 继承基类：复用BusinessDeployBaseQuery的通用查询逻辑
+ *
+ * @author 管辉俊
+ */
+public class CorpProjectBasicQuery extends BusinessDeployBaseQuery {
+
+    @Override
+    public Map<String, Object> getParams() throws SQLException {
+        Map<String, Object> params = super.getParams();
+        try {
+            String corpId = this.getCorpId();
+            // corpId为空时无法定位分表，抛出异常
+            if (StringUtils.isBlank(corpId)) {
+                throw new SQLException("分表ID所需的corpId为空");
+            }
+            // 仅设置主表tableId，去除JOIN关联表的tableId
+            params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        } catch (ParameterException e) {
+            throw new SQLException(e.getMessage());
+        }
+        return params;
+    }
+
+    @Override
+    public Map<String, QueryType> getTypeSet() {
+        super.getTypeSet();
+        // 项目基础信息字段
+        typeMap.put("project_name", new QueryType("project_name", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("project_no", new QueryType("project_no", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("stage_flow_snapshot_id", new QueryType("stage_flow_snapshot_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("stage_flow_code", new QueryType("stage_flow_code", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("stage_code", new QueryType("stage_code", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("project_status", new QueryType("project_status", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("begin_time", new QueryType("begin_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("end_time", new QueryType("end_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("budget", new QueryType("budget", FieldType.SYSTEM_FIELD, DomType.DECIMAL));
+        typeMap.put("remark", new QueryType("remark", FieldType.SYSTEM_FIELD, DomType.TEXTAREA));
+        typeMap.put("attachment_url", new QueryType("attachment_url", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        // 毛利相关字段
+        typeMap.put("contract_gross_profit", new QueryType("contract_gross_profit", FieldType.SYSTEM_FIELD, DomType.DECIMAL));
+        typeMap.put("contract_gross_profit_rate", new QueryType("contract_gross_profit_rate", FieldType.SYSTEM_FIELD, DomType.DECIMAL));
+        typeMap.put("cash_gross_profit", new QueryType("cash_gross_profit", FieldType.SYSTEM_FIELD, DomType.DECIMAL));
+        typeMap.put("cash_gross_profit_rate", new QueryType("cash_gross_profit_rate", FieldType.SYSTEM_FIELD, DomType.DECIMAL));
+        typeMap.put("payable_tax_amount", new QueryType("payable_tax_amount", FieldType.SYSTEM_FIELD, DomType.DECIMAL));
+        // 关联客户与跟进字段
+        typeMap.put("customer_id", new QueryType("customer_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("keep_id", new QueryType("keep_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("keep_record_status", new QueryType("keep_record_status", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("print_count", new QueryType("print_count", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("reimburse_flow_status", new QueryType("reimburse_flow_status", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        // 流程审批字段
+        typeMap.put("flow_last_approve_time", new QueryType("flow_last_approve_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("flow_cur_node_approver_id", new QueryType("flow_cur_node_approver_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("flow_cur_node_approver_data_id", new QueryType("flow_cur_node_approver_data_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("flow_cur_node_name", new QueryType("flow_cur_node_name", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        // AI会议相关字段
+        typeMap.put("ai_meeting_record_id", new QueryType("ai_meeting_record_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("ai_meeting_time", new QueryType("ai_meeting_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("ai_meeting_cnf_method", new QueryType("ai_meeting_cnf_method", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("ai_meeting_review_id", new QueryType("ai_meeting_review_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("ai_meeting_review_risk_type", new QueryType("ai_meeting_review_risk_type", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("ai_meeting_review_preview", new QueryType("ai_meeting_review_preview", FieldType.SYSTEM_FIELD, DomType.TEXTAREA));
+        // 数据来源字段
+        typeMap.put("source_platform", new QueryType("source_platform", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        return super.typeMap;
+    }
+}

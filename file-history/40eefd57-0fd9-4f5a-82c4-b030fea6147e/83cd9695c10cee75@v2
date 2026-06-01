@@ -1,0 +1,139 @@
+package com.raycloud.yc.eco.ding.mcp.form.data.service.impl;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.common.service.AbsMcpService;
+import com.raycloud.yc.eco.ding.mcp.form.data.handler.FormDataHandler;
+import com.raycloud.yc.eco.ding.mcp.form.data.handler.FormDataHandlerFactory;
+import com.raycloud.yc.eco.ding.mcp.form.data.request.*;
+import com.raycloud.yc.eco.ding.mcp.form.data.response.FormDataListResult;
+import com.raycloud.yc.eco.ding.mcp.form.data.service.FormDataMcpService;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+/**
+ * 表单数据 MCP 服务实现
+ * 将 MCP 请求参数校验后调用 FormDataHandler
+ *
+ * 设计思路：
+ * - 继承 AbsMcpService 复用公共方法
+ * - 参数校验：deployId/dataId/data 必填
+ * - 身份传递：corpId/userId 直接传给 Handler
+ * - Handler 调用：通过 FormDataHandlerFactory 获取对应 Handler
+ */
+@Slf4j
+@Service("FormDataMcpService")
+public class FormDataMcpServiceImpl extends AbsMcpService implements FormDataMcpService {
+
+    @Autowired
+    private FormDataHandlerFactory formDataHandlerFactory;
+
+    /**
+     * 查询业务对象数据列表（分页）
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  列表查询参数，deployId 必填
+     * @return 分页数据结果，包含 total/page/pageSize/list
+     * @throws ParameterException deployId 缺失或不支持时抛出
+     */
+    @Override
+    public Result<Map<String, Object>> dataList(CorpUserInfo userInfo, FormDataListRequest request) throws ParameterException {
+        // deployId 必填校验
+        if (StringUtils.isBlank(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // 获取对应的 Handler
+        FormDataHandler handler = formDataHandlerFactory.getHandler(request.getDeployId());
+        // 调用 Handler 获取数据列表
+        return handler.dataList(userInfo, request);
+    }
+
+    /**
+     * 查询业务对象数据详情
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  详情查询参数，deployId 和 dataId 必填
+     * @return 数据详情，字段名与字段值的 Map，不存在时返回 null
+     * @throws ParameterException deployId/dataId 缺失或不支持时抛出
+     */
+    @Override
+    public Map<String, Object> dataDtl(CorpUserInfo userInfo, FormDataDtlRequest request) throws ParameterException {
+        // deployId 必填校验
+        if (StringUtils.isBlank(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // dataId 必填校验
+        if (null == request.getDataId()) {
+            // 抛出参数异常
+            throw new ParameterException("dataId 不能为空");
+        }
+        // 获取对应的 Handler
+        FormDataHandler handler = formDataHandlerFactory.getHandler(request.getDeployId());
+        // 调用 Handler 获取数据详情
+        return handler.dataDtl(userInfo, request);
+    }
+
+    /**
+     * 新增业务对象数据
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  新增参数，deployId 和 data 必填
+     * @return 新增结果，包含 id 字段
+     * @throws ParameterException deployId/data 缺失或不支持时抛出
+     */
+    @Override
+    public Map<String, Object> dataInsert(CorpUserInfo userInfo, FormDataInsertRequest request) throws ParameterException {
+        // deployId 必填校验
+        if (StringUtils.isBlank(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // data 必填校验
+        if (null == request.getData()) {
+            // 抛出参数异常
+            throw new ParameterException("data 不能为空");
+        }
+        // 获取对应的 Handler
+        FormDataHandler handler = formDataHandlerFactory.getHandler(request.getDeployId());
+        // 调用 Handler 新增数据
+        return handler.dataInsert(userInfo, request);
+    }
+
+    /**
+     * 更新业务对象数据
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  更新参数，deployId/dataId/data 必填
+     * @return 更新结果，包含 id 字段
+     * @throws ParameterException deployId/dataId/data 缺失或不支持时抛出
+     */
+    @Override
+    public Map<String, Object> dataUpdate(CorpUserInfo userInfo, FormDataUpdateRequest request) throws ParameterException {
+        // deployId 必填校验
+        if (StringUtils.isBlank(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // dataId 必填校验
+        if (null == request.getDataId()) {
+            // 抛出参数异常
+            throw new ParameterException("dataId 不能为空");
+        }
+        // data 必填校验
+        if (null == request.getData()) {
+            // 抛出参数异常
+            throw new ParameterException("data 不能为空");
+        }
+        // 获取对应的 Handler
+        FormDataHandler handler = formDataHandlerFactory.getHandler(request.getDeployId());
+        // 调用 Handler 更新数据
+        return handler.dataUpdate(userInfo, request);
+    }
+}

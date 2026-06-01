@@ -1,0 +1,64 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+
+/**
+ * 库存情况
+ *
+ * @author jia ting shuai
+ * @email xunmu.jts@raycloud.com
+ * @date: 2021/3/8
+ */
+public class WarehouseStatisticsVO extends HomeStatisticsVO {
+
+    /**
+     * 待入库采购单数
+     */
+    private Integer waitInPurchaseOrderCount = 0;
+
+    /**
+     * 待出库退货单数
+     */
+    private Integer waitOutPurchaseReturnOrderCount = 0;
+
+    /**
+     * 待出库订单数
+     */
+    private Integer waitOutSaleOrderCount = 0;
+
+    /**
+     * 待入库退货单数
+     */
+    private Integer waitInSaleReturnOrderCount = 0;
+
+    public Integer getWaitInPurchaseOrderCount() {
+        return waitInPurchaseOrderCount;
+    }
+
+    public void setWaitInPurchaseOrderCount(Integer waitInPurchaseOrderCount) {
+        this.waitInPurchaseOrderCount = waitInPurchaseOrderCount;
+    }
+
+    public Integer getWaitOutSaleOrderCount() {
+        return waitOutSaleOrderCount;
+    }
+
+    public void setWaitOutSaleOrderCount(Integer waitOutSaleOrderCount) {
+        this.waitOutSaleOrderCount = waitOutSaleOrderCount;
+    }
+
+    public Integer getWaitInSaleReturnOrderCount() {
+        return waitInSaleReturnOrderCount;
+    }
+
+    public void setWaitInSaleReturnOrderCount(Integer waitInSaleReturnOrderCount) {
+        this.waitInSaleReturnOrderCount = waitInSaleReturnOrderCount;
+    }
+
+    public Integer getWaitOutPurchaseReturnOrderCount() {
+        return waitOutPurchaseReturnOrderCount;
+    }
+
+    public void setWaitOutPurchaseReturnOrderCount(Integer waitOutPurchaseReturnOrderCount) {
+        this.waitOutPurchaseReturnOrderCount = waitOutPurchaseReturnOrderCount;
+    }
+}

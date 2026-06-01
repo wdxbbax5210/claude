@@ -1,0 +1,73 @@
+package com.raycloud.yc.eco.ding.app.mcp.dao;
+
+import com.google.common.collect.Maps;
+import com.raycloud.yc.eco.ding.app.com.common.dao.adapter.SqlSessionMapClient;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ * MCP企业开关数据访问层
+ *
+ * @author 管辉俊
+ */
+@Repository
+public class McpApiSwitchDao {
+
+    private static Logger logger = LoggerFactory.getLogger(McpApiSwitchDao.class);
+
+    @Autowired
+    private SqlSessionMapClient sqlSessionMapClient;
+
+    /**
+     * 新增企业开关记录
+     *
+     * @param corpId 企业ID
+     * @param record 开关记录
+     * @return 新增记录主键ID，失败返回-1
+     * @throws SQLException 数据库操作异常
+     */
+    public Long addMcpApiSwitch(String corpId, McpApiSwitch record) throws SQLException {
+        record.setCorpId(corpId);
+        int insert = sqlSessionMapClient.insert("McpApiSwitch.insertMcpApiSwitch", record);
+        if (insert > 0) {
+            return record.getId();
+        }
+        return -1L;
+    }
+
+    /**
+     * 根据企业ID查询开关
+     *
+     * @param corpId 企业ID
+     * @return 开关实体，不存在时返回null
+     * @throws SQLException 数据库操作异常
+     */
+    public McpApiSwitch getMcpApiSwitchByCorpId(String corpId) throws SQLException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        return sqlSessionMapClient.queryForObject("McpApiSwitch.getMcpApiSwitchByCorpId", params);
+    }
+
+    /**
+     * 根据企业ID更新开关状态
+     *
+     * @param corpId    企业ID
+     * @param status    开关状态：1-开启，0-关闭
+     * @param changerId 修改人ID
+     * @return 影响行数
+     * @throws SQLException 数据库操作异常
+     */
+    public Integer updateMcpApiSwitchByCorpId(String corpId, Integer status, String changerId) throws SQLException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("status", status);
+        params.put("changerId", changerId);
+        return sqlSessionMapClient.update("McpApiSwitch.updateMcpApiSwitchByCorpId", params);
+    }
+}

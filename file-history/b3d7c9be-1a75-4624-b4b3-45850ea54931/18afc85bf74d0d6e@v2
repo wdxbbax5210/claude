@@ -1,0 +1,59 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.service;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.visit.sign.pojo.CorpVisitSignRecord;
+import com.raycloud.yc.eco.ding.app.visit.sign.query.CorpVisitSignRecordBasicQuery;
+
+import java.util.List;
+
+/**
+ * 拜访签到记录 Service (MySQL)
+ * @author 管辉俊
+ */
+public interface CorpVisitSignRecordBasicService {
+
+    /**
+     * 新增数据
+     */
+    Long addCorpVisitSignRecord(String corpId, CorpVisitSignRecord record);
+
+    /**
+     * 根据主键查询
+     */
+    CorpVisitSignRecord getCorpVisitSignRecordByKey(String corpId, Long id);
+
+    /**
+     * 根据主键删除
+     */
+    Integer deleteByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量删除
+     */
+    Integer deleteByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据企业删除
+     */
+    Integer deleteByCorpId(String corpId);
+
+    /**
+     * 根据主键更新
+     */
+    Integer updateCorpVisitSignRecordByKey(String corpId, CorpVisitSignRecord record);
+
+    /**
+     * 分页查询
+     */
+    Result<CorpVisitSignRecord> getCorpVisitSignRecordListWithPage(CorpVisitSignRecordBasicQuery query);
+
+    /**
+     * 列表查询
+     */
+    List<CorpVisitSignRecord> getCorpVisitSignRecordList(CorpVisitSignRecordBasicQuery query);
+
+    /**
+     * 查询记录数
+     */
+    Long getCorpVisitSignRecordListCount(CorpVisitSignRecordBasicQuery query);
+}

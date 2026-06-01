@@ -1,0 +1,504 @@
+# 组织架构 MCP API 实现计划
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 实现组织架构 MCP API，提供用户列表、单个用户、部门列表、单个部门四个 HTTP 接口供 MCP 服务调用。
+
+**Architecture:** 薄代理层架构：Controller → Service → OrganizationService（复用 CRM 内部模型），身份注入通过 @RequestAttribute 获取。
+
+**Tech Stack:** SpringBoot 2.5.6 + JDK 8，复用 OrganizationUser/OrganizationDept/Result 等现有模型。
+
+---
+
+## 文件结构
+
+```
+com.raycloud.yc.eco.ding.mcp.org
+├── controller/
+│   └── OrgController.java               # 组织架构 MCP API 控制器（4 个接口）
+├── service/
+│   ├── OrgMcpService.java               # 组织架构 MCP Service 接口
+│   └── impl/
+│       └── OrgMcpServiceImpl.java       # 实现类，调用 OrganizationService
+├── request/
+│   ├── McpUserDetailParams.java         # 单个用户查询参数（userId 必填）
+│   └── McpDeptDetailParams.java         # 单个部门查询参数（deptId 必填）
+```
+
+---
+
+### Task 1: 创建请求参数类
+
+**Files:**
+- Create: `src/main/java/com/raycloud/yc/eco/ding/mcp/org/request/McpUserDetailParams.java`
+- Create: `src/main/java/com/raycloud/yc/eco/ding/mcp/org/request/McpDeptDetailParams.java`
+
+- [ ] **Step 1: 创建 McpUserDetailParams.java**
+
+```java
+package com.raycloud.yc.eco.ding.mcp.org.request;
+
+import com.raycloud.yc.eco.ding.app.com.common.model.po.BaseParams;
+
+/**
+ * MCP API 单个用户查询参数
+ * 用于 /api/org/user/detail 接口，根据 userId 查询用户详情
+ *
+ * 设计思路：
+ * - 继承 BaseParams 获取分页等基础参数
+ * - userId 必填，Controller 层校验参数完整性
+ */
+public class McpUserDetailParams extends BaseParams {
+
+    /**
+     * 用户ID
+     * 必填参数，用于定位唯一用户
+     */
+    private String userId;
+
+    /**
+     * 获取用户ID
+     *
+     * @return 用户ID
+     */
+    public String getUserId() {
+        return userId;
+    }
+
+    /**
+     * 设置用户ID
+     *
+     * @param userId 用户ID
+     */
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+}
+```
+
+- [ ] **Step 2: 创建 McpDeptDetailParams.java**
+
+```java
+package com.raycloud.yc.eco.ding.mcp.org.request;
+
+import com.raycloud.yc.eco.ding.app.com.common.model.po.BaseParams;
+
+/**
+ * MCP API 单个部门查询参数
+ * 用于 /api/org/dept/detail 接口，根据 deptId 查询部门详情
+ *
+ * 设计思路：
+ * - 继承 BaseParams 获取分页等基础参数
+ * - deptId 必填，Controller 层校验参数完整性
+ */
+public class McpDeptDetailParams extends BaseParams {
+
+    /**
+     * 部门ID
+     * 必填参数，用于定位唯一部门
+     */
+    private String deptId;
+
+    /**
+     * 获取部门ID
+     *
+     * @return 部门ID
+     */
+    public String getDeptId() {
+        return deptId;
+    }
+
+    /**
+     * 设置部门ID
+     *
+     * @param deptId 部门ID
+     */
+    public void setDeptId(String deptId) {
+        this.deptId = deptId;
+    }
+}
+```
+
+---
+
+### Task 2: 创建 Service 接口
+
+**Files:**
+- Create: `src/main/java/com/raycloud/yc/eco/ding/mcp/org/service/OrgMcpService.java`
+
+- [ ] **Step 1: 创建 OrgMcpService.java**
+
+```java
+package com.raycloud.yc.eco.ding.mcp.org.service;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationDept;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationUser;
+import com.raycloud.yc.eco.ding.app.com.organization.request.OrganizationDeptRequest;
+import com.raycloud.yc.eco.ding.app.com.organization.request.OrganizationUserRequest;
+
+import java.util.List;
+
+/**
+ * 组织架构 MCP Service 接口
+ * 提供人员和部门查询的核心业务能力供 MCP API Controller 调用
+ *
+ * 设计思路：
+ * - Controller 只做参数接收 → Service 调用 → 结果返回，不做业务逻辑
+ * - Service 负责调用底层 OrganizationService 并处理返回结果
+ * - 权限处理：使用 RoleViewData.all（全部数据权限），MCP 服务无需关心 CRM 内部权限
+ *
+ * 接口列表：
+ * - userList: 用户列表查询
+ * - userDetail: 单个用户查询
+ * - deptList: 部门列表查询
+ * - deptDetail: 单个部门查询
+ */
+public interface OrgMcpService {
+
+    /**
+     * 用户列表查询
+     * 复用 OrganizationService.organizationUsers() 方法，返回分页结果
+     *
+     * @param userInfo 企业用户信息，包含 corpId/userId/token 等
+     * @param params   查询参数，包含 deptId/userName/staffStatus 等过滤条件
+     * @return 分页用户列表，空列表表示无匹配用户
+     * @throws ParameterException 参数校验失败时抛出
+     */
+    Result<OrganizationUser> userList(CorpUserInfo userInfo, OrganizationUserRequest params) throws ParameterException;
+
+    /**
+     * 单个用户查询
+     * 根据 userId 从用户列表中过滤，返回单个用户详情
+     *
+     * @param userInfo 企业用户信息
+     * @param userId   用户ID，必填
+     * @return 用户详情，不存在时返回 null
+     * @throws ParameterException userId 缺失时抛出
+     */
+    OrganizationUser userDetail(CorpUserInfo userInfo, String userId) throws ParameterException;
+
+    /**
+     * 部门列表查询
+     * 复用 OrganizationService.organizationDepts() 方法，返回部门列表
+     *
+     * @param userInfo 企业用户信息
+     * @param params   查询参数，包含 deptParentId/needSubDept 等过滤条件
+     * @return 部门列表，空列表表示无匹配部门
+     * @throws ParameterException 参数校验失败时抛出
+     */
+    List<OrganizationDept> deptList(CorpUserInfo userInfo, OrganizationDeptRequest params) throws ParameterException;
+
+    /**
+     * 单个部门查询
+     * 根据 deptId 从部门列表中过滤，返回单个部门详情
+     *
+     * @param userInfo 企业用户信息
+     * @param deptId   部门ID，必填
+     * @return 部门详情，不存在时返回 null
+     * @throws ParameterException deptId 缺失时抛出
+     */
+    OrganizationDept deptDetail(CorpUserInfo userInfo, String deptId) throws ParameterException;
+}
+```
+
+---
+
+### Task 3: 创建 Service 实现类
+
+**Files:**
+- Create: `src/main/java/com/raycloud/yc/eco/ding/mcp/org/service/impl/OrgMcpServiceImpl.java`
+
+- [ ] **Step 1: 创建 OrgMcpServiceImpl.java**
+
+```java
+package com.raycloud.yc.eco.ding.mcp.org.service.impl;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationDept;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationUser;
+import com.raycloud.yc.eco.ding.app.com.deploy.permission.enums.RoleViewData;
+import com.raycloud.yc.eco.ding.app.com.organization.request.OrganizationDeptRequest;
+import com.raycloud.yc.eco.ding.app.com.organization.request.OrganizationUserRequest;
+import com.raycloud.yc.eco.ding.app.com.organization.service.OrganizationService;
+import com.raycloud.yc.eco.ding.mcp.org.service.OrgMcpService;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 组织架构 MCP Service 实现类
+ * 提供 CRM 组织架构的核心业务能力，负责调用 OrganizationService
+ *
+ * 设计思路：
+ * - 权限处理：使用 RoleViewData.all，MCP 服务拥有全部数据权限
+ * - 参数校验：在 Service 层校验必填参数（userId/deptId）
+ * - 底层调用：复用 OrganizationService 的 organizationUsers/organizationDepts 方法
+ *
+ * 配置示例：
+ * Controller 调用: orgMcpService.userList(userInfo, params)
+ * Service 实现: 权限设置 -> OrganizationService 调用 -> 返回结果
+ */
+@Service("OrgMcpService")
+public class OrgMcpServiceImpl implements OrgMcpService {
+
+    @Autowired
+    private OrganizationService organizationService;
+
+    @Override
+    public Result<OrganizationUser> userList(CorpUserInfo userInfo, OrganizationUserRequest params) throws ParameterException {
+        // MCP 服务使用全部数据权限
+        RoleViewData viewData = RoleViewData.all;
+        // 调用 OrganizationService 获取用户列表
+        Result<OrganizationUser> result = organizationService.organizationUsers(userInfo, viewData, params);
+        // 返回用户列表结果
+        return result;
+    }
+
+    @Override
+    public OrganizationUser userDetail(CorpUserInfo userInfo, String userId) throws ParameterException {
+        // 校验 userId 是否存在
+        if (StringUtils.isBlank(userId)) {
+            // userId 缺失时抛出参数异常
+            throw new ParameterException("用户ID不能为空");
+        }
+        // 构造查询参数获取用户列表
+        OrganizationUserRequest params = new OrganizationUserRequest();
+        // 调用用户列表查询
+        Result<OrganizationUser> result = userList(userInfo, params);
+        // 结果为空时返回 null
+        if (null == result || null == result.getData()) {
+            // 无用户数据时返回 null
+            return null;
+        }
+        // 从列表中过滤指定用户
+        for (OrganizationUser user : result.getData()) {
+            // 匹配 userId 时返回用户详情
+            if (userId.equals(user.getUserId())) {
+                // 返回匹配的用户对象
+                return user;
+            }
+        }
+        // 用户不存在时返回 null
+        return null;
+    }
+
+    @Override
+    public List<OrganizationDept> deptList(CorpUserInfo userInfo, OrganizationDeptRequest params) throws ParameterException {
+        // MCP 服务使用全部数据权限
+        RoleViewData viewData = RoleViewData.all;
+        // 调用 OrganizationService 获取部门列表
+        List<OrganizationDept> deptList = organizationService.organizationDepts(userInfo, viewData, params);
+        // 返回部门列表结果
+        return deptList;
+    }
+
+    @Override
+    public OrganizationDept deptDetail(CorpUserInfo userInfo, String deptId) throws ParameterException {
+        // 校验 deptId 是否存在
+        if (StringUtils.isBlank(deptId)) {
+            // deptId 缺失时抛出参数异常
+            throw new ParameterException("部门ID不能为空");
+        }
+        // 构造查询参数获取部门列表
+        OrganizationDeptRequest params = new OrganizationDeptRequest();
+        // 调用部门列表查询
+        List<OrganizationDept> deptList = deptList(userInfo, params);
+        // 部门列表为空时返回 null
+        if (null == deptList) {
+            // 无部门数据时返回 null
+            return null;
+        }
+        // 从列表中过滤指定部门
+        for (OrganizationDept dept : deptList) {
+            // 匹配 deptId 时返回部门详情
+            if (deptId.equals(dept.getDeptId())) {
+                // 返回匹配的部门对象
+                return dept;
+            }
+        }
+        // 部门不存在时返回 null
+        return null;
+    }
+}
+```
+
+---
+
+### Task 4: 创建 Controller 类
+
+**Files:**
+- Create: `src/main/java/com/raycloud/yc/eco/ding/mcp/org/controller/OrgController.java`
+
+- [ ] **Step 1: 创建 OrgController.java**
+
+```java
+package com.raycloud.yc.eco.ding.mcp.org.controller;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationDept;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationUser;
+import com.raycloud.yc.eco.ding.app.com.organization.request.OrganizationDeptRequest;
+import com.raycloud.yc.eco.ding.app.com.organization.request.OrganizationUserRequest;
+import com.raycloud.yc.eco.ding.mcp.api.common.ApiResponse;
+import com.raycloud.yc.eco.ding.mcp.org.request.McpDeptDetailParams;
+import com.raycloud.yc.eco.ding.mcp.org.request.McpUserDetailParams;
+import com.raycloud.yc.eco.ding.mcp.org.service.OrgMcpService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestAttribute;
+
+import java.util.List;
+
+/**
+ * 组织架构 MCP API 控制器
+ * 提供人员和部门查询接口供 MCP 服务调用
+ *
+ * 设计思路：
+ * - Controller 只做参数接收 → Service 调用 → 结果返回，不做业务逻辑
+ * - 身份注入：通过 @RequestAttribute 从拦截器注入的 CorpUserInfo 获取用户身份
+ * - 业务逻辑：全部在 OrgMcpService 中实现
+ *
+ * 接口列表：
+ * - /api/org/user/list: 用户列表查询
+ * - /api/org/user/detail: 单个用户查询
+ * - /api/org/dept/list: 部门列表查询
+ * - /api/org/dept/detail: 单个部门查询
+ */
+@RestController
+@RequestMapping("/api/org")
+public class OrgController {
+
+    @Autowired
+    private OrgMcpService orgMcpService;
+
+    /**
+     * 用户列表查询
+     * 返回企业/部门下的用户列表，支持多种过滤条件
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param params   查询参数，包含 deptId/userName/staffStatus 等过滤条件
+     * @return 分页用户列表，空列表表示无匹配用户
+     * @throws ParameterException 参数校验失败时抛出，由 McpExceptionHandler 统一处理
+     */
+    @PostMapping("/user/list")
+    public ApiResponse<Result<OrganizationUser>> userList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody OrganizationUserRequest params) throws ParameterException {
+        // 调用 Service 获取用户列表
+        Result<OrganizationUser> userList = orgMcpService.userList(userInfo, params);
+        // 返回成功响应
+        return ApiResponse.success(userList);
+    }
+
+    /**
+     * 单个用户查询
+     * 根据 userId 查询用户详情
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param params   查询参数，userId 必填
+     * @return 用户详情，不存在时返回 null
+     * @throws ParameterException userId 缺失时抛出
+     */
+    @PostMapping("/user/detail")
+    public ApiResponse<OrganizationUser> userDetail(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody McpUserDetailParams params) throws ParameterException {
+        // 调用 Service 获取单个用户详情
+        OrganizationUser user = orgMcpService.userDetail(userInfo, params.getUserId());
+        // 返回成功响应
+        return ApiResponse.success(user);
+    }
+
+    /**
+     * 部门列表查询
+     * 返回企业下的部门列表，支持多种过滤条件
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param params   查询参数，包含 deptParentId/needSubDept 等过滤条件
+     * @return 部门列表，空列表表示无匹配部门
+     * @throws ParameterException 参数校验失败时抛出
+     */
+    @PostMapping("/dept/list")
+    public ApiResponse<List<OrganizationDept>> deptList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody OrganizationDeptRequest params) throws ParameterException {
+        // 调用 Service 获取部门列表
+        List<OrganizationDept> deptList = orgMcpService.deptList(userInfo, params);
+        // 返回成功响应
+        return ApiResponse.success(deptList);
+    }
+
+    /**
+     * 单个部门查询
+     * 根据 deptId 查询部门详情
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param params   查询参数，deptId 必填
+     * @return 部门详情，不存在时返回 null
+     * @throws ParameterException deptId 缺失时抛出
+     */
+    @PostMapping("/dept/detail")
+    public ApiResponse<OrganizationDept> deptDetail(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody McpDeptDetailParams params) throws ParameterException {
+        // 调用 Service 获取单个部门详情
+        OrganizationDept dept = orgMcpService.deptDetail(userInfo, params.getDeptId());
+        // 返回成功响应
+        return ApiResponse.success(dept);
+    }
+}
+```
+
+---
+
+### Task 5: 验证编译
+
+**Files:**
+- 无新增文件，验证编译通过
+
+- [ ] **Step 1: 验证 Maven 编译**
+
+运行命令：
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-mcpapi
+mvn compile -DskipTests
+```
+
+预期结果：编译成功，无错误信息。
+
+---
+
+## Self-Review 检查
+
+**1. Spec coverage:**
+- ✅ 用户列表接口：Task 3 + Task 4
+- ✅ 单个用户接口：Task 3 + Task 4
+- ✅ 部门列表接口：Task 3 + Task 4
+- ✅ 单个部门接口：Task 3 + Task 4
+- ✅ 请求参数类：Task 1
+- ✅ 权限处理（RoleViewData.all）：Task 3
+- ✅ 编码规范（每行注释）：所有代码块
+
+**2. Placeholder scan:**
+- ✅ 无 TBD/TODO
+- ✅ 无 "implement later"
+- ✅ 无 "add error handling" 抽象描述
+- ✅ 所有代码块完整
+
+**3. Type consistency:**
+- ✅ OrgMcpService.userList 参数类型与 Controller 一致
+- ✅ OrgMcpService.userDetail 参数类型与 Controller 一致
+- ✅ OrgMcpService.deptList 参数类型与 Controller 一致
+- ✅ OrgMcpService.deptDetail 参数类型与 Controller 一致

@@ -1,0 +1,123 @@
+package com.raycloud.dingcrm.task.data.ons.consumer.inner;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.utils.CastUtils;
+import com.raycloud.ding.commons.model.utils.ListUtils;
+import com.raycloud.ding.commons.ons.annon.OnsConsumer;
+import com.raycloud.ding.commons.ons.boot.annon.OnsConsumerConfig;
+import com.raycloud.ding.commons.ons.consumer.OnsConsumerPreprocessor;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+import com.raycloud.ding.form.engine.module.dic.sys.CustomerSignStatus;
+import com.raycloud.ding.form.engine.module.search.pojo.BusinessDeploySingle;
+import com.raycloud.dingcrm.task.data.service.warehouse.WarehouseClearService;
+import com.raycloud.yc.eco.ding.app.com.common.constants.OnsTagConstants;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.IsvCorp;
+import com.raycloud.yc.eco.ding.app.com.common.service.IsvCorpService;
+import com.raycloud.yc.eco.ding.app.com.common.utils.CommonCheckUtils;
+import com.raycloud.yc.eco.ding.app.com.deploy.task.enums.TaskStatus;
+import com.raycloud.yc.eco.ding.app.com.deploy.task.pojo.CorpTask;
+import com.raycloud.yc.eco.ding.app.com.deploy.task.service.CorpTaskService;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomer;
+import com.raycloud.yc.eco.ding.app.customer.service.CorpCustomerService;
+import com.raycloud.yc.eco.ding.app.payment.pojo.CorpRealPayment;
+import com.raycloud.yc.eco.ding.app.payment.service.CorpRealPaymentService;
+import com.raycloud.yc.eco.ding.app.purchaseorder.service.PurchaseDemandDataService;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrder;
+import com.raycloud.yc.eco.ding.app.sale.order.service.CorpSaleOrderService;
+import com.raycloud.yc.eco.ding.app.warehouse.ons.dto.WarehouseClearDTO;
+import com.raycloud.yc.eco.ding.app.warehouse.pojo.CorpInventorySO;
+import com.raycloud.yc.eco.ding.app.warehouse.service.InventoryDataService;
+import com.sun.deploy.ref.DeployConfig;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.annotation.Resource;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+/**
+ * @author cpw
+ * @desc TODO
+ * @date 2021/6/7 4:35 下午
+ */
+@Slf4j
+@OnsConsumerConfig(topic = "${ons.topic}", group = "${ons.group}", thread = 2)
+public class FlowPassCompleteConsumer implements OnsConsumerPreprocessor {
+
+    @Resource
+    private CorpCustomerService corpCustomerService;
+
+    @Resource
+    private CorpSaleOrderService corpSaleOrderService;
+
+    @Resource
+    private CorpRealPaymentService corpRealPaymentService;
+
+    @OnsConsumer(tags = OnsTagConstants.CommonGroup.FLOW_PASS_COMPLETE)
+    public void flowPassComplete(BusinessDeploySingle single) throws ParameterException {
+        log.info("==审批通过后需要额外处理的任务=={}", CastUtils.castJsonString(single));
+        // 企业ID
+        String corpId = single.getCorpId();
+        //
+        String deployId = single.getDeployId();
+        //
+        Long dataId = single.getId();
+        //
+        if (StringUtils.isBlank(corpId) || StringUtils.isBlank(deployId) || null == dataId) {
+            //
+            return;
+        }
+        //
+        if (StringUtils.equals(deployId, DeployObject.SALE_ORDER.getKey())) {
+            //
+            CorpSaleOrder saleOrder = corpSaleOrderService.getSaleOrderByKey(corpId, dataId);
+            //
+            if (null == saleOrder) {
+                //
+                return;
+            }
+            //
+            updateCustomerSignStatus(corpId, saleOrder.getCustomerId());
+        }
+        //
+        if (StringUtils.equals(deployId, DeployObject.REAL_PAYMENT.getKey())) {
+            //
+            CorpRealPayment realPayment = corpRealPaymentService.getRealPaymentByKey(corpId, dataId);
+            //
+            if (null == realPayment) {
+                //
+                return;
+            }
+            //
+            updateCustomerSignStatus(corpId, realPayment.getCustomerId());
+        }
+    }
+
+    private void updateCustomerSignStatus(String corpId, Long customerId) {
+        //
+        if (Objects.isNull(customerId)) {
+            //
+            return;
+        }
+        //
+        CorpCustomer customer =  corpCustomerService.getCustomerByKey(customerId, corpId);
+        //
+        if (Objects.isNull(customer)) {
+            //
+            return;
+        }
+        //
+        if (!CustomerSignStatus.UNSIGN.getStatus().equals(customer.getSignStatus())) {
+            //
+            return;
+        }
+        //
+        customer.setSignStatus(CustomerSignStatus.SIGN.getStatus());
+        //
+        customer.setModified(new Date());
+        //
+        corpCustomerService.updateCorpCustomerByKey(corpId, customer);
+    }
+}

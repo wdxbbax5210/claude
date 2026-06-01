@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <settings>
+        <setting name="lazyLoadingEnabled" value="false"/>
+        <setting name="defaultStatementTimeout" value="20"/>
+        <setting name="useGeneratedKeys" value="true"/>
+        <!--<setting name="useColumnLabel" value="true"/>-->
+        <setting name="cacheEnabled" value="true"/>
+        <!--打印sql日志-->
+        <setting name="logImpl" value="NO_LOGGING"/>
+    </settings>
+
+    <!-- 统一维护被扫描到的实体类所在的包 -->
+    <typeAliases>
+        <!-- 表单引擎相关pojo包 -->
+        <package name="com.raycloud.ding.form.engine.module.area.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.bank.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.center.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.common.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.correlation.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.custom.form.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.dic.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.field.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.permission.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.search.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.template.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.tab.pojo"/>
+        <package name="com.raycloud.ding.form.engine.dubbo.search.model.response"/>
+        <package name="com.raycloud.ding.form.engine.module.linkage.pojo"/>
+        <!-- dingcrm-app包引用 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.common.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.opportunity.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.common.high.seas"/>
+        <package name="com.raycloud.yc.eco.ding.app.sr.stage.flow.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.corp.setup.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.permission.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.permission.model"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.event.center.model"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.high.seas.model.vo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.high.seas.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.tab.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.datacenter.pojo"/>
+        <package name="com.raycloud.ding.cool.app.pojo"/>
+        <!-- i18n pojo包 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.i18n.model"/>
+        <!-- 员工 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.user.pojo"/>
+        <!-- 数据引擎相关pojo包 -->
+        <package name="com.raycloud.yc.eco.ding.app.ai.asst.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.order.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.meetting.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.review.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.form.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.chat.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.bx.order.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.bx.other.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.bx.project.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.bx.fee.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.esign.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.company.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.data.engine.pg.model"/>
+        <!-- alipay -->
+        <package name="com.raycloud.yc.eco.ding.app.alipay.contact.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.alipay.zhima.pojo"/>
+
+
+
+
+        <!-- 数据引擎相关pojo包 -->
+        <package name="com.raycloud.yc.eco.ding.app.ai.asst.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.order.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.meetting.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.review.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.form.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.ai.chat.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.bx.order.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.bx.other.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.bx.project.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.bx.fee.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.data.engine.pg.model"/>
+
+        <!-- 报表引擎相关pojo包 -->
+        <package name="com.raycloud.ding.report.engine.intel.rpt.model"/>
+        <package name="com.raycloud.ding.report.engine.intel.rpt.model.data"/>
+        <package name="com.raycloud.ding.report.engine.intel.rpt.model.data.sync"/>
+        <package name="com.raycloud.ding.report.engine.intel.rpt.model.data.chart"/>
+        <package name="com.raycloud.ding.report.engine.intel.rpt.pojo"/>
+        <package name="com.raycloud.ding.report.engine.intel.rpt.pojo.sys"/>
+        <!--  -->
+        <package name="com.raycloud.yc.eco.ding.app.data.repair.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.common.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.err.info.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.sr.schedule.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.keep.record.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.keep.record.model.vo"/>
+        <package name="com.raycloud.yc.eco.ding.app.contactor.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.visit.plan.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.high.seas.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.high.seas.model.vo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.report.setup.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.scene.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.solr.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.corp.setup.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.permission.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.permission.model"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.duplicate.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.collaborator.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.pending.model.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.contract.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.payment.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.sale.order.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.quotation.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.sale.clue.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.customer.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.sr.flow.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.product.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.spec.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.opportunity.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.work.report.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.work.report.model.vo"/>
+        <package name="com.raycloud.yc.eco.ding.app.sr.goal.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.excel.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.esign.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.sr.task.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.sr.project.pojo"/>
+        <!--管理后台pojo类-->
+        <package name="com.raycloud.dingcrm.manage.feedback.pojo"/>
+        <package name="com.raycloud.dingcrm.manage.statistics.pojo"/>
+        <package name="com.raycloud.dingcrm.manage.corppayinfo.pojo"/>
+        <package name="com.raycloud.dingcrm.manage.message.pojo"/>
+        <package name="com.raycloud.dingcrm.manage.announcement.pojo"/>
+        <package name="com.raycloud.dingcrm.manage.dingsharedrevenue.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.common.high.seas"/>
+        <!-- 表单引擎相关pojo包 -->
+        <package name="com.raycloud.ding.form.engine.module.area.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.bank.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.common.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.center.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.correlation.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.dic.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.field.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.permission.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.search.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.template.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.custom.form.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.linkage.pojo"/>
+        <package name="com.raycloud.ding.form.engine.module.tab.pojo"/>
+
+
+        <!--拜访签到-->
+        <package name="com.raycloud.yc.eco.ding.app.visit.sign.pojo"/>
+        <!--应用中心及ERP相关-->
+        <package name="com.raycloud.yc.eco.ding.app.sr.appcenter.pojo"/>
+        <!-- 消息提醒 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.message.pojo"/>
+        <!-- 报销模块 -->
+        <package name="com.raycloud.yc.eco.ding.app.reimburse.pojo"/>
+        <!--工单-->
+        <package name="com.raycloud.yc.eco.ding.app.work.order.pojo"/>
+        <!--配置-->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.config.pojo"/>
+        <!--模版流程-->
+        <package name="com.raycloud.yc.eco.ding.app.template.flow.pojo"/>
+        <!--钉钉合同订单导入-->
+        <package name="com.raycloud.dingcrm.app.order.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.order.pojo"/>
+        <!--智能表单-->
+        <package name="com.raycloud.yc.eco.ding.app.sr.smart.form.pojo"/>
+        <!--智能报表-->
+        <package name="com.raycloud.yc.eco.ding.intel.rpt.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.intel.rpt.model"/>
+        <package name="com.raycloud.yc.eco.ding.app.sr.intel.rpt.model"/>
+        <package name="com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data"/>
+        <!--用户unionId与corpId-->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.corp.unionid.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.corp.organization.pojo"/>
+        <package name="com.raycloud.dingcrm.app.callcenter.pojo"/>
+        <!--oapi-->
+        <package name="com.raycloud.dingcrm.openapi.v1.pojo"/>
+        <!--供应商-->
+        <package name="com.raycloud.yc.eco.ding.app.supplier.pojo"/>
+        <!--采购单-->
+        <package name="com.raycloud.yc.eco.ding.app.purchaseorder.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.purchasereturnorder.pojo"/>
+        <!--仓库-->
+        <package name="com.raycloud.yc.eco.ding.app.warehouse.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.variance.pojo"/>
+        <package name="com.raycloud.ding.schedule.task.client.crm.report.model.vo"/>
+        <!--阶段流程-->
+        <package name="com.raycloud.yc.eco.ding.app.sr.stage.flow.pojo"/>
+        <!--任务-->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.task.pojo"/>
+        <!--开票申请明细申请-->
+        <package name="com.raycloud.yc.eco.ding.app.invoice.pojo"/>
+        <!--草稿-->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.draft.pojo"/>
+        <!--财务凭证-->
+        <package name="com.raycloud.yc.eco.ding.app.finance.pojo"/>
+        <!--退货单-->
+        <package name="com.raycloud.yc.eco.ding.app.salereturn.order.pojo"/>
+        <!--采购发票-->
+        <package name="com.raycloud.yc.eco.ding.app.purchaseinvoice.pojo"/>
+        <!--数据共享-->
+        <package name="com.raycloud.yc.eco.ding.app.sr.shareddata.service.pojo"/>
+        <!--关注处理-->
+        <package name="com.raycloud.yc.eco.ding.app.follow.pojo"/>
+        <!--菜单设置-->
+        <package name="com.raycloud.yc.eco.ding.app.menu.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.datacenter.pojo"/>
+        <!--重算任务-->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.recalc.pojo"/>
+        <!--版本权益-->
+        <package name="com.raycloud.yc.eco.ding.app.com.active.model"/>
+        <package name="com.raycloud.ding.crm.canal.dao.pojo"/>
+        <package name="com.raycloud.dingcrm.manage.customer.success.vo"/>
+        <package name="com.raycloud.dingcrm.manage.customer.erp.pojo"/>
+
+        <!-- ding-tripartite-push-prod 项目使用    -->
+        <package name="com.raycloud.ding.tripartite.push.common.domain"/>
+
+        <!--酷应用-->
+        <package name="com.raycloud.ding.cool.app.pojo"/>
+        <!--流程管理-->
+        <package name="com.raycloud.yc.eco.ding.bpm.pojo"/>
+        <!--数据交接-->
+        <package name="com.raycloud.yc.eco.ding.app.sr.data.handover.pojo"/>
+        <!-- 员工 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.user.pojo"/>
+        <!-- 打印 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.print.pojo"/>
+        <!-- 公共字典 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.dic.pojo"/>
+        <!-- i18n pojo包 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.i18n.model"/>
+        <!-- 签名 -->
+        <package name="com.raycloud.yc.eco.ding.app.com.deploy.signature.pojo"/>
+        <!-- 内购订单 -->
+        <package name="com.raycloud.yc.eco.ding.app.ai.order"/>
+
+        <!--alipay-->
+        <package name="com.raycloud.yc.eco.ding.app.alipay.contact.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.alipay.zhima.pojo"/>
+
+        <!--工商查询-->
+        <package name="com.raycloud.yc.eco.ding.app.company.pojo"/>
+        <package name="com.raycloud.yc.eco.ding.app.company.model"/>
+
+    </typeAliases>
+    <typeHandlers>
+        <typeHandler handler="com.raycloud.yc.eco.ding.app.com.common.handler.JsonbTypeHandler"/>
+        <typeHandler handler="com.raycloud.yc.eco.ding.app.com.common.handler.ArrayTypeHandler"/>
+    </typeHandlers>
+</configuration>

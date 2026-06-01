@@ -1,0 +1,76 @@
+package com.raycloud.yc.eco.ding.app.sr.report.model.request;
+
+import com.raycloud.ding.commons.model.enums.SortDirection;
+import com.raycloud.ding.schedule.task.client.crm.report.enums.FlowOptStatisticsSortMode;
+import com.raycloud.ding.schedule.task.client.crm.report.enums.FlowOptStatisticsType;
+import com.raycloud.yc.eco.ding.app.com.common.annotation.FieldNotNull;
+import com.raycloud.yc.eco.ding.app.com.common.enums.DateRangeType;
+import com.raycloud.yc.eco.ding.app.com.common.model.po.BaseParams;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Date;
+import java.util.List;
+
+@Setter
+@Getter
+@ApiModel("首页统计请求参数")
+public class HomeStatisticsRequest extends BaseParams {
+
+    @ApiModelProperty("部门ID")
+    private String deptId;
+
+    @ApiModelProperty("部门数组")
+    private List<DeptParam> depts;
+
+    @ApiModelProperty("部门ID数组")
+    private List<String> deptIds;
+
+    @ApiModelProperty("用户ID")
+    private String userId;
+
+    @ApiModelProperty("用户ID数组")
+    private List<String> userIds;
+
+    @ApiModelProperty("用户数组")
+    private List<UserParam> users;
+
+    @FieldNotNull
+    @ApiModelProperty(value = "时间范围类型", required = true)
+    private DateRangeType rangeType;
+
+    @ApiModelProperty("自定义开始时间")
+    private Date start;
+
+    @ApiModelProperty("自定义结束时间")
+    private Date end;
+
+    @ApiModelProperty("报表类型：0-PC，1-MB")
+    private Integer reportType;
+
+    @ApiModelProperty("是否保存配置")
+    private boolean save;
+
+    @ApiModelProperty("销售流程code")
+    private String stageFlowCode = "default";
+
+    @ApiModelProperty("核算维度ID")
+    private Long dimensionId;
+
+    @ApiModelProperty("审批类型列表")
+    private List<String> flowTypes;
+
+    @ApiModelProperty("审批人员效率统计方式：人员/部门")
+    private FlowOptStatisticsType flowOptStatisticsType;
+
+    @ApiModelProperty("排序方式：根据哪个指标排序")
+    private FlowOptStatisticsSortMode sortMode;
+
+    @ApiModelProperty("排序方向：正序/倒序")
+    private SortDirection sortDirection;
+
+    @ApiModelProperty("请求ID，前端轮询时回传，服务端直接使用不再重新计算")
+    private String reqId;
+}

@@ -1,0 +1,123 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.service.impl;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.visit.sign.dao.CorpVisitRecordReceiveDao;
+import com.raycloud.yc.eco.ding.app.visit.sign.pojo.CorpVisitRecordReceive;
+import com.raycloud.yc.eco.ding.app.visit.sign.query.CorpVisitRecordReceiveQuery;
+import com.raycloud.yc.eco.ding.app.visit.sign.service.CorpVisitRecordReceiveService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+
+
+/**
+ * @author guozhenbin
+ * @since 2018-07-11
+ */
+@Service("CorpVisitRecordReceiveService")
+public class CorpVisitRecordReceiveServiceImpl implements CorpVisitRecordReceiveService {
+
+    private static Logger logger = LoggerFactory.getLogger(CorpVisitRecordReceiveServiceImpl.class);
+
+    @Resource
+    private CorpVisitRecordReceiveDao corpVisitRecordReceiveDao;
+
+    @Override
+    public Long addCorpVisitRecordReceive(CorpVisitRecordReceive record) {
+        try {
+            return corpVisitRecordReceiveDao.addCorpVisitRecordReceive(record);
+        } catch (Exception e) {
+            logger.error("dao addCorpVisitRecordReceive error.:" + e.getMessage(), e);
+        }
+        return -1L;
+    }
+
+    @Override
+    public void batchAdd(String corpId, Long recordId, List<String> receiverIds) throws ParameterException {
+        try {
+            corpVisitRecordReceiveDao.batchAdd(corpId, recordId, receiverIds);
+        } catch (SQLException e) {
+            logger.error("dao batch add error.:" + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public CorpVisitRecordReceive getCorpVisitRecordReceiveByKey(String corpId, Long recordId, String receiverId) {
+        try {
+            return corpVisitRecordReceiveDao.getCorpVisitRecordReceiveByKey(corpId, recordId, receiverId);
+        } catch (Exception e) {
+            logger.error("dao getCorpVisitRecordReceivebyKey error.:" + e.getMessage(), e);
+        }
+        return null;
+    }
+
+    @Override
+    public Integer deleteByKey(String corpId, Long recordId, String receiverId) {
+        try {
+            return corpVisitRecordReceiveDao.deleteByKey(corpId, recordId, receiverId);
+        } catch (Exception e) {
+            logger.error("dao deleteByKey error. :" + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteByCorpId(String corpId) throws ParameterException {
+        try {
+            return corpVisitRecordReceiveDao.deleteByCorpId(corpId);
+        } catch (SQLException e) {
+            logger.error("dao deleteByCorpId error. :" + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteByRecord(String corpId, Long recordId) {
+        try {
+            return corpVisitRecordReceiveDao.deleteByRecord(corpId, recordId);
+        } catch (Exception e) {
+            logger.error("dao deleteByRecord error. :" + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer updateCorpVisitRecordReceiveByKey(CorpVisitRecordReceive record) {
+        try {
+            return corpVisitRecordReceiveDao.updateCorpVisitRecordReceiveByKey(record);
+        } catch (Exception e) {
+            logger.error("dao updateCorpVisitRecordReceive error.corpVisitRecordReceive:" + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Result<CorpVisitRecordReceive> getCorpVisitRecordReceiveListWithPage(CorpVisitRecordReceiveQuery query) {
+        Result<CorpVisitRecordReceive> rs = null;
+        try {
+            rs = corpVisitRecordReceiveDao.getCorpVisitRecordReceiveListWithPage(query);
+            if (!rs.isSuccess()) {
+                logger.error("get CorpVisitRecordReceive error." + rs.getErrorMsg());
+            }
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+        }
+        return rs;
+    }
+
+    @Override
+    public List<CorpVisitRecordReceive> getCorpVisitRecordReceiveList(CorpVisitRecordReceiveQuery query) {
+        try {
+            return corpVisitRecordReceiveDao.getCorpVisitRecordReceiveList(query);
+        } catch (SQLException e) {
+            logger.error("get CorpVisitRecordReceive list error." + e.getMessage(), e);
+        }
+        return Collections.emptyList();
+    }
+}

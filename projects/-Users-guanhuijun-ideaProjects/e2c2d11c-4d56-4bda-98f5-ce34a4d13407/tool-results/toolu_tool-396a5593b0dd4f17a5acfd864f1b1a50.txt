@@ -1,0 +1,140 @@
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appsr-smart-form/src/main/java/com/raycloud/yc/eco/ding/app/sr/smart/form/controller/SmartFormController.java-2-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appsr-smart-form/src/main/java/com/raycloud/yc/eco/ding/app/sr/smart/form/controller/SmartFormController.java-3-import com.raycloud.ding.commons.model.exception.ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appsr-smart-form/src/main/java/com/raycloud/yc/eco/ding/app/sr/smart/form/controller/SmartFormController.java-4-import com.raycloud.ding.commons.model.exception.SessionException;
+dingcrm-parents/appsr-smart-form/src/main/java/com/raycloud/yc/eco/ding/app/sr/smart/form/controller/SmartFormController.java:5:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appsr-smart-form/src/main/java/com/raycloud/yc/eco/ding/app/sr/smart/form/controller/SmartFormController.java-6-import com.raycloud.yc.eco.ding.app.com.common.annotation.InvokeLimit;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appsr-smart-form/src/main/java/com/raycloud/yc/eco/ding/app/sr/smart/form/controller/SmartFormController.java-7-import com.raycloud.yc.eco.ding.app.com.common.annotation.SystemLog;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appsr-smart-form/src/main/java/com/raycloud/yc/eco/ding/app/sr/smart/form/controller/SmartFormController.java-8-import com.raycloud.yc.eco.ding.app.com.common.model.response.Response;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-deploy-complex/src/main/java/com/raycloud/yc/eco/ding/app/com/deploy/business/deploy/service/impl/BusinessDeployFieldDisplayProcessServiceImpl.java-4-import cn.hutool.core.lang.Assert;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-deploy-complex/src/main/java/com/raycloud/yc/eco/ding/app/com/deploy/business/deploy/service/impl/BusinessDeployFieldDisplayProcessServiceImpl.java-5-import com.alibaba.fastjson.JSONObject;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-deploy-complex/src/main/java/com/raycloud/yc/eco/ding/app/com/deploy/business/deploy/service/impl/BusinessDeployFieldDisplayProcessServiceImpl.java-6-import com.raycloud.ding.commons.model.exception.ParameterException;
+dingcrm-parents/appcom-deploy-complex/src/main/java/com/raycloud/yc/eco/ding/app/com/deploy/business/deploy/service/impl/BusinessDeployFieldDisplayProcessServiceImpl.java:7:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-deploy-complex/src/main/java/com/raycloud/yc/eco/ding/app/com/deploy/business/deploy/service/impl/BusinessDeployFieldDisplayProcessServiceImpl.java-8-import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-deploy-complex/src/main/java/com/raycloud/yc/eco/ding/app/com/deploy/business/deploy/service/impl/BusinessDeployFieldDisplayProcessServiceImpl.java-9-import com.raycloud.ding.form.engine.module.field.pojo.BusinessDeployFieldDisplay;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-deploy-complex/src/main/java/com/raycloud/yc/eco/ding/app/com/deploy/business/deploy/service/impl/BusinessDeployFieldDisplayProcessServiceImpl.java-10-import com.raycloud.ding.form.engine.module.field.service.BusinessDeployFieldDisplayService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/FormEngineProcessService.java-4-import com.raycloud.ding.commons.model.model.Result;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/FormEngineProcessService.java-5-import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.BusinessDeployCustomFieldInitParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/FormEngineProcessService.java-6-import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.BusinessDeployListParams;
+dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/FormEngineProcessService.java:7:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/FormEngineProcessService.java-8-import com.raycloud.ding.form.engine.module.common.model.BusinessDeployVO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/FormEngineProcessService.java-9-import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/FormEngineProcessService.java-10-import com.raycloud.ding.form.engine.module.field.pojo.BusinessDeployField;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/impl/FormEngineProcessServiceImpl.java-17-import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.BusinessDeployCustomFieldInitParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/impl/FormEngineProcessServiceImpl.java-18-import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.BusinessDeployLayoutSubFormTypeFieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/impl/FormEngineProcessServiceImpl.java-19-import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.BusinessDeployListParams;
+dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/impl/FormEngineProcessServiceImpl.java:20:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/impl/FormEngineProcessServiceImpl.java-21-import com.raycloud.ding.form.engine.dubbo.business.deploy.service.BusinessDeployLayoutRpcService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/impl/FormEngineProcessServiceImpl.java-22-import com.raycloud.ding.form.engine.dubbo.tab.service.BusinessDeployDetailTabDubboService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/service/impl/FormEngineProcessServiceImpl.java-23-import com.raycloud.ding.form.engine.module.common.constants.BusinessDeployConstants;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/controller/FormEngineV2Controller.java-3-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/controller/FormEngineV2Controller.java-4-import com.raycloud.ding.commons.model.exception.ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/controller/FormEngineV2Controller.java-5-import com.raycloud.ding.commons.model.exception.SessionException;
+dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/controller/FormEngineV2Controller.java:6:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/controller/FormEngineV2Controller.java-7-import com.raycloud.ding.form.engine.dubbo.tab.service.BusinessDeployDetailTabDubboService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/controller/FormEngineV2Controller.java-8-import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-form-engine/src/main/java/com/raycloud/yc/eco/ding/form/engine/controller/FormEngineV2Controller.java-9-import com.raycloud.ding.form.engine.module.field.pojo.BusinessDeployField;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/service/AIDingA1ServiceImpl.java-2-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/service/AIDingA1ServiceImpl.java-3-import com.raycloud.ding.commons.model.exception.ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/service/AIDingA1ServiceImpl.java-4-import com.raycloud.ding.commons.model.model.Result;
+dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/service/AIDingA1ServiceImpl.java:5:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/service/AIDingA1ServiceImpl.java-6-import com.raycloud.ding.form.engine.dubbo.business.deploy.service.BusinessDeployLayoutRpcService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/service/AIDingA1ServiceImpl.java-7-import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeploy;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/service/AIDingA1ServiceImpl.java-8-import com.raycloud.ding.form.engine.module.common.service.BusinessDeployService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1MeetingAnalyzerViewParam.java-1-package com.raycloud.yc.eco.ding.ai.a1.model;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1MeetingAnalyzerViewParam.java-2-
+dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1MeetingAnalyzerViewParam.java:3:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1MeetingAnalyzerViewParam.java-4-import com.raycloud.yc.eco.ding.app.com.common.annotation.FieldNotNull;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1MeetingAnalyzerViewParam.java-5-import com.raycloud.yc.eco.ding.omni.ding.a1.model.po.A1BaseParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1MeetingAnalyzerViewParam.java-6-import io.swagger.annotations.ApiModelProperty;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1FieldListParams.java-1-package com.raycloud.yc.eco.ding.ai.a1.model;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1FieldListParams.java-2-
+dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1FieldListParams.java:3:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1FieldListParams.java-4-import com.raycloud.yc.eco.ding.app.com.common.annotation.FieldNotNull;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1FieldListParams.java-5-import com.raycloud.yc.eco.ding.omni.ding.a1.model.po.A1BaseParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/a1/model/A1FieldListParams.java-6-import io.swagger.annotations.ApiModelProperty;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/AIFormEngineService.java-2-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/AIFormEngineService.java-3-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/AIFormEngineService.java-4-import com.raycloud.ding.commons.model.exception.ParameterException;
+dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/AIFormEngineService.java:5:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/AIFormEngineService.java-6-import com.raycloud.yc.eco.ding.ai.chat.model.po.AIPermissionParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/AIFormEngineService.java-7-import com.raycloud.yc.eco.ding.ai.chat.model.po.AISearchDataListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/AIFormEngineService.java-8-import com.raycloud.yc.eco.ding.ai.chat.model.ro.AIPermissionRO;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/impl/AIFormEngineServiceImpl.java-9-import com.raycloud.ding.commons.model.model.Result;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/impl/AIFormEngineServiceImpl.java-10-import com.raycloud.ding.commons.model.utils.CastUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/impl/AIFormEngineServiceImpl.java-11-import com.raycloud.ding.commons.model.utils.ListUtils;
+dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/impl/AIFormEngineServiceImpl.java:12:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/impl/AIFormEngineServiceImpl.java-13-import com.raycloud.ding.form.engine.module.common.enums.DeployListPages;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/impl/AIFormEngineServiceImpl.java-14-import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/service/impl/AIFormEngineServiceImpl.java-15-import com.raycloud.ding.form.engine.module.common.enums.YesNo;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/model/po/AIDeployParamPromptParams.java-1-package com.raycloud.yc.eco.ding.ai.chat.model.po;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/model/po/AIDeployParamPromptParams.java-2-
+dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/model/po/AIDeployParamPromptParams.java:3:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/model/po/AIDeployParamPromptParams.java-4-import io.swagger.annotations.ApiModel;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/model/po/AIDeployParamPromptParams.java-5-import io.swagger.annotations.ApiModelProperty;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai-data/src/main/java/com/raycloud/yc/eco/ding/ai/chat/model/po/AIDeployParamPromptParams.java-6-import lombok.AllArgsConstructor;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncMappingService.java-2-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncMappingService.java-3-import com.raycloud.ding.commons.model.exception.ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncMappingService.java-4-import com.raycloud.ding.commons.model.exception.SessionException;
+dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncMappingService.java:5:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncMappingService.java-6-import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncMappingService.java-7-import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncMappingService.java-8-import com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.model.vo.BusinessDeployObjectGroup;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncAuxiliaryMappingService.java-1-package com.raycloud.dingcrm.app.moduleorder.service;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncAuxiliaryMappingService.java-2-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncAuxiliaryMappingService.java-3-import com.raycloud.ding.commons.model.exception.ParameterException;
+dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncAuxiliaryMappingService.java:4:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncAuxiliaryMappingService.java-5-import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncAuxiliaryMappingService.java-6-import com.raycloud.dingcrm.app.moduleorder.model.params.AuxiliaryListRequest;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/SyncAuxiliaryMappingService.java-7-import com.raycloud.dingcrm.app.moduleorder.model.params.SyncAuxiliaryMappingRequest;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncAuxiliaryMappingServiceImpl.java-5-import com.raycloud.ding.common.dubbo.pojo.DubboResponse;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncAuxiliaryMappingServiceImpl.java-6-import com.raycloud.ding.commons.model.exception.ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncAuxiliaryMappingServiceImpl.java-7-import com.raycloud.ding.commons.model.utils.ListUtils;
+dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncAuxiliaryMappingServiceImpl.java:8:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncAuxiliaryMappingServiceImpl.java-9-import com.raycloud.ding.form.engine.dubbo.business.deploy.service.BusinessDeployDubboService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncAuxiliaryMappingServiceImpl.java-10-import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncAuxiliaryMappingServiceImpl.java-11-import com.raycloud.ding.form.engine.module.common.enums.DeployObjectLevel;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncMappingServiceImpl.java-5-import com.raycloud.ding.commons.model.exception.ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncMappingServiceImpl.java-6-import com.raycloud.ding.commons.model.utils.ListUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncMappingServiceImpl.java-7-import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.BusinessDeployLayoutTemplateViewParams;
+dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncMappingServiceImpl.java:8:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncMappingServiceImpl.java-9-import com.raycloud.ding.form.engine.dubbo.business.deploy.model.response.BusinessDeployLayoutTemplateViewVO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncMappingServiceImpl.java-10-import com.raycloud.ding.form.engine.dubbo.business.deploy.model.response.LayoutTemplateViewDTO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/service/impl/SyncMappingServiceImpl.java-11-import com.raycloud.ding.form.engine.dubbo.business.deploy.service.BusinessDeployLayoutRpcService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncOrderMappingController.java-2-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncOrderMappingController.java-3-import com.raycloud.ding.commons.model.exception.ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncOrderMappingController.java-4-import com.raycloud.ding.commons.model.exception.SessionException;
+dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncOrderMappingController.java:5:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncOrderMappingController.java-6-import com.raycloud.dingcrm.app.moduleorder.model.params.FinanceFieldsQueryParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncOrderMappingController.java-7-import com.raycloud.dingcrm.app.moduleorder.model.params.OrderMappingQueryParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncOrderMappingController.java-8-import com.raycloud.dingcrm.app.moduleorder.service.SyncMappingService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncAuxiliaryMappingController.java-2-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncAuxiliaryMappingController.java-3-import com.raycloud.ding.commons.model.exception.ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncAuxiliaryMappingController.java-4-import com.raycloud.ding.commons.model.exception.SessionException;
+dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncAuxiliaryMappingController.java:5:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncAuxiliaryMappingController.java-6-import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncAuxiliaryMappingController.java-7-import com.raycloud.dingcrm.app.moduleorder.model.params.AuxiliaryListRequest;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/dingcrm-app/src/main/java/com/raycloud/dingcrm/app/moduleorder/controller/SyncAuxiliaryMappingController.java-8-import com.raycloud.dingcrm.app.moduleorder.model.params.SyncAuxiliaryMappingRequest;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai/src/main/java/com/raycloud/yc/eco/ding/ai/form/AIFormEngineController.java-9-import com.raycloud.ding.commons.model.utils.JodaDateUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai/src/main/java/com/raycloud/yc/eco/ding/ai/form/AIFormEngineController.java-10-import com.raycloud.ding.commons.model.utils.ListUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai/src/main/java/com/raycloud/yc/eco/ding/ai/form/AIFormEngineController.java-11-import com.raycloud.ding.commons.model.utils.SplitUtils;
+dingcrm-parents/app-ai/src/main/java/com/raycloud/yc/eco/ding/ai/form/AIFormEngineController.java:12:import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai/src/main/java/com/raycloud/yc/eco/ding/ai/form/AIFormEngineController.java-13-import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai/src/main/java/com/raycloud/yc/eco/ding/ai/form/AIFormEngineController.java-14-import com.raycloud.ding.form.engine.module.common.enums.DeployObjectLevel;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-ai/src/main/java/com/raycloud/yc/eco/ding/ai/form/AIFormEngineController.java-15-import com.raycloud.ding.form.engine.module.common.enums.DeployObjectType;

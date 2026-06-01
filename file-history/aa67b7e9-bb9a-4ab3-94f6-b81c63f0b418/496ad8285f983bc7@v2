@@ -1,0 +1,34 @@
+package com.raycloud.yc.eco.ding.app.sr.report.model.enums;
+
+/**
+ * 首页报表加载状态码
+ * <p>
+ * 概述：标识报表数据的加载进度，前端根据状态码决定重试策略
+ * <p>
+ * 设计思路：
+ * - LOADED(0)：数据已加载完成，前端直接渲染
+ * - LOADING(1)：数据加载中，前端应按渐进退避策略重试
+ * - FAILED(2)：加载失败，前端应提示错误信息
+ */
+public enum LoadingCode {
+
+    /** 已加载，数据可用 */
+    LOADED(0),
+
+    /** 加载中，前端应重试 */
+    LOADING(1),
+
+    /** 加载失败，前端应提示错误 */
+    FAILED(2);
+
+    /** 状态码 */
+    private final int code;
+
+    LoadingCode(int code) {
+        this.code = code;
+    }
+
+    public int getCode() {
+        return code;
+    }
+}

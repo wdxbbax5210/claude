@@ -1,0 +1,755 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpCustomer">
+
+    <!-- 根据主键更新（选择性更新） -->
+    <update id="pg_updateFullBeanByKey" parameterType="CorpCustomerSO" databaseId="postgresql">
+        UPDATE
+        <include refid="table_name"/>
+        <trim prefix="SET" prefixOverrides=",">
+            <include refid="BusinessDeployBase.pg_update_trim"/>
+            <if test="selective == false or instanceId != null">,
+                instance_id = #{instanceId}
+            </if>
+            <if test="selective == false or seasId != null">,
+                seas_id = #{seasId}
+            </if>
+            <if test="selective == false or joinTime != null">,
+                join_time = #{joinTime}
+            </if>
+            <if test="selective == false or receiveTime != null">,
+                receive_time = #{receiveTime}
+            </if>
+            <if test="selective == false or expiredTime != null">,
+                expired_time = #{expiredTime}
+            </if>
+            <if test="selective == false or undealExpiredTime != null">,
+                undeal_expired_time = #{undealExpiredTime}
+            </if>
+            <if test="selective == false or unsignExpiredTime != null">,
+                unsign_expired_time = #{unsignExpiredTime}
+            </if>
+            <if test="selective == false or customName != null">,
+                custom_name = #{customName}
+            </if>
+            <if test="selective == false or customNick != null">,
+                custom_nick = #{customNick}
+            </if>
+            <if test="selective == false or uncId != null">,
+                unc_id = #{uncId}
+            </if>
+            <if test="selective == false or customLevel != null">,
+                custom_level = #{customLevel}
+            </if>
+            <if test="selective == false or customIndustry != null">,
+                custom_industry = #{customIndustry}
+            </if>
+            <if test="selective == false or customSource != null">,
+                custom_source = #{customSource}
+            </if>
+            <if test="selective == false or customCountry != null">,
+                custom_country = #{customCountry}
+            </if>
+            <if test="selective == false or customProvince != null">,
+                custom_province = #{customProvince}
+            </if>
+            <if test="selective == false or customCity != null">,
+                custom_city = #{customCity}
+            </if>
+            <if test="selective == false or customDistrict != null">,
+                custom_district = #{customDistrict}
+            </if>
+            <if test="selective == false or customAddress != null">,
+                custom_address = #{customAddress}
+            </if>
+            <if test="selective == false or customAddressPoint != null">,
+                custom_address_point = #{customAddressPoint}
+            </if>
+            <if test="selective == false or customAddressLon != null">,
+                custom_address_lon = #{customAddressLon}
+            </if>
+            <if test="selective == false or customAddressLat != null">,
+                custom_address_lat = #{customAddressLat}
+            </if>
+            <if test="selective == false or customTele != null">,
+                custom_tele = #{customTele}
+            </if>
+            <if test="selective == false or customFax != null">,
+                custom_fax = #{customFax}
+            </if>
+            <if test="selective == false or customUrl != null">,
+                custom_url = #{customUrl}
+            </if>
+            <if test="selective == false or customEmail != null">,
+                custom_email = #{customEmail}
+            </if>
+            <if test="selective == false or customRemark != null">,
+                custom_remark = #{customRemark}
+            </if>
+            <if test="selective == false or keepId != null">,
+                keep_id = #{keepId}
+            </if>
+            <if test="selective == false or keepType != null">,
+                keep_type = #{keepType}
+            </if>
+            <if test="selective == false or keepTime != null">,
+                keep_time = #{keepTime}
+            </if>
+            <if test="selective == false or keepContent != null">,
+                keep_content = #{keepContent}
+            </if>
+            <if test="selective == false or keepRecordUserId != null">,
+                keep_record_user_id = #{keepRecordUserId}
+            </if>
+            <if test="selective == false or keepRecordStatus != null">,
+                keep_record_status = #{keepRecordStatus}
+            </if>
+            <if test="selective == false or relateSaleClueId != null">,
+                relate_sale_clue_id = #{relateSaleClueId}
+            </if>
+            <if test="selective == false or relateSaleClueName != null">,
+                relate_sale_clue_name = #{relateSaleClueName}
+            </if>
+            <if test="selective == false or relateSaleClueCreatorId != null">,
+                relate_sale_clue_creator_id = #{relateSaleClueCreatorId}
+            </if>
+            <if test="selective == false or signStatus != null">,
+                sign_status = #{signStatus}
+            </if>
+            <if test="selective == false or dealStatus != null">,
+                deal_status = #{dealStatus}
+            </if>
+            <if test="selective == false or lastTradedTime != null">,
+                last_traded_time = #{lastTradedTime}
+            </if>
+            <if test="selective == false or allocationStatus != null">,
+                allocation_status = #{allocationStatus}
+            </if>
+            <if test="selective == false or lastChargerId != null">,
+                last_charger_id = #{lastChargerId}
+            </if>
+            <if test="selective == false or chargerChangeTime != null">,
+                charger_change_time = #{chargerChangeTime}
+            </if>
+            <if test="selective == false or superiorId != null">,
+                superior_id = #{superiorId}
+            </if>
+            <if test="selective == false or superiorName != null">,
+                superior_name = #{superiorName}
+            </if>
+            <if test="selective == false or ifBSearched != null">,
+                if_b_searched = #{ifBSearched}
+            </if>
+            <if test="selective == false or customBirthday != null">,
+                custom_birthday = #{customBirthday}
+            </if>
+            <if test="selective == false or projectId != null">,
+                project_id = #{projectId}
+            </if>
+            <if test="selective == false or projectName != null">,
+                project_name = #{projectName}
+            </if>
+            <if test="selective == false or stageFlowSnapshotId != null">,
+                stage_flow_snapshot_id = #{stageFlowSnapshotId}
+            </if>
+            <if test="selective == false or stageFlowCode != null">,
+                stage_flow_code = #{stageFlowCode}
+            </if>
+            <if test="selective == false or stageCode != null">,
+                stage_code = #{stageCode}
+            </if>
+            <if test="selective == false or dimensionId != null">,
+                dimension_id = #{dimensionId}
+            </if>
+            <if test="selective == false or dimensionName != null">,
+                dimension_name = #{dimensionName}
+            </if>
+            <if test="selective == false or printCount != null">,
+                print_count = #{printCount}
+            </if>
+            <if test="selective == false or wechatCustomerUserId != null">,
+                wechat_customer_user_id = #{wechatCustomerUserId}
+            </if>
+            <if test="selective == false or wechatCustomerType != null">,
+                wechat_customer_type = #{wechatCustomerType}
+            </if>
+            <if test="selective == false or flowCurNodeApproverId != null">,
+                flow_cur_node_approver_id = #{flowCurNodeApproverId}
+            </if>
+            <if test="selective == false or flowCurNodeName != null">,
+                flow_cur_node_name = #{flowCurNodeName}
+            </if>
+            <if test="selective == false or flowLastApproveTime != null">,
+                flow_last_approve_time = #{flowLastApproveTime}
+            </if>
+            <if test="selective == false or restoreReason != null">,
+                restore_reason = #{restoreReason}
+            </if>
+            <if test="selective == false or restoreRemark != null">,
+                restore_remark = #{restoreRemark}
+            </if>
+            <if test="selective == false or chargerDataId != null">,
+                charger_data_id = #{chargerDataId}
+            </if>
+            <if test="selective == false or collaboratorDataId != null">,
+                collaborator_data_id = #{collaboratorDataId}
+            </if>
+            <if test="selective == false or creatorDataId != null">,
+                creator_data_id = #{creatorDataId}
+            </if>
+            <if test="selective == false or changerDataId != null">,
+                changer_data_id = #{changerDataId}
+            </if>
+            <if test="selective == false or invalidOperatorDataId != null">,
+                invalid_operator_data_id = #{invalidOperatorDataId}
+            </if>
+            <if test="selective == false or relateSaleClueCreatorDataId != null">,
+                relate_sale_clue_creator_data_id = #{relateSaleClueCreatorDataId}
+            </if>
+            <if test="selective == false or lastChargerDataId != null">,
+                last_charger_data_id = #{lastChargerDataId}
+            </if>
+            <if test="selective == false or flowCurNodeApproverDataId != null">,
+                flow_cur_node_approver_data_id = #{flowCurNodeApproverDataId}
+            </if>
+            <if test="selective == false or chargerDepartmentDataId != null">,
+                charger_department_data_id = #{chargerDepartmentDataId}
+            </if>
+            <if test="selective == false or aiMeetingRecordId != null">,
+                ai_meeting_record_id = #{aiMeetingRecordId}
+            </if>
+            <if test="selective == false or aiMeetingTime != null">,
+                ai_meeting_time = #{aiMeetingTime}
+            </if>
+            <if test="selective == false or aiMeetingCnfMethod != null">,
+                ai_meeting_cnf_method = #{aiMeetingCnfMethod}
+            </if>
+            <if test="selective == false or aiMeetingReviewId != null">,
+                ai_meeting_review_id = #{aiMeetingReviewId}
+            </if>
+            <if test="selective == false or aiMeetingReviewRiskType != null">,
+                ai_meeting_review_risk_type = #{aiMeetingReviewRiskType}
+            </if>
+            <if test="selective == false or aiMeetingReviewPreview != null">,
+                ai_meeting_review_preview = #{aiMeetingReviewPreview}
+            </if>
+        </trim>
+        WHERE corp_id=#{corpId} AND id=#{id}
+    </update>
+
+    <!-- 插入 -->
+    <insert id="pg_insertFullBeanByKey" parameterType="CorpCustomerSO" databaseId="postgresql">
+        INSERT INTO
+        <include refid="table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+            <if test="instanceId != null">,
+                instance_id
+            </if>
+            <if test="seasId != null">,
+                seas_id
+            </if>
+            <if test="joinTime != null">,
+                join_time
+            </if>
+            <if test="receiveTime != null">,
+                receive_time
+            </if>
+            <if test="expiredTime != null">,
+                expired_time
+            </if>
+            <if test="undealExpiredTime != null">,
+                undeal_expired_time
+            </if>
+            <if test="unsignExpiredTime != null">,
+                unsign_expired_time
+            </if>
+            <if test="customName != null">,
+                custom_name
+            </if>
+            <if test="customNick != null">,
+                custom_nick
+            </if>
+            <if test="uncId != null">,
+                unc_id
+            </if>
+            <if test="customLevel != null">,
+                custom_level
+            </if>
+            <if test="customIndustry != null">,
+                custom_industry
+            </if>
+            <if test="customSource != null">,
+                custom_source
+            </if>
+            <if test="customCountry != null">,
+                custom_country
+            </if>
+            <if test="customProvince != null">,
+                custom_province
+            </if>
+            <if test="customCity != null">,
+                custom_city
+            </if>
+            <if test="customDistrict != null">,
+                custom_district
+            </if>
+            <if test="customAddress != null">,
+                custom_address
+            </if>
+            <if test="customAddressPoint != null">,
+                custom_address_point
+            </if>
+            <if test="customAddressLon != null">,
+                custom_address_lon
+            </if>
+            <if test="customAddressLat != null">,
+                custom_address_lat
+            </if>
+            <if test="customTele != null">,
+                custom_tele
+            </if>
+            <if test="customFax != null">,
+                custom_fax
+            </if>
+            <if test="customUrl != null">,
+                custom_url
+            </if>
+            <if test="customEmail != null">,
+                custom_email
+            </if>
+            <if test="customRemark != null">,
+                custom_remark
+            </if>
+            <if test="keepId != null">,
+                keep_id
+            </if>
+            <if test="keepType != null">,
+                keep_type
+            </if>
+            <if test="keepTime != null">,
+                keep_time
+            </if>
+            <if test="keepContent != null">,
+                keep_content
+            </if>
+            <if test="keepRecordUserId != null">,
+                keep_record_user_id
+            </if>
+            <if test="keepRecordStatus != null">,
+                keep_record_status
+            </if>
+            <if test="relateSaleClueId != null">,
+                relate_sale_clue_id
+            </if>
+            <if test="relateSaleClueName != null">,
+                relate_sale_clue_name
+            </if>
+            <if test="relateSaleClueCreatorId != null">,
+                relate_sale_clue_creator_id
+            </if>
+            <if test="signStatus != null">,
+                sign_status
+            </if>
+            <if test="dealStatus != null">,
+                deal_status
+            </if>
+            <if test="lastTradedTime != null">,
+                last_traded_time
+            </if>
+            <if test="allocationStatus != null">,
+                allocation_status
+            </if>
+            <if test="lastChargerId != null">,
+                last_charger_id
+            </if>
+            <if test="chargerChangeTime != null">,
+                charger_change_time
+            </if>
+            <if test="superiorId != null">,
+                superior_id
+            </if>
+            <if test="superiorName != null">,
+                superior_name
+            </if>
+            <if test="ifBSearched != null">,
+                if_b_searched
+            </if>
+            <if test="customBirthday != null">,
+                custom_birthday
+            </if>
+            <if test="projectId != null">,
+                project_id
+            </if>
+            <if test="projectName != null">,
+                project_name
+            </if>
+            <if test="stageFlowSnapshotId != null">,
+                stage_flow_snapshot_id
+            </if>
+            <if test="stageFlowCode != null">,
+                stage_flow_code
+            </if>
+            <if test="stageCode != null">,
+                stage_code
+            </if>
+            <if test="dimensionId != null">,
+                dimension_id
+            </if>
+            <if test="dimensionName != null">,
+                dimension_name
+            </if>
+            <if test="printCount != null">,
+                print_count
+            </if>
+            <if test="wechatCustomerUserId != null">,
+                wechat_customer_user_id
+            </if>
+            <if test="wechatCustomerType != null">,
+                wechat_customer_type
+            </if>
+            <if test="flowCurNodeApproverId != null">,
+                flow_cur_node_approver_id
+            </if>
+            <if test="flowCurNodeName != null">,
+                flow_cur_node_name
+            </if>
+            <if test="flowLastApproveTime != null">,
+                flow_last_approve_time
+            </if>
+            <if test="restoreReason != null">,
+                restore_reason
+            </if>
+            <if test="restoreRemark != null">,
+                restore_remark
+            </if>
+            <if test="chargerDataId != null">,
+                charger_data_id
+            </if>
+            <if test="collaboratorDataId != null">,
+                collaborator_data_id
+            </if>
+            <if test="creatorDataId != null">,
+                creator_data_id
+            </if>
+            <if test="changerDataId != null">,
+                changer_data_id
+            </if>
+            <if test="invalidOperatorDataId != null">,
+                invalid_operator_data_id
+            </if>
+            <if test="relateSaleClueCreatorDataId != null">,
+                relate_sale_clue_creator_data_id
+            </if>
+            <if test="lastChargerDataId != null">,
+                last_charger_data_id
+            </if>
+            <if test="flowCurNodeApproverDataId != null">,
+                flow_cur_node_approver_data_id
+            </if>
+            <if test="chargerDepartmentDataId != null">,
+                charger_department_data_id
+            </if>
+            <if test="aiMeetingRecordId != null">,
+                ai_meeting_record_id
+            </if>
+            <if test="aiMeetingTime != null">,
+                ai_meeting_time
+            </if>
+            <if test="aiMeetingCnfMethod != null">,
+                ai_meeting_cnf_method
+            </if>
+            <if test="aiMeetingReviewId != null">,
+                ai_meeting_review_id
+            </if>
+            <if test="aiMeetingReviewRiskType != null">,
+                ai_meeting_review_risk_type
+            </if>
+            <if test="aiMeetingReviewPreview != null">,
+                ai_meeting_review_preview
+            </if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+            <if test="instanceId != null">,
+                #{instanceId}
+            </if>
+            <if test="seasId != null">,
+                #{seasId}
+            </if>
+            <if test="joinTime != null">,
+                #{joinTime}
+            </if>
+            <if test="receiveTime != null">,
+                #{receiveTime}
+            </if>
+            <if test="expiredTime != null">,
+                #{expiredTime}
+            </if>
+            <if test="undealExpiredTime != null">,
+                #{undealExpiredTime}
+            </if>
+            <if test="unsignExpiredTime != null">,
+                #{unsignExpiredTime}
+            </if>
+            <if test="customName != null">,
+                #{customName}
+            </if>
+            <if test="customNick != null">,
+                #{customNick}
+            </if>
+            <if test="uncId != null">,
+                #{uncId}
+            </if>
+            <if test="customLevel != null">,
+                #{customLevel}
+            </if>
+            <if test="customIndustry != null">,
+                #{customIndustry}
+            </if>
+            <if test="customSource != null">,
+                #{customSource}
+            </if>
+            <if test="customCountry != null">,
+                #{customCountry}
+            </if>
+            <if test="customProvince != null">,
+                #{customProvince}
+            </if>
+            <if test="customCity != null">,
+                #{customCity}
+            </if>
+            <if test="customDistrict != null">,
+                #{customDistrict}
+            </if>
+            <if test="customAddress != null">,
+                #{customAddress}
+            </if>
+            <if test="customAddressPoint != null">,
+                #{customAddressPoint}
+            </if>
+            <if test="customAddressLon != null">,
+                #{customAddressLon}
+            </if>
+            <if test="customAddressLat != null">,
+                #{customAddressLat}
+            </if>
+            <if test="customTele != null">,
+                #{customTele}
+            </if>
+            <if test="customFax != null">,
+                #{customFax}
+            </if>
+            <if test="customUrl != null">,
+                #{customUrl}
+            </if>
+            <if test="customEmail != null">,
+                #{customEmail}
+            </if>
+            <if test="customRemark != null">,
+                #{customRemark}
+            </if>
+            <if test="keepId != null">,
+                #{keepId}
+            </if>
+            <if test="keepType != null">,
+                #{keepType}
+            </if>
+            <if test="keepTime != null">,
+                #{keepTime}
+            </if>
+            <if test="keepContent != null">,
+                #{keepContent}
+            </if>
+            <if test="keepRecordUserId != null">,
+                #{keepRecordUserId}
+            </if>
+            <if test="keepRecordStatus != null">,
+                #{keepRecordStatus}
+            </if>
+            <if test="relateSaleClueId != null">,
+                #{relateSaleClueId}
+            </if>
+            <if test="relateSaleClueName != null">,
+                #{relateSaleClueName}
+            </if>
+            <if test="relateSaleClueCreatorId != null">,
+                #{relateSaleClueCreatorId}
+            </if>
+            <if test="signStatus != null">,
+                #{signStatus}
+            </if>
+            <if test="dealStatus != null">,
+                #{dealStatus}
+            </if>
+            <if test="lastTradedTime != null">,
+                #{lastTradedTime}
+            </if>
+            <if test="allocationStatus != null">,
+                #{allocationStatus}
+            </if>
+            <if test="lastChargerId != null">,
+                #{lastChargerId}
+            </if>
+            <if test="chargerChangeTime != null">,
+                #{chargerChangeTime}
+            </if>
+            <if test="superiorId != null">,
+                #{superiorId}
+            </if>
+            <if test="superiorName != null">,
+                #{superiorName}
+            </if>
+            <if test="ifBSearched != null">,
+                #{ifBSearched}
+            </if>
+            <if test="customBirthday != null">,
+                #{customBirthday}
+            </if>
+            <if test="projectId != null">,
+                #{projectId}
+            </if>
+            <if test="projectName != null">,
+                #{projectName}
+            </if>
+            <if test="stageFlowSnapshotId != null">,
+                #{stageFlowSnapshotId}
+            </if>
+            <if test="stageFlowCode != null">,
+                #{stageFlowCode}
+            </if>
+            <if test="stageCode != null">,
+                #{stageCode}
+            </if>
+            <if test="dimensionId != null">,
+                #{dimensionId}
+            </if>
+            <if test="dimensionName != null">,
+                #{dimensionName}
+            </if>
+            <if test="printCount != null">,
+                #{printCount}
+            </if>
+            <if test="wechatCustomerUserId != null">,
+                #{wechatCustomerUserId}
+            </if>
+            <if test="wechatCustomerType != null">,
+                #{wechatCustomerType}
+            </if>
+            <if test="flowCurNodeApproverId != null">,
+                #{flowCurNodeApproverId}
+            </if>
+            <if test="flowCurNodeName != null">,
+                #{flowCurNodeName}
+            </if>
+            <if test="flowLastApproveTime != null">,
+                #{flowLastApproveTime}
+            </if>
+            <if test="restoreReason != null">,
+                #{restoreReason}
+            </if>
+            <if test="restoreRemark != null">,
+                #{restoreRemark}
+            </if>
+            <if test="chargerDataId != null">,
+                #{chargerDataId}
+            </if>
+            <if test="collaboratorDataId != null">,
+                #{collaboratorDataId}
+            </if>
+            <if test="creatorDataId != null">,
+                #{creatorDataId}
+            </if>
+            <if test="changerDataId != null">,
+                #{changerDataId}
+            </if>
+            <if test="invalidOperatorDataId != null">,
+                #{invalidOperatorDataId}
+            </if>
+            <if test="relateSaleClueCreatorDataId != null">,
+                #{relateSaleClueCreatorDataId}
+            </if>
+            <if test="lastChargerDataId != null">,
+                #{lastChargerDataId}
+            </if>
+            <if test="flowCurNodeApproverDataId != null">,
+                #{flowCurNodeApproverDataId}
+            </if>
+            <if test="chargerDepartmentDataId != null">,
+                #{chargerDepartmentDataId}
+            </if>
+            <if test="aiMeetingRecordId != null">,
+                #{aiMeetingRecordId}
+            </if>
+            <if test="aiMeetingTime != null">,
+                #{aiMeetingTime}
+            </if>
+            <if test="aiMeetingCnfMethod != null">,
+                #{aiMeetingCnfMethod}
+            </if>
+            <if test="aiMeetingReviewId != null">,
+                #{aiMeetingReviewId}
+            </if>
+            <if test="aiMeetingReviewRiskType != null">,
+                #{aiMeetingReviewRiskType}
+            </if>
+            <if test="aiMeetingReviewPreview != null">,
+                #{aiMeetingReviewPreview}
+            </if>
+        </trim>
+        on conflict(corp_id,id) do nothing
+    </insert>
+
+    <!-- 批量插入 -->
+    <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+        INSERT INTO
+        <include refid="table_name"/>
+        (
+        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+        ,instance_id,seas_id,join_time,receive_time,expired_time,undeal_expired_time,unsign_expired_time
+        ,custom_name,custom_nick,unc_id,custom_level,custom_industry,custom_source
+        ,custom_country,custom_province,custom_city,custom_district,custom_address
+        ,custom_address_point,custom_address_lon,custom_address_lat,custom_tele,custom_fax,custom_url,custom_email,custom_remark
+        ,keep_id,keep_type,keep_time,keep_content,keep_record_user_id,keep_record_status
+        ,relate_sale_clue_id,relate_sale_clue_name,relate_sale_clue_creator_id
+        ,sign_status,deal_status,last_traded_time,allocation_status
+        ,last_charger_id,charger_change_time,superior_id,superior_name
+        ,if_b_searched,custom_birthday,project_id,project_name
+        ,stage_flow_snapshot_id,stage_flow_code,stage_code
+        ,dimension_id,dimension_name,print_count
+        ,wechat_customer_user_id,wechat_customer_type
+        ,flow_cur_node_approver_id,flow_cur_node_name,flow_last_approve_time
+        ,restore_reason,restore_remark
+        ,charger_data_id,collaborator_data_id,creator_data_id,changer_data_id
+        ,invalid_operator_data_id,relate_sale_clue_creator_data_id,last_charger_data_id
+        ,flow_cur_node_approver_data_id,charger_department_data_id
+        ,ai_meeting_record_id,ai_meeting_time,ai_meeting_cnf_method
+        ,ai_meeting_review_id,ai_meeting_review_risk_type,ai_meeting_review_preview
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+            ,#{item.instanceId},#{item.seasId},#{item.joinTime},#{item.receiveTime},#{item.expiredTime},#{item.undealExpiredTime},#{item.unsignExpiredTime}
+            ,#{item.customName},#{item.customNick},#{item.uncId},#{item.customLevel},#{item.customIndustry},#{item.customSource}
+            ,#{item.customCountry},#{item.customProvince},#{item.customCity},#{item.customDistrict},#{item.customAddress}
+            ,#{item.customAddressPoint},#{item.customAddressLon},#{item.customAddressLat},#{item.customTele},#{item.customFax},#{item.customUrl},#{item.customEmail},#{item.customRemark}
+            ,#{item.keepId},#{item.keepType},#{item.keepTime},#{item.keepContent},#{item.keepRecordUserId},#{item.keepRecordStatus}
+            ,#{item.relateSaleClueId},#{item.relateSaleClueName},#{item.relateSaleClueCreatorId}
+            ,#{item.signStatus},#{item.dealStatus},#{item.lastTradedTime},#{item.allocationStatus}
+            ,#{item.lastChargerId},#{item.chargerChangeTime},#{item.superiorId},#{item.superiorName}
+            ,#{item.ifBSearched},#{item.customBirthday},#{item.projectId},#{item.projectName}
+            ,#{item.stageFlowSnapshotId},#{item.stageFlowCode},#{item.stageCode}
+            ,#{item.dimensionId},#{item.dimensionName},#{item.printCount}
+            ,#{item.wechatCustomerUserId},#{item.wechatCustomerType}
+            ,#{item.flowCurNodeApproverId},#{item.flowCurNodeName},#{item.flowLastApproveTime}
+            ,#{item.restoreReason},#{item.restoreRemark}
+            ,#{item.chargerDataId},#{item.collaboratorDataId},#{item.creatorDataId},#{item.changerDataId}
+            ,#{item.invalidOperatorDataId},#{item.relateSaleClueCreatorDataId},#{item.lastChargerDataId}
+            ,#{item.flowCurNodeApproverDataId},#{item.chargerDepartmentDataId}
+            ,#{item.aiMeetingRecordId},#{item.aiMeetingTime},#{item.aiMeetingCnfMethod}
+            ,#{item.aiMeetingReviewId},#{item.aiMeetingReviewRiskType},#{item.aiMeetingReviewPreview}
+            )
+        </foreach>
+        on conflict(corp_id,id) do nothing
+    </insert>
+</mapper>

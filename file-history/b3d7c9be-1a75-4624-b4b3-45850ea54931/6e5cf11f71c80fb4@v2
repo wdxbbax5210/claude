@@ -1,0 +1,87 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.service.impl;
+
+import com.raycloud.yc.eco.ding.app.visit.sign.dao.CorpVisitSignRecordBasicPGDao;
+import com.raycloud.yc.eco.ding.app.visit.sign.pojo.CorpVisitSignRecordSO;
+import com.raycloud.yc.eco.ding.app.visit.sign.service.CorpVisitSignRecordBasicPGService;
+import org.apache.commons.collections.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * 拜访签到记录 Service 实现 (PostgreSQL)
+ * @author 管辉俊
+ */
+@Service("CorpVisitSignRecordBasicPGService")
+public class CorpVisitSignRecordBasicPGServiceImpl implements CorpVisitSignRecordBasicPGService {
+
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    @Resource
+    private CorpVisitSignRecordBasicPGDao corpVisitSignRecordBasicPGDao;
+
+    @Override
+    public Long addCorpVisitSignRecord(String corpId, CorpVisitSignRecordSO record) {
+        try {
+            return corpVisitSignRecordBasicPGDao.addCorpVisitSignRecord(corpId, record);
+        } catch (Exception e) {
+            logger.error("dao addCorpVisitSignRecord error.:" + e.getMessage(), e);
+        }
+        return -1L;
+    }
+
+    @Override
+    public void batchInsertCorpVisitSignRecord(String corpId, List<CorpVisitSignRecordSO> list) {
+        try {
+            corpVisitSignRecordBasicPGDao.batchInsertCorpVisitSignRecord(corpId, list);
+        } catch (Exception e) {
+            logger.error("dao batchInsertCorpVisitSignRecord error.:" + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Integer deleteByKey(String corpId, Long id) {
+        try {
+            return corpVisitSignRecordBasicPGDao.deleteByKey(corpId, id);
+        } catch (Exception e) {
+            logger.error("dao deleteByKey error.:" + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteByKeys(String corpId, List<Long> ids) {
+        try {
+            if (CollectionUtils.isEmpty(ids)) {
+                return -1;
+            }
+            return corpVisitSignRecordBasicPGDao.deleteByKeys(corpId, ids);
+        } catch (Exception e) {
+            logger.error("dao deleteByKeys error.:" + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteByCorp(String corpId) {
+        try {
+            return corpVisitSignRecordBasicPGDao.deleteByCorp(corpId);
+        } catch (Exception e) {
+            logger.error("dao deleteByCorp error.:" + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer updateCorpVisitSignRecordByKey(boolean selective, String corpId, CorpVisitSignRecordSO record) {
+        try {
+            return corpVisitSignRecordBasicPGDao.updateCorpVisitSignRecordByKey(selective, corpId, record);
+        } catch (Exception e) {
+            logger.error("dao updateCorpVisitSignRecordByKey error.:" + e.getMessage(), e);
+        }
+        return -1;
+    }
+}

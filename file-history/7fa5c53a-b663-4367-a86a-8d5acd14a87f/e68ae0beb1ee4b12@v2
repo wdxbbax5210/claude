@@ -1,0 +1,30 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.req;
+
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiReq;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+
+import java.io.Serial;
+
+/**
+ * 用户详情查询请求参数
+ * 用于用户详情接口请求，userId 必填
+ *
+ * JSON 示例：
+ * {"userId":"user001"}
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "用户详情查询请求参数")
+public class UserDetailReq extends ApiReq {
+
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "用户 ID，必填", example = "user001")
+    private String userId;
+}

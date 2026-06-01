@@ -1,0 +1,320 @@
+# 报表查询限流功能实施计划
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 在 ReportClientImpl 入口层添加 Semaphore 限流机制，防止过多 Dubbo 请求导致 PG 连接池耗尽。
+
+**Architecture:** 在 Dubbo 入口 ReportClientImpl.execute() 方法添加限流拦截，超限请求快速返回错误响应。新增 ReportRateLimitService 服务类，通过 Semaphore 控制并发数，配置文件驱动阈值。
+
+**Tech Stack:** Java 1.8, Spring MVC, Semaphore (java.util.concurrent)
+
+---
+
+## 文件结构
+
+| 文件 | 责任 |
+|------|------|
+| `ReportRateLimitService.java` | 限流服务，Semaphore 并发控制 |
+| `ReportClientImpl.java` | Dubbo 入口，添加限流拦截逻辑 |
+| `Constants.java` | 新增 STATUS_BUSY 常量 |
+| `production.properties` | 生产环境配置，阈值 10 |
+| `dev.properties` | 开发环境配置，阈值 2 |
+| `local.properties` | 本地环境配置，阈值 20 |
+
+---
+
+### Task 1: 新增 STATUS_BUSY 常量
+
+**Files:**
+- Modify: `client/src/main/java/com/raycloud/ding/schedule/task/client/common/constants/Constants.java`
+
+- [ ] **Step 1: 查看 Constants.java 文件结构**
+
+Run: 在 IDE 中打开文件查看现有常量定义位置
+
+- [ ] **Step 2: 添加 STATUS_BUSY 常量**
+
+在 Constants.java 中添加：
+
+```java
+/**
+ * 状态码：系统繁忙（限流触发）
+ */
+public static final String STATUS_BUSY = "BUSY";
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add client/src/main/java/com/raycloud/ding/schedule/task/client/common/constants/Constants.java
+git commit -m "feat: 添加 STATUS_BUSY 常量用于限流错误响应"
+```
+
+---
+
+### Task 2: 创建 ReportRateLimitService 限流服务类
+
+**Files:**
+- Create: `report-data/src/main/java/com/raycloud/ding/crm/report/service/ReportRateLimitService.java`
+
+- [ ] **Step 1: 创建服务类文件**
+
+创建文件 `report-data/src/main/java/com/raycloud/ding/crm/report/service/ReportRateLimitService.java`：
+
+```java
+package com.raycloud.ding.crm.report.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.concurrent.Semaphore;
+
+/**
+ * 报表查询限流服务
+ * 使用Semaphore控制报表查询的并发请求数，防止PG连接池耗尽
+ *
+ * 设计思路：
+ * - 非阻塞限流：tryAcquire不等待，直接返回成功/失败
+ * - 快速拒绝：超限请求立即返回错误，不排队
+ * - 追踪日志：WARN级别记录限流拦截，便于监控分析
+ */
+@Service("ReportRateLimitService")
+public class ReportRateLimitService {
+
+    private final Logger logger = LoggerFactory.getLogger(ReportRateLimitService.class);
+    // 信号量
+    private final Semaphore semaphore;
+    // 并发限制数
+    private final int limit;
+
+    /**
+     * 构造方法
+     *
+     * @param limit 并发限制数，通过配置文件注入
+     */
+    public ReportRateLimitService(@Value("${report.query.concurrent.limit:5}") int limit) {
+        // 并发限制数
+        this.limit = limit;
+        // 初始化信号量
+        this.semaphore = new Semaphore(limit);
+        // 初始化日志
+        logger.info("报表查询限流服务初始化，并发限制: {}", limit);
+    }
+
+    /**
+     * 尝试获取许可（非阻塞）
+     *
+     * @param apiMethodName 请求方法名，用于日志追踪
+     * @return true-获取成功可执行；false-超限需拒绝
+     */
+    public boolean tryAcquire(String apiMethodName) {
+        // 尝试获取许可
+        boolean acquired = semaphore.tryAcquire();
+        // 如果获取失败
+        if (!acquired) {
+            // 记录限流拦截日志
+            logger.warn("[限流拦截] apiMethod={}, 当前并发已满(limit={}), 可用许可={}", apiMethodName, limit, semaphore.availablePermits());
+        } else {
+            // 记录限流通过日志（DEBUG级别）
+            logger.debug("[限流通过] apiMethod={}, 剩余许可={}", apiMethodName, semaphore.availablePermits());
+        }
+        // 返回获取结果
+        return acquired;
+    }
+
+    /**
+     * 释放许可
+     *
+     * @param apiMethodName 请求方法名，用于日志追踪
+     */
+    public void release(String apiMethodName) {
+        // 释放许可
+        semaphore.release();
+        // 记录释放日志（DEBUG级别）
+        logger.debug("[许可释放] apiMethod={}, 剩余许可={}", apiMethodName, semaphore.availablePermits());
+    }
+
+    /**
+     * 当前可用许可数（监控用途）
+     *
+     * @return 可用许可数
+     */
+    public int availablePermits() {
+        // 返回可用许可数
+        return semaphore.availablePermits();
+    }
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+git add report-data/src/main/java/com/raycloud/ding/crm/report/service/ReportRateLimitService.java
+git commit -m "feat: 新增 ReportRateLimitService 限流服务类"
+```
+
+---
+
+### Task 3: 修改 ReportClientImpl 添加限流逻辑
+
+**Files:**
+- Modify: `report-data/src/main/java/com/raycloud/ding/crm/report/client/impl/ReportClientImpl.java`
+
+- [ ] **Step 1: 添加 ReportRateLimitService 依赖注入**
+
+在 ReportClientImpl.java 中添加依赖注入（在 `private boolean needCheck = true;` 之后）：
+
+```java
+@Autowired
+private ReportRateLimitService reportRateLimitService;
+```
+
+- [ ] **Step 2: 修改 execute() 方法添加限流逻辑**
+
+替换 `execute()` 方法实现：
+
+```java
+@Override
+public <T extends Response> T execute(Request<T> request) throws ParameterException {
+    // 请求方法名
+    String apiMethodName = request.getApiMethodName();
+    // 限流检查
+    if (!reportRateLimitService.tryAcquire(apiMethodName)) {
+        // 获取响应对象
+        T response = request.getResponseClass().newInstance();
+        // 设置错误码
+        response.setErrorCode(Constants.STATUS_BUSY);
+        // 设置错误信息
+        response.setMsg("系统繁忙，请稍后重试");
+        // 返回错误响应
+        return response;
+    }
+    // 设置TraceId
+    setTraceId();
+    try {
+        // 记录请求日志
+        logger.info("request method : [{}], params : [{}]", apiMethodName, JSON.toJSONString(request));
+        // 执行请求
+        return _execute(request);
+    } finally {
+        // 清除TraceId
+        clearTraceId();
+        // 释放许可
+        reportRateLimitService.release(apiMethodName);
+    }
+}
+```
+
+- [ ] **Step 3: 添加 Constants import**
+
+在 import 区域添加：
+
+```java
+import com.raycloud.ding.schedule.task.client.common.constants.Constants;
+```
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add report-data/src/main/java/com/raycloud/ding/crm/report/client/impl/ReportClientImpl.java
+git commit -m "feat: ReportClientImpl 添加限流拦截逻辑"
+```
+
+---
+
+### Task 4: 添加配置项
+
+**Files:**
+- Modify: `report-data/src/main/resources/profile/production.properties`
+- Modify: `report-data/src/main/resources/profile/dev.properties`
+- Modify: `report-data/src/main/resources/profile/local.properties`
+
+- [ ] **Step 1: 修改 production.properties**
+
+在文件末尾添加：
+
+```properties
+# 报表查询并发限制（同时允许执行的报表查询请求数）
+report.query.concurrent.limit=10
+```
+
+- [ ] **Step 2: 修改 dev.properties**
+
+在文件末尾添加：
+
+```properties
+# 报表查询并发限制（同时允许执行的报表查询请求数）
+report.query.concurrent.limit=2
+```
+
+- [ ] **Step 3: 修改 local.properties**
+
+在文件末尾添加：
+
+```properties
+# 报表查询并发限制（同时允许执行的报表查询请求数）
+report.query.concurrent.limit=20
+```
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add report-data/src/main/resources/profile/production.properties report-data/src/main/resources/profile/dev.properties report-data/src/main/resources/profile/local.properties
+git commit -m "feat: 添加报表查询并发限制配置项"
+```
+
+---
+
+### Task 5: 本地验证
+
+- [ ] **Step 1: 启动本地服务**
+
+Run: 在 IDE 中启动 report-data 服务（使用 local 配置）
+
+- [ ] **Step 2: 观察启动日志**
+
+观察日志输出：
+```
+报表查询限流服务初始化，并发限制: 20
+```
+
+- [ ] **Step 3: 调用报表接口测试**
+
+Run: 通过 Dubbo 调用任意报表接口（如 CustomerStatisticsGetRequest）
+
+观察日志：
+```
+[限流通过] apiMethod=data.module.customer.get, 剩余许可=19
+[许可释放] apiMethod=data.module.customer.get, 剩余许可=20
+```
+
+- [ ] **Step 4: 修改配置为 2 进行限流测试**
+
+修改 local.properties：
+```properties
+report.query.concurrent.limit=2
+```
+
+重启服务，并发调用 3 次，观察第 3 次是否返回"系统繁忙"
+
+---
+
+## Self-Review 检查
+
+**1. Spec coverage:**
+- ✓ ReportRateLimitService 新增 - Task 2
+- ✓ ReportClientImpl 改动 - Task 3
+- ✓ Constants.java 改动 - Task 1
+- ✓ 配置文件改动 - Task 4
+- ✓ 本地验证 - Task 5
+
+**2. Placeholder scan:**
+- 无 TBD、TODO、待实现等 placeholder
+- 所有代码步骤都有完整代码
+
+**3. Type consistency:**
+- `reportRateLimitService.tryAcquire(apiMethodName)` 返回 boolean
+- `reportRateLimitService.release(apiMethodName)` 无返回值
+- `Constants.STATUS_BUSY` 类型为 String

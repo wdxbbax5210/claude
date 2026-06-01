@@ -1,0 +1,227 @@
+package com.raycloud.yc.eco.ding.mcp.server.tool.form.service;
+
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiRsp;
+import com.raycloud.yc.eco.ding.mcp.server.tool.form.model.req.FieldListReq;
+import com.raycloud.yc.eco.ding.mcp.server.tool.base.AbsMCPService;
+import com.raycloud.yc.eco.ding.mcp.server.tool.form.model.rsp.FieldListRsp;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+/**
+ * 表单引擎 HTTP 服务
+ * 封装 dingcrm-mcpapi 表单引擎 HTTP 接口调用，提供字段和业务对象查询能力
+ *
+ * 设计思路：
+ * - 继承抽象基类：复用 Header 构建、响应解析等公共逻辑
+ * - 分场景调用：7 个接口对应 7 个方法，参数差异由各方法处理
+ * - 薄代理层：只做 HTTP 调用和响应解析，不做业务逻辑
+ *
+ * 配置示例：
+ * mcpapi.base-url: http://localhost:8080
+ */
+@Service("FormEngineService")
+public class FormEngineService extends AbsMCPService {
+
+    // ========== 字段查询接口路径常量 ==========
+
+    /**
+     * 简单字段列表接口路径
+     * 不校验权限，适用于快速浏览
+     */
+    private static final String PATH_SIMPLE_FIELD_LIST = "/api/form/engine/simple/field/list";
+
+    /**
+     * 完整字段列表接口路径
+     * 包含校验规则、默认值等完整属性
+     */
+    private static final String PATH_FIELD_LIST = "/api/form/engine/field/list";
+
+    /**
+     * 新增界面字段列表接口路径
+     */
+    private static final String PATH_ADD_FIELD_LIST = "/api/form/engine/add/field/list";
+
+    /**
+     * 编辑界面字段列表接口路径
+     */
+    private static final String PATH_UPD_FIELD_LIST = "/api/form/engine/upd/field/list";
+
+    /**
+     * 详情界面字段列表接口路径
+     */
+    private static final String PATH_DETAIL_FIELD_LIST = "/api/form/engine/detail/field/list";
+
+    // ========== 业务对象接口路径常量 ==========
+
+    /**
+     * 业务对象列表接口路径
+     */
+    private static final String PATH_DEPLOY_LIST = "/api/form/engine/deploy/list";
+
+    /**
+     * 模板列表接口路径
+     */
+    private static final String PATH_TEMPLATE_LIST = "/api/form/engine/template/list";
+
+    // ========== 字段查询方法 ==========
+
+    /**
+     * 查询简单字段列表
+     * 不校验权限，适用于快速浏览场景
+     *
+     * @param corpId     企业 ID
+     * @param userId     用户 ID
+     * @param deployId   业务对象 ID
+     * @param templateId 模板 ID（可选，可为 null）
+     * @return 字段列表 JSON 或 "code:message" 错误描述
+     */
+    public String simpleFieldList(String corpId, String userId, String deployId, String templateId) {
+        // 构建请求 URL
+        String url = buildUrl(PATH_SIMPLE_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq req = new FieldListReq(deployId, templateId);
+        // 构建身份 Header
+        Map<String, String> headers = buildHeaders(corpId, userId);
+        // 发起 POST 请求
+        FieldListRsp response = httpUtils.post(url, req, headers, getDefaultTimeout(), FieldListRsp.class);
+        // 解析并返回结果
+        return formatResponse(response);
+    }
+
+    /**
+     * 查询完整字段列表
+     * 返回字段完整信息，包含校验规则、默认值等
+     *
+     * @param corpId     企业 ID
+     * @param userId     用户 ID
+     * @param deployId   业务对象 ID
+     * @param templateId 模板 ID（可选，可为 null）
+     * @return 字段列表 JSON 或 "code:message" 错误描述
+     */
+    public String fieldList(String corpId, String userId, String deployId, String templateId) {
+        // 构建请求 URL
+        String url = buildUrl(PATH_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq params = new FieldListReq(deployId, templateId);
+        // 构建身份 Header
+        Map<String, String> headers = buildHeaders(corpId, userId);
+        // 发起 POST 请求
+        ApiRsp<?> response = httpUtils.post(url, params, headers, getDefaultTimeout(), ApiRsp.class);
+        // 解析并返回结果
+        return formatResponse(response);
+    }
+
+    /**
+     * 查询新增界面字段列表
+     * 返回新增表单所需字段，包含必填校验、默认值等
+     *
+     * @param corpId     企业 ID
+     * @param userId     用户 ID
+     * @param deployId   业务对象 ID
+     * @param templateId 模板 ID（可选，可为 null）
+     * @return 字段列表 JSON 或 "code:message" 错误描述
+     */
+    public String addFieldList(String corpId, String userId, String deployId, String templateId) {
+        // 构建请求 URL
+        String url = buildUrl(PATH_ADD_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq params = new FieldListReq(deployId, templateId);
+        // 构建身份 Header
+        Map<String, String> headers = buildHeaders(corpId, userId);
+        // 发起 POST 请求
+        ApiRsp<?> response = httpUtils.post(url, params, headers, getDefaultTimeout(), ApiRsp.class);
+        // 解析并返回结果
+        return formatResponse(response);
+    }
+
+    /**
+     * 查询编辑界面字段列表
+     * 返回编辑表单所需字段，包含字段状态规则
+     *
+     * @param corpId     企业 ID
+     * @param userId     用户 ID
+     * @param deployId   业务对象 ID
+     * @param templateId 模板 ID（可选，可为 null）
+     * @return 字段列表 JSON 或 "code:message" 错误描述
+     */
+    public String updFieldList(String corpId, String userId, String deployId, String templateId) {
+        // 构建请求 URL
+        String url = buildUrl(PATH_UPD_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq params = new FieldListReq(deployId, templateId);
+        // 构建身份 Header
+        Map<String, String> headers = buildHeaders(corpId, userId);
+        // 发起 POST 请求
+        ApiRsp<?> response = httpUtils.post(url, params, headers, getDefaultTimeout(), ApiRsp.class);
+        // 解析并返回结果
+        return formatResponse(response);
+    }
+
+    /**
+     * 查询详情界面字段列表
+     * 返回详情页显示字段，包含字段展示规则
+     *
+     * @param corpId     企业 ID
+     * @param userId     用户 ID
+     * @param deployId   业务对象 ID
+     * @param templateId 模板 ID（可选，可为 null）
+     * @return 字段列表 JSON 或 "code:message" 错误描述
+     */
+    public String detailFieldList(String corpId, String userId, String deployId, String templateId) {
+        // 构建请求 URL
+        String url = buildUrl(PATH_DETAIL_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq params = new FieldListReq(deployId, templateId);
+        // 构建身份 Header
+        Map<String, String> headers = buildHeaders(corpId, userId);
+        // 发起 POST 请求
+        ApiRsp<?> response = httpUtils.post(url, params, headers, getDefaultTimeout(), ApiRsp.class);
+        // 解析并返回结果
+        return formatResponse(response);
+    }
+
+    // ========== 业务对象方法 ==========
+
+    /**
+     * 查询业务对象列表
+     * 返回企业下所有可用的 CRM 业务对象（客户、商机、订单等）
+     *
+     * @param corpId 企业 ID
+     * @param userId 用户 ID
+     * @return 业务对象列表 JSON 或 "code:message" 错误描述
+     */
+    public String deployList(String corpId, String userId) {
+        // 构建请求 URL
+        String url = buildUrl(PATH_DEPLOY_LIST);
+        // 构建身份 Header
+        Map<String, String> headers = buildHeaders(corpId, userId);
+        // 发起 POST 请求（无请求体参数）
+        ApiRsp<?> response = httpUtils.post(url, null, headers, getDefaultTimeout(), ApiRsp.class);
+        // 解析并返回结果
+        return formatResponse(response);
+    }
+
+    /**
+     * 查询模板列表
+     * 返回指定业务对象下用户有权限的模板列表
+     *
+     * @param corpId     企业 ID
+     * @param userId     用户 ID
+     * @param deployId   业务对象 ID
+     * @param templateId 模板 ID（可选，可为 null）
+     * @return 模板列表 JSON 或 "code:message" 错误描述
+     */
+    public String templateList(String corpId, String userId, String deployId, String templateId) {
+        // 构建请求 URL
+        String url = buildUrl(PATH_TEMPLATE_LIST);
+        // 构建请求参数
+        FieldListReq params = new FieldListReq(deployId, templateId);
+        // 构建身份 Header
+        Map<String, String> headers = buildHeaders(corpId, userId);
+        // 发起 POST 请求
+        ApiRsp<?> response = httpUtils.post(url, params, headers, getDefaultTimeout(), ApiRsp.class);
+        // 解析并返回结果
+        return formatResponse(response);
+    }
+}

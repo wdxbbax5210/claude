@@ -1,0 +1,102 @@
+package com.raycloud.yc.eco.ding.mcp.api.controller;
+
+import com.raycloud.ding.commons.model.utils.ListUtils;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.api.common.ApiResponse;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.mcp.api.service.McpApiKeyMcpService;
+import com.raycloud.yc.eco.ding.mcp.api.request.McpApiKeyIdRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * MCP API Key 管理控制器
+ * 提供 API Key 的生成、查询、失效、删除等管理接口
+ * <p>
+ * 设计思路：
+ * - Controller 只做参数接收 → Service 调用 → 结果返回，不做业务逻辑
+ * - Service 负责调用底层 McpApiKeyService 并处理返回结果
+ * - 身份注入：通过 @RequestAttribute 从拦截器注入的 CorpUserInfo 获取用户身份
+ * <p>
+ * 接口列表：
+ * - /generate: 获取/生成 API Key
+ * - /list: 查询企业内所有 API Key
+ * - /disable: 失效指定 API Key
+ * - /delete: 删除指定 API Key
+ */
+@RestController
+@RequestMapping("/mcp/api/key")
+public class McpApiKeyController {
+
+    @Autowired
+    @Qualifier("McpApiKeyMcpService")
+    private McpApiKeyMcpService mcpApiKeyMcpService;
+
+    /**
+     * 获取/生成 API Key
+     * 用户有有效的 Key 则返回，无则生成新的
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @return API Key 信息
+     */
+    @PostMapping("/generate")
+    public ApiResponse<McpApiKey> generate(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        // 调用 Service 获取/生成 API Key
+        McpApiKey apiKey = mcpApiKeyMcpService.generate(userInfo);
+        // 如果被禁用
+        if (Objects.isNull(apiKey)) {
+            // 返回错误结果
+            return ApiResponse.error(40002, "MCP-API-KEY被禁用，请联系企业管理员");
+        }
+        // 返回成功响应
+        return ApiResponse.success(apiKey);
+    }
+
+    /**
+     * 查询企业内所有 API Key 列表（管理员接口）
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @return API Key 列表
+     */
+    @PostMapping("/list")
+    public ApiResponse<List<McpApiKey>> list(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        // 调用 Service 查询 API Key 列表
+        List<McpApiKey> list = mcpApiKeyMcpService.list(userInfo);
+        // 返回成功响应
+        return ApiResponse.success(list);
+    }
+
+    /**
+     * 失效指定 API Key（管理员接口）
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param request  失效请求参数
+     * @return 成功响应
+     */
+    @PostMapping("/disable")
+    public ApiResponse<Void> disable(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo, @RequestBody McpApiKeyIdRequest request) {
+        // 调用 Service 失效 API Key
+        mcpApiKeyMcpService.disable(userInfo, request.getId());
+        // 返回成功响应
+        return ApiResponse.success(null);
+    }
+
+    /**
+     * 删除指定 API Key（管理员接口）
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param request  删除请求参数
+     * @return 成功响应
+     */
+    @PostMapping("/delete")
+    public ApiResponse<Void> delete(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo, @RequestBody McpApiKeyIdRequest request) {
+        // 调用 Service 删除 API Key
+        mcpApiKeyMcpService.delete(userInfo, request.getId());
+        // 返回成功响应
+        return ApiResponse.success(null);
+    }
+}

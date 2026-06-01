@@ -1,0 +1,8 @@
+{
+  "id": "5",
+  "subject": "编写设计文档",
+  "description": "将设计文档写入 docs/superpowers/specs/ 目录并提交",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

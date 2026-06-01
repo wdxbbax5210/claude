@@ -1,0 +1,7 @@
+---
+name: user-role
+description: 用户角色和技术背景
+type: user
+originSessionId: e45235ba-8d3b-4f7c-b8d3-1be11f05add7
+---
+后端开发者，主力语言 Java 和 SQL，不涉及前端项目。CLAUDE.md 是全局配置，编码风格规范和代码审查规则必须在独立文件中维护，主文件只做引用。

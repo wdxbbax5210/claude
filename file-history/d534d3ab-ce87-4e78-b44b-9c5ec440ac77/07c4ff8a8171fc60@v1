@@ -1,0 +1,39 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base;
+
+import lombok.Getter;
+
+/**
+ * 排序方向枚举
+ * 定义字段排序的方向选项
+ *
+ * 设计思路：
+ * - key 为英文标识，用于 SQL 排序
+ * - value 为中文描述，用于展示
+ * - 支持 ASC（升序）和 DESC（降序）
+ */
+@Getter
+public enum SortDirection {
+
+    // 正序（升序）
+    ASC("asc", "正序"),
+    // 倒序（降序）
+    DESC("desc", "倒序");
+
+    // 方向编码
+    private final String key;
+    // 方向描述
+    private final String detail;
+
+    /**
+     * 构造函数
+     *
+     * @param key    方向编码
+     * @param detail 方向描述
+     */
+    SortDirection(String key, String detail) {
+        // 设置编码
+        this.key = key;
+        // 设置描述
+        this.detail = detail;
+    }
+}

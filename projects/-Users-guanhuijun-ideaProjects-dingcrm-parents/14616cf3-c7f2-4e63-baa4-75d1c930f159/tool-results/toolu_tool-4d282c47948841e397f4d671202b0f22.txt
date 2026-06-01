@@ -1,0 +1,252 @@
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-13-import com.raycloud.ding.form.engine.dubbo.data.list.service.ListViewDubboService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-14-import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-15-import com.raycloud.ding.form.engine.module.dic.model.CorpDicVO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-16-import com.raycloud.ding.form.engine.module.dic.sys.AllocationStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-17-import com.raycloud.ding.form.engine.module.dic.sys.CustomerDealStatus;
+app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java:18:import com.raycloud.ding.form.engine.module.dic.sys.CustomerSignStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-19-import com.raycloud.ding.form.engine.module.dic.sys.FlowStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-20-import com.raycloud.ding.form.engine.module.field.pojo.BusinessDeployListViewCorp;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-21-import com.raycloud.ding.form.engine.module.field.service.AbstractFieldDataService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-22-import com.raycloud.ding.form.engine.module.field.service.MobileFieldDataService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-23-import com.raycloud.ding.form.engine.module.field.utils.BusinessDeployUtils;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-226-        corpCustomer.setCustomCity("杭州市");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-227-        corpCustomer.setCustomDistrict("滨江区");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-228-        corpCustomer.setCustomAddress("坚塔路599号光云大厦杭州光云科技有限公司");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-229-        corpCustomer.setCustomTele(new String[]{"19100000001"});
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-230-        corpCustomer.setRelateSaleClueId(saleClueList.get(0).getId());
+app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java:231:        corpCustomer.setSignStatus(CustomerSignStatus.UNSIGN.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-232-        corpCustomer.setDealStatus(CustomerDealStatus.undeal.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-233-        corpCustomer.setAllocationStatus(AllocationStatus.ALLOCATION.getKey());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-234-        corpCustomer.setTemplateId("default_template");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-235-        corpCustomer.setCorpId(corpUserInfo.getCorpId());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-236-        corpCustomer.setInvalidStatus(InvalidStatus.NORMAL.getKey());
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-260-        corpCustomer2.setCustomCity("北京城区");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-261-        corpCustomer2.setCustomDistrict("东城区");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-262-        corpCustomer2.setCustomAddress("长安街北侧天安门");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-263-        corpCustomer2.setCustomTele(new String[]{"19100000002"});
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-264-        corpCustomer2.setRelateSaleClueId(saleClueList.get(1).getId());
+app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java:265:        corpCustomer2.setSignStatus(CustomerSignStatus.UNSIGN.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-266-        corpCustomer2.setDealStatus(CustomerDealStatus.undeal.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-267-        corpCustomer2.setAllocationStatus(AllocationStatus.ALLOCATION.getKey());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-268-        corpCustomer2.setTemplateId("default_template");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-269-        corpCustomer2.setCorpId(corpUserInfo.getCorpId());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/service/impl/CustomerInitServiceImpl.java-270-        corpCustomer2.setInvalidStatus(InvalidStatus.NORMAL.getKey());
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-66-|---------|------|------|-----------|
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-67-| `SaleOrderSignStatusCalcService` | `app-sale-order-data` 模块 | 计算客户SignStatus并更新DB+Solr | 普通企业仅查合同订单；白名单企业查合同订单+实际回款 |
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-68-| `SaleOrderCustomerRecycleService` | `app-sale-order-complex` 模块 | 重算客户自动回收时间 | 白名单校验，不在白名单内则跳过 |
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-69-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-70-**设计思路**：
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:71:- SignStatus 计算放在 `app-sale-order-data`：因为核心逻辑是查询合同订单数据，属于合同订单域，且该模块已有 `saleOrderDataService.getCustomerSignStatus()`
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-72-- 回收时间重算放在 `app-sale-order-complex`：因为只有合同订单和实际回款使用，两者都在同一模块，且回收时间重算需要依赖 `customerRecycleAutoEventService` 和 `customerEventHandler`
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-73-- 职责分离：原来只变更 SignStatus 的地方（如作废、setLastTradedTime）不会被错误引入回收时间重算逻辑
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-74-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-75-### 5.2 SaleOrderSignStatusCalcService
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-76-
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-94- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-95-@Data
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-96-@NoArgsConstructor
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-97-@AllArgsConstructor
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-98-@SuperBuilder
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:99:public class CustomerSignStatusCalcDTO implements Serializable {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-100-    /** 企业ID */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-101-    private String corpId;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-102-    /** 客户ID */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-103-    private Long customerId;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-104-    /** 生效企业白名单(null表示全部生效，仅查合同订单) */
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-128-     * 计算后更新客户DB数据和Solr数据
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-129-     *
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-130-     * @param dto 客户SignStatus计算参数
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-131-     * @throws ParameterException 参数异常
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-132-     */
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:133:    void calcAndUpdateSignStatus(CustomerSignStatusCalcDTO dto) throws ParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-134-}
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-135-```
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-136-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-137-**实现类核心逻辑**：
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-138-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-139-1. **获取客户**：`corpCustomerService.getCorpCustomerByKey(customerId, corpId)`
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-140-2. **计算SignStatus**：
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:141:   - 如果 `enabledCorpIds == null` 或 `!enabledCorpIds.contains(corpId)`（普通企业）：调用 `saleOrderDataService.getCustomerSignStatus(corpId, customerId)`
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-142-   - 如果 `enabledCorpIds != null && enabledCorpIds.contains(corpId)`（白名单企业）：查询合同订单数 + 实际回款数，合计后判断签约状态
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-143-3. **更新客户SignStatus**：`customer.setSignStatus(customerSignStatus)` → `corpCustomerService.updateCorpCustomerByKey()` → `customerSolrService.updateCustomerSolrData()`
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-144-4. **ADB异步事件**：发布客户更新事件
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-145-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-146-**白名单企业SignStatus计算方法**：
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-152- *
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-153- * @param corpId   企业ID
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-154- * @param customerId 客户ID
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-155- * @return 签约状态值：UNSIGN/SIGN/REPEATEDLY_SIGN
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-156- */
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:157:private String getCustomerSignStatusWithRealPayment(String corpId, Long customerId) throws ParameterException {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-158-    // 查询审批通过且未作废的合同订单数量
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-159-    int saleOrderCount = getSaleOrderPassCount(corpId, customerId);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-160-    // 查询审批通过且未作废的实际回款数量
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-161-    int realPaymentCount = getRealPaymentPassCount(corpId, customerId);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-162-    // 合计数量
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-163-    int totalCount = saleOrderCount + realPaymentCount;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-164-    // 判断签约状态
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-165-    if (totalCount < 1) {
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:166:        return CustomerSignStatus.UNSIGN.getStatus();
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-167-    } else if (totalCount > 1) {
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:168:        return CustomerSignStatus.REPEATEDLY_SIGN.getStatus();
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-169-    } else {
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:170:        return CustomerSignStatus.SIGN.getStatus();
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-171-    }
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-172-}
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-173-```
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-174-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-175-### 5.3 SaleOrderCustomerRecycleService
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-307-SignStatus 的计算逻辑根据企业是否在白名单内分为两种模式：
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-308-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-309-**普通企业（不在白名单内）**：
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-310-- 只查询客户下审批通过且未作废的合同订单数量
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-311-- 0 → 未签约(UNSIGN)，1 → 已签约(SIGN)，>1 → 多次签约(REPEATEDLY_SIGN)
+docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md:312:- 与现有 `saleOrderDataService.getCustomerSignStatus()` 逻辑一致
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-313-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-314-**白名单企业**：
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-315-- 同时查询客户下审批通过且未作废的合同订单数量 + 审批通过且未作废的实际回款数量
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-316-- 合计数量后判断：0 → 未签约(UNSIGN)，1 → 已签约(SIGN)，>1 → 多次签约(REPEATEDLY_SIGN)
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md-317-- 即：`totalCount = saleOrderCount + realPaymentCount`
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-18-import com.raycloud.ding.form.engine.module.condition.utils.ReferConditionUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-19-import com.raycloud.ding.form.engine.module.dic.enums.ReferDics;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-20-import com.raycloud.ding.form.engine.module.dic.model.CorpDicVO;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-21-import com.raycloud.ding.form.engine.module.dic.sys.AllocationStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-22-import com.raycloud.ding.form.engine.module.dic.sys.CustomerDealStatus;
+app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java:23:import com.raycloud.ding.form.engine.module.dic.sys.CustomerSignStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-24-import com.raycloud.ding.form.engine.module.dic.sys.FlowStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-25-import com.raycloud.ding.form.engine.module.dic.sys.InvalidStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-26-import com.raycloud.ding.form.engine.module.dic.utils.CorpDicUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-27-import com.raycloud.ding.form.engine.module.field.builder.BaseFieldBuilder;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-28-import com.raycloud.ding.form.engine.module.field.constants.BusinessDeployFieldConstants;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-316-        fields.add(new BaseFieldBuilder(object, FieldType.RELATE_FIELD, ++index, ++order, "最近跟进内容", "keep_content", DomType.TEXTAREA, dtlVisible, DefaultType.CUSTOM, FieldConstants.FOLLOW_INFO_FIELD).notAllowBatchAdd().notSupportScanCode().build());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-317-        // 距上次跟进
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-318-        fields.add(new BaseFieldBuilder(object, FieldType.CALC_FIELD, ++index, ++order, "距上次跟进", "distance_last_keep_time", DomType.INTEGER, dtlVisible, DefaultType.CUSTOM, FieldConstants.FOLLOW_INFO_FIELD).setDefaultValue("").notAllowBatchAdd().notSupportScanCode().setExceptPages(new String[]{CustomerConstants.DEPLOY_RECYCLE_PAGE_KEY}).build());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-319-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-320-        // 签约状态--->成交状态
+app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java:321:        fields.add(new BaseFieldBuilder(object, FieldType.OTHER_FIELD, ++index, ++order, "成交状态", "sign_status", DomType.SELECT, dtlVisible, DefaultType.CUSTOM, FieldConstants.FOLLOW_INFO_FIELD).setDefaultValue(CustomerSignStatus.UNSIGN.getStatus()).select(DicConstants.CUSTOMER_SIGN_STATUS_VALUE).notAllowBatchAdd().notSupportScanCode().setExceptPages(new String[]{CustomerConstants.DEPLOY_RECYCLE_PAGE_KEY}).build());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-322-        // 成交状态--->赢单状态
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-323-        fields.add(new BaseFieldBuilder(object, FieldType.OTHER_FIELD, ++index, ++order, "赢单状态", "deal_status", DomType.SELECT, dtlVisible, DefaultType.CUSTOM, FieldConstants.FOLLOW_INFO_FIELD).setDefaultValue(CustomerDealStatus.undeal.getStatus()).select(DicConstants.CUSTOMER_DEAL_STATUS_VALUE).notAllowBatchAdd().notSupportScanCode().setExceptPages(new String[]{CustomerConstants.DEPLOY_RECYCLE_PAGE_KEY}).build());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-324-        // 最近成交时间
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-325-        fields.add(new BaseFieldBuilder(object, FieldType.RELATE_FIELD, ++index, ++order, "最近成交时间", "last_traded_time", DomType.DATETIME, dtlVisible, DefaultType.CUSTOM, FieldConstants.FOLLOW_INFO_FIELD).dateTime(DateFormat.yyyy_MM_dd_HH_mm_ss_SLASH).notAllowBatchAdd().notSupportScanCode().build());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-326-        // 分配状态
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1236-    public static List<SelectCondition> makeCustomerReceiveBaseCondition() {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1237-        return Arrays.asList(
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1238-                // 赢单状态=未赢单
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1239-                SelectConditionUtils.generateSelectCondition(DeployObject.CUSTOMER.getKey(), DomType.SELECT.getKey(), AppConstants.DEAL_STATUS_FIELD, CustomerDealStatus.undeal.getStatus(), Boolean.FALSE, SelectComparison.IN_ARRAY, DataType.TEXT, "赢单状态", String.valueOf(FieldType.OTHER_FIELD.getValue()), null, null, null),
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1240-                // 成交状态=未成交
+app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java:1241:                SelectConditionUtils.generateSelectCondition(DeployObject.CUSTOMER.getKey(), DomType.SELECT.getKey(), AppConstants.SIGN_STATUS_FIELD, CustomerSignStatus.UNSIGN.getStatus(), Boolean.FALSE, SelectComparison.IN_ARRAY, DataType.TEXT, "成交状态", String.valueOf(FieldType.OTHER_FIELD.getValue()), null, null, null)
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1242-        );
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1243-    }
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1244-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1245-    /**
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-data/src/main/java/com/raycloud/yc/eco/ding/app/customer/utils/CustomerInitUtils.java-1246-     * 客户系统国际化字段
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-186-    beMergeCustomer.setLastTradedTime(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-187-    beMergeCustomer.setKeepContent(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-188-    beMergeCustomer.setKeepType(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-189-    beMergeCustomer.setKeepId(0L);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-190-    beMergeCustomer.setKeepTime(null);
+docs/集成功能文档/客户合并流程详细分析.md:191:    beMergeCustomer.setSignStatus(CustomerSignStatus.UNSIGN.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-192-    beMergeCustomer.setDealStatus(CustomerDealStatus.undeal.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-193-    // 更新被合并客户
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-194-    corpCustomerService.updateCorpCustomerByKey(corpId, beMergeCustomer);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-195-} else {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/docs/集成功能文档/客户合并流程详细分析.md-196-    // 删除被合并客户
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-10-import com.raycloud.ding.commons.model.utils.ListUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-11-import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-12-import com.raycloud.ding.form.engine.module.dic.model.CorpDicCache;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-13-import com.raycloud.ding.form.engine.module.dic.pojo.CorpDicData;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-14-import com.raycloud.ding.form.engine.module.dic.sys.CustomerDealStatus;
+appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java:15:import com.raycloud.ding.form.engine.module.dic.sys.CustomerSignStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-16-import com.raycloud.ding.form.engine.module.dic.sys.FlowStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-17-import com.raycloud.ding.form.engine.module.dic.sys.PlanPaymentStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-18-import com.raycloud.ding.form.engine.processor.dic.DicDataProcessor;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-19-import com.raycloud.yc.eco.ding.app.com.common.enums.EnableStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-20-import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1277-        // 距离上次跟进时间超过三天
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1278-        conditions.add(ConditionUtils.generateCondition(AppConstants.DISTANCE_LAST_KEEP_TIME_FIELD, 3, Comparison.TIME_EXCEED));
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1279-        // 客户未成交
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1280-        conditions.add(ConditionUtils.generateCondition(CustomerConstants.CUSTOM_DEAL_STATUS_FIELD, CustomerDealStatus.undeal.getStatus(), Comparison.EQUAL));
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1281-        // 客户未赢单
+appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java:1282:        conditions.add(ConditionUtils.generateCondition(CustomerConstants.CUSTOM_SIGN_STATUS_FIELD, CustomerSignStatus.UNSIGN.getStatus(), Comparison.EQUAL));
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1283-        // 设置条件
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1284-        condition.setConditions(conditions);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1285-        // 返回消息条件
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1286-        return condition;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/appcom-message-data/src/main/java/com/raycloud/yc/eco/ding/app/com/message/service/impl/MessageInitServiceImpl.java-1287-    }
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-15-import com.raycloud.ding.form.engine.module.custom.form.pojo.CustomSubFormData;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-16-import com.raycloud.ding.form.engine.module.custom.form.query.CustomSubFormDataQuery;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-17-import com.raycloud.ding.form.engine.module.custom.form.service.CustomSubFormDataService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-18-import com.raycloud.ding.form.engine.module.data.pretreatment.model.BusinessDeployPretreatment;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-19-import com.raycloud.ding.form.engine.module.dic.sys.CustomerDealStatus;
+app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java:20:import com.raycloud.ding.form.engine.module.dic.sys.CustomerSignStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-21-import com.raycloud.ding.form.engine.module.field.constants.CommonFieldConstant;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-22-import com.raycloud.ding.form.engine.processor.data.pretreatment.FormDataPretreatmentProcessor;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-23-import com.raycloud.yc.eco.ding.app.com.common.utils.ConditionUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-24-import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.AppConstants;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-25-import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.MessageCode;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-162-            beMergeCustomer.setKeepRecordUserId(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-163-            beMergeCustomer.setKeepRecordUserDataId(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-164-            beMergeCustomer.setKeepRecordUserName(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-165-            beMergeCustomer.setKeepRecordStatus(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-166-            // 修改状态
+app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java:167:            beMergeCustomer.setSignStatus(CustomerSignStatus.UNSIGN.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-168-            beMergeCustomer.setDealStatus(CustomerDealStatus.undeal.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-169-            // 更新合并主客户
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-170-            corpCustomerService.updateCorpCustomerByKey(corpId, beMergeCustomer);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-171-        } else {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-172-            // 删除被合并客户
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-389-            beMergeCustomer.setKeepRecordUserId(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-390-            beMergeCustomer.setKeepRecordUserDataId(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-391-            beMergeCustomer.setKeepRecordUserName(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-392-            beMergeCustomer.setKeepRecordStatus(null);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-393-            // 修改状态
+app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java:394:            beMergeCustomer.setSignStatus(CustomerSignStatus.UNSIGN.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-395-            beMergeCustomer.setDealStatus(CustomerDealStatus.undeal.getStatus());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-396-            // 重算客户金额
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-397-            beMergeCustomer.setCustomerAmount(customerDataService.makeCustomerAmountV2(corpId, beMergeCustomer.getId()));
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-398-            // 更新被合并客户solr
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/event/service/impl/CustomerMergeRelevanceExecuteServiceImpl.java-399-            customerSolrService.updCustomerProcess(beMergeCustomer);
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-7-import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-8-import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeploy;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-9-import com.raycloud.ding.form.engine.module.custom.form.pojo.CustomSubFormData;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-10-import com.raycloud.ding.form.engine.module.dic.sys.AllocationStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-11-import com.raycloud.ding.form.engine.module.dic.sys.CustomerDealStatus;
+app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java:12:import com.raycloud.ding.form.engine.module.dic.sys.CustomerSignStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-13-import com.raycloud.ding.form.engine.module.dic.sys.InvalidStatus;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-14-import com.raycloud.ding.form.engine.module.field.utils.BusinessDeployUtils;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-15-import com.raycloud.ding.form.engine.opt.task.FormOptTaskHandler;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-16-import com.raycloud.ding.form.engine.opt.task.model.FormOptTaskContext;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-17-import com.raycloud.yc.eco.ding.app.com.adb.async.event.*;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-154-        if (CustomerDealStatus.deal.getStatus().equals(bean.getDealStatus()) || CustomerDealStatus.redeal.getStatus().equals(bean.getDealStatus())) {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-155-            // 中断流程
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-156-            throw new I18nParameterException(MessageCode.APP_CUSTOMER_RETURN_ERROR, "客户已经成交,不能退回!");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-157-        }
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-158-        // 已签约的客户
+app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java:159:        if (CustomerSignStatus.SIGN.getStatus().equals(bean.getSignStatus()) || CustomerSignStatus.REPEATEDLY_SIGN.getStatus().equals(bean.getSignStatus())) {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-160-            // 中断流程
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-161-            throw new I18nParameterException(MessageCode.APP_CUSTOMER_SIGNED_ERROR, "客户已经签约,不能退回!");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-162-        }
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-163-        // 如果不是负责人
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-customer-complex/src/main/java/com/raycloud/yc/eco/ding/app/customer/handler/CustomerFormBackHandler.java-164-        if (!bean.getChargerId().equals(userInfo.getUserId())) {
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-sale-order-complex/src/main/java/com/raycloud/yc/eco/ding/app/sale/order/service/impl/SaleOrderCustomerMergeServiceImpl.java-2-
+
+[Showing results with pagination = limit: 250]

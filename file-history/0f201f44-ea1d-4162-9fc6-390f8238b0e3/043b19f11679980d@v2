@@ -1,0 +1,186 @@
+# MCP 抽象服务类设计文档
+
+> 创建日期：2026-05-09
+> 项目：dingcrm-mcpapi
+> 作者：Claude Code
+
+---
+
+## 1. 目标与背景
+
+### 1.1 问题
+
+当前 `dingcrm-mcpapi` 项目中存在多个 MCP Service（FormEngineMcpService、OrgMcpService），它们存在公共的权限获取逻辑，但分散在各实现类中，缺乏统一抽象。
+
+### 1.2 参考
+
+参照 `dingcrm-parents` 项目中的 `BaseController`，其提供了 `findSessionUserDataLevel()` 等公共权限方法供子类复用。
+
+### 1.3 目标
+
+为 MCP Service 创建抽象服务类，提供：
+- 统一的数据权限级别获取方法
+- 支持 moduleId 参数传入和子类重写两种方式
+- 供 FormEngineMcpService、OrgMcpService 等子类继承复用
+
+---
+
+## 2. 设计方案
+
+### 2.1 类名与位置
+
+| 项目 | 内容 |
+|------|------|
+| **类名** | `AbsMcpService` |
+| **包路径** | `com.raycloud.yc.eco.ding.mcp.common.service` |
+| **文件路径** | `dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/common/service/AbsMcpService.java` |
+
+### 2.2 依赖注入
+
+仅注入 `CommonProcessService`，用于获取权限数据。
+
+### 2.3 参数约定
+
+- **CorpUserInfo 始终在第一个参数位置**
+- 组织架构相关参数优先
+
+---
+
+## 3. 类结构设计
+
+```java
+package com.raycloud.yc.eco.ding.mcp.common.service;
+
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.service.CommonProcessService;
+import com.raycloud.yc.eco.ding.app.com.deploy.permission.enums.RoleViewData;
+import org.springframework.beans.factory.annotation.Autowired;
+
+/**
+ * MCP 抽象服务类
+ * 提供数据权限获取等公共方法供子类复用
+ *
+ * 设计思路：
+ * - moduleId 支持两种方式：参数传入（灵活）或子类重写（固定）
+ * - CorpUserInfo 参数始终在第一位
+ */
+public abstract class AbsMcpService {
+
+    @Autowired
+    protected CommonProcessService commonProcessService;
+
+    /**
+     * 接口所属模块ID
+     * 子类可重写此方法定义固定的模块ID
+     *
+     * @return 模块ID，默认返回 null
+     */
+    protected String moduleId() {
+        return null;
+    }
+
+    /**
+     * 获取当前用户的数据权限级别
+     * 参数从请求传入，适用于 moduleId 动态变化的场景
+     *
+     * @param userInfo 企业用户信息，包含 corpId/userId，必填
+     * @param moduleId 模块ID，用于权限判断，必填
+     * @return 数据权限级别（本人/所在部门/所在部门及以下/全公司）
+     */
+    public RoleViewData findSessionUserDataLevel(CorpUserInfo userInfo, String moduleId) {
+        return commonProcessService.getRoleViewData(moduleId, userInfo);
+    }
+
+    /**
+     * 获取当前用户的数据权限级别
+     * 使用子类定义的 moduleId()，适用于模块固定的场景
+     *
+     * @param userInfo 企业用户信息，包含 corpId/userId，必填
+     * @return 数据权限级别
+     * @throws IllegalStateException 子类未重写 moduleId() 时抛出
+     */
+    public RoleViewData findSessionUserDataLevel(CorpUserInfo userInfo) {
+        String moduleId = moduleId();
+        if (moduleId == null) {
+            throw new IllegalStateException("子类未定义 moduleId()，请重写此方法或使用 findSessionUserDataLevel(userInfo, moduleId)");
+        }
+        return findSessionUserDataLevel(userInfo, moduleId);
+    }
+}
+```
+
+---
+
+## 4. 方法说明
+
+### 4.1 moduleId()
+
+- 抽象方法，子类可重写
+- 默认返回 `null`
+- 用于定义固定的模块 ID
+
+### 4.2 findSessionUserDataLevel(userInfo, moduleId)
+
+- 参数传入方式，灵活
+- 调用 `CommonProcessService.getRoleViewData(moduleId, userInfo)`
+- 返回 `RoleViewData` 枚举值
+
+### 4.3 findSessionUserDataLevel(userInfo)
+
+- 使用子类 `moduleId()` 方法
+- 若子类未重写 moduleId()，抛出 `IllegalStateException`
+
+---
+
+## 5. 子类继承示例
+
+### 5.1 FormEngineMcpServiceImpl
+
+```java
+@Service("FormEngineMcpService")
+public class FormEngineMcpServiceImpl extends AbsMcpService implements FormEngineMcpService {
+
+    // deployId 从请求参数传入，使用两参数版本
+    public void someMethod(CorpUserInfo userInfo, String deployId) {
+        RoleViewData viewData = findSessionUserDataLevel(userInfo, deployId);
+        // ...
+    }
+}
+```
+
+### 5.2 OrgMcpServiceImpl
+
+```java
+@Service("OrgMcpService")
+public class OrgMcpServiceImpl extends AbsMcpService implements OrgMcpService {
+
+    @Override
+    protected String moduleId() {
+        return "org_module"; // 定义组织模块ID
+    }
+
+    // 使用单参数版本
+    public void someMethod(CorpUserInfo userInfo) {
+        RoleViewData viewData = findSessionUserDataLevel(userInfo);
+        // ...
+    }
+}
+```
+
+---
+
+## 6. 测试考虑
+
+- 单元测试覆盖 `findSessionUserDataLevel` 两个方法
+- 测试 `moduleId()` 为 null 时抛出异常的场景
+- 测试子类继承后的行为
+
+---
+
+## 7. 影响范围
+
+| 文件 | 变更类型 |
+|------|----------|
+| `AbsMcpService.java` | 新增 |
+| `FormEngineMcpServiceImpl.java` | 继承 AbsMcpService |
+| `OrgMcpServiceImpl.java` | 继承 AbsMcpService |

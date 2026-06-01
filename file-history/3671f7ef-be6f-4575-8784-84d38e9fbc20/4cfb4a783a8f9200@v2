@@ -1,0 +1,132 @@
+package com.raycloud.yc.eco.ding.app.customer.dao;
+
+import com.google.common.collect.Maps;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import com.raycloud.yc.eco.ding.app.com.common.dao.adapter.PgSqlSessionMapClient;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomerSO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 客户基础数据访问层（PostgreSQL）
+ * 提供标准CRUD操作，支持批量插入和选择性更新
+ *
+ * 设计思路：
+ * - 分表策略：使用CORP_SHARING_32，按corpId分32张表
+ * - 批量插入：使用pg_batchInsert支持高吞吐数据同步
+ * - 选择性更新：selective参数控制null值字段是否更新
+ * - 冲突处理：INSERT使用ON CONFLICT DO NOTHING避免重复插入
+ *
+ * @author 管辉俊
+ */
+@Repository
+public class CorpCustomerBasicPGDao {
+
+    @Autowired
+    private PgSqlSessionMapClient sqlSessionMapClient;
+
+    /**
+     * 新增客户
+     * 使用ON CONFLICT处理重复插入，自动设置分表ID和企业ID
+     *
+     * @param corpId   企业ID，用于分表和权限校验
+     * @param customer 客户实体（SO扩展版）
+     * @return 插入成功返回记录ID，冲突或失败返回-1L
+     * @throws Exception 数据库操作异常
+     */
+    public Long insertFullBeanByKey(String corpId, CorpCustomerSO customer) throws Exception {
+        customer.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        customer.setCorpId(corpId);
+        int insert = sqlSessionMapClient.insert("CorpCustomerBasic.pg_insertFullBeanByKey", customer);
+        if (insert > 0) {
+            return customer.getId();
+        }
+        return -1L;
+    }
+
+    /**
+     * 批量新增客户
+     * 使用pg_batchInsert语句，适合数据同步和迁移场景
+     *
+     * @param corpId 企业ID，用于分表定位
+     * @param list   客户列表
+     * @throws ParameterException 参数校验异常
+     */
+    public void batchInsertFullBeanByKey(String corpId, List<CorpCustomerSO> list) throws ParameterException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        params.put("list", list);
+        sqlSessionMapClient.insert("CorpCustomerBasic.pg_batchInsertFullBeanByKey", params);
+    }
+
+    /**
+     * 根据主键删除客户
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param id     记录主键ID
+     * @return 删除成功返回影响行数，失败返回0
+     * @throws Exception 数据库操作异常
+     */
+    public Integer deleteSingleBeanByKey(String corpId, Long id) throws Exception {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("id", id);
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete("CorpCustomerBasic.deleteSingleBeanByKey", params);
+    }
+
+    /**
+     * 根据主键批量删除客户
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param ids    记录主键ID列表
+     * @return 删除成功返回影响行数，失败返回0
+     * @throws Exception 数据库操作异常
+     */
+    public Integer deleteSingleBeanByKeys(String corpId, List<Long> ids) throws Exception {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("ids", ids);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete("CorpCustomerBasic.deleteSingleBeanByKeys", params);
+    }
+
+    /**
+     * 根据企业删除所有客户
+     * 用于企业数据清理场景
+     *
+     * @param corpId 企业ID
+     * @return 删除成功返回影响行数，失败返回0
+     * @throws Exception 数据库操作异常
+     */
+    public Integer deleteSingleBeanByCorpId(String corpId) throws Exception {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete("CorpCustomerBasic.deleteSingleBeanByCorpId", params);
+    }
+
+    /**
+     * 根据主键更新客户（选择性更新）
+     * 通过selective参数控制更新策略：
+     * - selective=true：仅更新非null字段
+     * - selective=false：全量更新，null值字段也会被更新
+     *
+     * @param selective 是否选择性更新，true仅更新非null字段
+     * @param corpId    企业ID，用于分表定位和权限校验
+     * @param customer  客户实体（SO扩展版）
+     * @return 更新成功返回影响行数，失败返回0
+     * @throws Exception 数据库操作异常
+     */
+    public Integer updateFullBeanByKey(boolean selective, String corpId, CorpCustomerSO customer) throws Exception {
+        customer.setCorpId(corpId);
+        customer.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        customer.setSelective(selective);
+        return sqlSessionMapClient.update("CorpCustomerBasic.pg_updateFullBeanByKey", customer);
+    }
+}

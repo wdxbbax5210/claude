@@ -1,0 +1,252 @@
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatIndexConfigService.java-71-     * 刷指定统计指标
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatIndexConfigService.java-72-     *
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatIndexConfigService.java-73-     * @param corpId   企业id
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatIndexConfigService.java:74:     * @param category HomeIntelRptId
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatIndexConfigService.java-75-     * @param entry    HomeStatisticsVO及子类的字段名
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatIndexConfigService.java-76-     * @param pageNo   页码
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatIndexConfigService.java-77-     * @param pageSize 页条数
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-8-import com.raycloud.yc.eco.ding.app.com.deploy.report.setup.pojo.CorpUserReportSetup;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-9-import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-10-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.*;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java:11:import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-12-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-13-import java.util.Map;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-14-
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-48-     * @return 首页统计数据
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-49-     * @throws Exception 异常
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-50-     */
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java:51:    HomeStatisticsVO homeStatistics(CorpUserInfo userInfo, HomeStatisticsRequest request, HomeIntelRptId rptId) throws Exception;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-52-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-53-    /**
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/HomeStatisticsService.java-54-     * 更新用户首页配置,若无则新增,若有则更新
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-42-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.*;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-43-import com.raycloud.yc.eco.ding.intel.rpt.query.ReportStatisticsQuery;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-44-import com.raycloud.yc.eco.ding.intel.rpt.service.*;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java:45:import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-46-import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.DateModuleData;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-47-import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.SaleFunnelData;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-48-import lombok.extern.slf4j.Slf4j;
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-424-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-425-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-426-    @Override
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java:427:    public HomeStatisticsVO homeStatistics(CorpUserInfo userInfo, HomeStatisticsRequest request, HomeIntelRptId rptId) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-428-        if (Objects.isNull(request)) {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-429-            throw new I18nParameterException(MessageCode.APPSR_REPORT_REQUEST_EMPTY, "请求参数不能为空");
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-430-        }
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-949-     * @param rptId 首页报表类型
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-950-     * @return 检查结果, 如果不为空, 说明开关是关的, 直接返回即可, 不用查报表
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-951-     */
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java:952:    private HomeStatisticsVO checkHomePageSwitch(HomeIntelRptId rptId) {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-953-        HomeStatisticsVO result = null;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-954-        // 获取开关配置
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatisticsServiceImpl.java-955-        String allHomePageSwitch = sysConfigService.getSysConfigValueByConfigKey(AppConstants.ALL_HOME_PAGE_SWITCH);
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-17-import com.raycloud.yc.eco.ding.app.sr.report.model.vo.ForgetRemindConfigVO;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-18-import com.raycloud.yc.eco.ding.app.sr.report.service.*;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-19-import com.raycloud.yc.eco.ding.app.sr.report.util.HomeDataFieldUtils;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java:20:import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-21-import org.apache.commons.lang3.StringUtils;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-22-import org.springframework.beans.factory.annotation.Autowired;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-23-import org.springframework.stereotype.Service;
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-172-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-173-    private Result<Map<String, Object>> dispatchPenetratedData(CorpUserInfo userInfo, String rptId, List<String> userIds, HomeDataReportParams params) throws ParameterException {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-174-        // 模块id
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java:175:        HomeIntelRptId intelRptId = HomeIntelRptId.find(rptId);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-176-        // 结果
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-177-        Result<Map<String, Object>> result;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-178-        // 判断报表类型
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-415-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-416-    private Long dispatchPenetratedDataExport(CorpUserInfo userInfo, String rptId, List<String> userIds, HomeDataReportParams params) throws ParameterException {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-417-        // 模块id
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java:418:        HomeIntelRptId intelRptId = HomeIntelRptId.find(rptId);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-419-        // 结果
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-420-        Long taskId;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomePenetrateDataServiceImpl.java-421-        // 判断报表类型
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-19-import com.raycloud.yc.eco.ding.app.sr.report.util.HomeStatIndexFieldClassifyUtils;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-20-import com.raycloud.yc.eco.ding.app.sr.report.vo.HomeStatIndexFieldClassify;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-21-import com.raycloud.yc.eco.ding.app.com.deploy.report.setup.model.dto.HomeStatIndexConfigDTO;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java:22:import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-23-import org.apache.commons.collections.CollectionUtils;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-24-import org.slf4j.Logger;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-25-import org.slf4j.LoggerFactory;
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-340-     */
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-341-    private List<HomeStatIndexConfig> statIndexConfigs() {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-342-        // 目前需求只需要处理这三个统计对象
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java:343:        HomeIntelRptId[] rptIds = new HomeIntelRptId[]{HomeIntelRptId.SALES, HomeIntelRptId.PURCHASE, HomeIntelRptId.WAREHOUSE};
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-344-        List<HomeStatIndexConfig> configs = Lists.newArrayList();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java:345:        for (HomeIntelRptId rptId : rptIds) {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-346-            List<HomeStatIndexConfig> configList = HomeStatIndexConfigUtils.initHomeStatIndex(rptId, "updateTime");
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-347-            configs.addAll(configList);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeStatIndexConfigServiceImpl.java-348-        }
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-22-import com.raycloud.yc.eco.ding.app.sr.report.utils.RptConditionUtils;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-23-import com.raycloud.yc.eco.ding.intel.rpt.query.ReportStatisticsQuery;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-24-import com.raycloud.yc.eco.ding.intel.rpt.service.CustomerRptStatisticsService;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java:25:import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-26-import org.apache.commons.collections.CollectionUtils;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-27-import org.springframework.beans.factory.annotation.Autowired;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-28-import org.springframework.stereotype.Service;
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-145-        // 获取成交客户数
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-146-        final Integer count = rptStatisticsService.getDealCustomerCount(query);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-147-        // 导出
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java:148:        return relationCustomerExport(userInfo, HomeIntelRptId.DEAL_CUSTOMER, chargerIds, start, end, Long.valueOf(count));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-149-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-150-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-151-    @Override
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-159-        // 获取首次成交客户数
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-160-        final Integer count = rptStatisticsService.getFirstDealCustomerCount(query);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-161-        // 导出
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java:162:        return relationCustomerExport(userInfo, HomeIntelRptId.FIRST_DEAL_CUSTOMER, chargerIds, start, end, Long.valueOf(count));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-163-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-164-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-165-    @Override
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-173-        // 获取复购客户数
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-174-        final Integer count = rptStatisticsService.getReDealCustomerCount(query);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-175-        // 导出
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java:176:        return relationCustomerExport(userInfo, HomeIntelRptId.REPURCHASE_CUSTOMER, chargerIds, start, end, Long.valueOf(count));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-177-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-178-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-179-    @Override
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-275-        // 获取首次成交客户数
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-276-        final Integer count = rptStatisticsService.getKrCustomerCount(query);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-277-        // 导出
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java:278:        return relationCustomerExport(userInfo, HomeIntelRptId.KEEP_RECORD_CUSTOMER, chargerIds, start, end, Long.valueOf(count));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-279-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-280-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-281-    @Override
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-402-        return excelExportService.generateExcelExportTask(userInfo, areas, null, ExportBusinessObject.CUSTOMER.getKey(), null, null, null, null, count);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-403-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-404-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java:405:    private Long relationCustomerExport(CorpUserInfo userInfo, HomeIntelRptId rptId, List<String> userIds, Date start, Date end, Long count) throws ParameterException {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-406-        // 检查导出最大个数
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-407-        excelCheckService.checkExportNum(ExportBusinessObject.CUSTOMER, count);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/service/impl/HomeRptCustomerDataServiceImpl.java-408-        // 构造扩展参数
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-18-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.WorkbenchSaleManageVO;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-19-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.WorkbenchSaleVO;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-20-import com.raycloud.yc.eco.ding.app.sr.report.vo.response.WorkbenchWarehouseVO;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:21:import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-22-import org.slf4j.Logger;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-23-import org.slf4j.LoggerFactory;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-24-import org.springframework.beans.factory.annotation.Autowired;
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-85-    public Response customer(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-86-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-87-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:88:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.CUSTOMER));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-89-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-90-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-91-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-95-    public Response saleOrder(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-96-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-97-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:98:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.SALE_ORDER));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-99-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-100-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-101-    @InvokeLimit(num = 50)
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-105-    public Response saleFunnel(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-106-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-107-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:108:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.OPPORTUNITY));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-109-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-110-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-111-    @InvokeLimit(num = 50)
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-115-    public Response sales(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-116-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-117-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:118:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.SALES));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-119-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-120-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-121-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-125-    public Response saleClue(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-126-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-127-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:128:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.SALE_CLUE));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-129-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-130-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-131-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-135-    public Response payment(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-136-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-137-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:138:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.PAYMENT));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-139-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-140-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-141-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-145-    public Response reminder(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-146-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-147-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:148:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.REMINDER));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-149-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-150-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-151-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-155-    public Response purchase(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-156-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-157-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:158:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.PURCHASE));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-159-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-160-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-161-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-165-    public Response warehouse(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-166-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-167-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:168:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.WAREHOUSE));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-169-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-170-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-171-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-175-    public Response flowInstance(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-176-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-177-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:178:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.CREATE_FLOW_INSTANCE));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-179-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-180-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-181-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-185-    public Response flowUserOperationCount(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-186-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-187-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:188:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.FLOW_USER_OPERATION_INSTANCE_COUNT));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-189-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-190-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-191-    @EmptySwitcher
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-195-    public Response flowUserOperationTime(@RequestBody HomeStatisticsRequest request) throws Exception {
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-196-        CorpUserInfo userInfo = this.findSessionCorpUser();
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-197-        CommonCheckUtils.checkBean(request);
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java:198:        return Response.success(homeStatisticsService.homeStatistics(userInfo, request, HomeIntelRptId.FLOW_USER_OPERATION_TIME));
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-199-    }
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-200-
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/HomeStatisticsController.java-201-    @InvokeLimit(num = 500)
+--
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/AITransformRptController.java-12-import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/AITransformRptController.java-13-import com.raycloud.yc.eco.ding.app.sr.report.service.AITransformAnalysisRptService;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/AITransformRptController.java-14-import com.raycloud.yc.eco.ding.app.sr.report.vo.request.AITransformRptRequest;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/AITransformRptController.java:15:import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/AITransformRptController.java-16-import org.springframework.beans.factory.annotation.Autowired;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/AITransformRptController.java-17-import org.springframework.stereotype.Controller;
+/Users/guanhuijun/ideaOtherProjects/dingcrm/appsr-report/src/main/java/com/raycloud/yc/eco/ding/app/sr/report/controller/AITransformRptController.java-18-import org.springframework.web.bind.annotation.RequestBody;
+--
+
+[Showing results with pagination = limit: 250]

@@ -1,0 +1,102 @@
+package com.raycloud.yc.eco.ding.app.customer.service;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomer;
+import com.raycloud.yc.eco.ding.app.customer.query.CorpCustomerBasicQuery;
+
+import java.util.List;
+
+/**
+ * 客户基础服务接口（MySQL）
+ * 提供标准CRUD操作，统一异常处理和日志记录
+ *
+ * @author 管辉俊
+ */
+public interface CorpCustomerBasicService {
+
+    /**
+     * 新增客户
+     *
+     * @param corpId   企业ID，用于分表和权限校验
+     * @param customer 客户实体
+     * @return 插入成功返回记录ID，失败返回-1L
+     */
+    Long insertSingleBean(String corpId, CorpCustomer customer);
+
+    /**
+     * 根据主键查询客户
+     *
+     * @param corpId 企业ID
+     * @param id     记录主键ID
+     * @return 客户实体，不存在返回null
+     */
+    CorpCustomer querySingleBeanByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量查询客户
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表
+     * @return 客户列表，不存在返回空列表
+     */
+    List<CorpCustomer> querySingleBeanByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据主键删除客户
+     *
+     * @param corpId 企业ID
+     * @param id     记录主键ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量删除客户
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表，空列表返回-1
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据企业删除所有客户
+     *
+     * @param corpId 企业ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteByCorpId(String corpId);
+
+    /**
+     * 根据主键更新客户
+     *
+     * @param corpId   企业ID
+     * @param customer 客户实体
+     * @return 更新成功返回影响行数，异常返回-1
+     */
+    Integer updateSingleBeanByKey(String corpId, CorpCustomer customer);
+
+    /**
+     * 分页查询客户
+     *
+     * @param query 查询条件对象
+     * @return 分页结果对象，包含记录列表和总数
+     */
+    Result<CorpCustomer> querySingleBeanListWithPage(CorpCustomerBasicQuery query);
+
+    /**
+     * 查询客户列表
+     *
+     * @param query 查询条件对象
+     * @return 客户列表，无数据返回空列表
+     */
+    List<CorpCustomer> querySingleBeanList(CorpCustomerBasicQuery query);
+
+    /**
+     * 查询客户总数
+     *
+     * @param query 查询条件对象
+     * @return 记录总数，异常返回-1L
+     */
+    Long querySingleBeanListCount(CorpCustomerBasicQuery query);
+}

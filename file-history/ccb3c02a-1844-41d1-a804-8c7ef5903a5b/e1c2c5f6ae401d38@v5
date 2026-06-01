@@ -1,0 +1,122 @@
+package com.raycloud.yc.eco.ding.mcp.form.engine.controller;
+
+import java.util.List;
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestAttribute;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeploy;
+import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+import com.raycloud.ding.form.engine.module.template.pojo.BusinessDeployTemplate;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.api.common.ApiResponse;
+import com.raycloud.yc.eco.ding.mcp.form.engine.request.FieldListRequest;
+import com.raycloud.yc.eco.ding.mcp.form.engine.service.FormEngineMcpService;
+
+/**
+ * 表单引擎 MCP API 控制器
+ * 提供 CRM 表单引擎的核心接口供 MCP 服务调用，包括字段列表和业务对象/模板列表
+ *
+ * 设计思路：
+ * - Controller 只做参数接收 → Service 调用 → 结果返回，不做业务逻辑
+ * - 身份注入：通过 @RequestAttribute 从拦截器注入的 CorpUserInfo 获取用户身份
+ * - traceId 注入：通过 @RequestAttribute 从拦截器注入，存入 Request 对象
+ * - 业务逻辑：全部在 FormEngineMcpService 中实现
+ *
+ * 接口列表：
+ * - /api/form/engine/simple/field/list: 简单属性字段列表（不校验权限）
+ * - /api/form/engine/field/list: 完整属性字段列表
+ * - /api/form/engine/add/field/list: 新增界面字段列表
+ * - /api/form/engine/upd/field/list: 编辑界面字段列表
+ * - /api/form/engine/detail/field/list: 详情界面字段列表
+ * - /api/form/engine/deploy/list: 业务对象列表
+ * - /api/form/engine/template/list: 业务对象模板列表
+ */
+@Api(tags = "表单引擎 MCP API")
+@RestController
+@RequestMapping("/api/form/engine")
+public class FormEngineController {
+
+    @Autowired
+    private FormEngineMcpService formEngineMcpService;
+
+    @ApiOperation(value = "简单字段列表", notes = "返回指定业务对象的基础字段信息，不校验权限")
+    @PostMapping("/simple/field/list")
+    public ApiResponse<List<BusinessDeployFieldVWO>> simpleFieldList(
+            @RequestAttribute("traceId") String traceId,
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListRequest params) throws ParameterException {
+        params.setTraceId(traceId);
+        List<BusinessDeployFieldVWO> fieldList = formEngineMcpService.simpleFieldList(userInfo, params);
+        return ApiResponse.success(fieldList);
+    }
+
+    @ApiOperation(value = "完整字段列表", notes = "返回指定业务对象的完整字段信息，包含校验规则、默认值、联动规则等")
+    @PostMapping("/field/list")
+    public ApiResponse<List<BusinessDeployFieldVWO>> fieldList(
+            @RequestAttribute("traceId") String traceId,
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListRequest params) throws ParameterException {
+        params.setTraceId(traceId);
+        List<BusinessDeployFieldVWO> fieldList = formEngineMcpService.fieldList(userInfo, params);
+        return ApiResponse.success(fieldList);
+    }
+
+    @ApiOperation(value = "新增界面字段列表", notes = "返回指定业务对象的新增表单所需字段")
+    @PostMapping("/add/field/list")
+    public ApiResponse<List<BusinessDeployFieldVWO>> addFieldList(
+            @RequestAttribute("traceId") String traceId,
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListRequest params) throws ParameterException {
+        params.setTraceId(traceId);
+        List<BusinessDeployFieldVWO> fieldList = formEngineMcpService.addFieldList(userInfo, params);
+        return ApiResponse.success(fieldList);
+    }
+
+    @ApiOperation(value = "编辑界面字段列表", notes = "返回指定业务对象的编辑表单所需字段")
+    @PostMapping("/upd/field/list")
+    public ApiResponse<List<BusinessDeployFieldVWO>> updFieldList(
+            @RequestAttribute("traceId") String traceId,
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListRequest params) throws ParameterException {
+        params.setTraceId(traceId);
+        List<BusinessDeployFieldVWO> fieldList = formEngineMcpService.updFieldList(userInfo, params);
+        return ApiResponse.success(fieldList);
+    }
+
+    @ApiOperation(value = "详情界面字段列表", notes = "返回指定业务对象的详情页显示字段")
+    @PostMapping("/detail/field/list")
+    public ApiResponse<List<BusinessDeployFieldVWO>> detailFieldList(
+            @RequestAttribute("traceId") String traceId,
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListRequest params) throws ParameterException {
+        params.setTraceId(traceId);
+        List<BusinessDeployFieldVWO> fieldList = formEngineMcpService.detailFieldList(userInfo, params);
+        return ApiResponse.success(fieldList);
+    }
+
+    @ApiOperation(value = "业务对象列表", notes = "返回企业下所有可用的 CRM 业务对象")
+    @PostMapping("/deploy/list")
+    public ApiResponse<List<BusinessDeploy>> deployList(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        List<BusinessDeploy> deployList = formEngineMcpService.deployList(userInfo);
+        return ApiResponse.success(deployList);
+    }
+
+    @ApiOperation(value = "模板列表", notes = "返回指定业务对象下用户有权限的模板列表")
+    @PostMapping("/template/list")
+    public ApiResponse<List<BusinessDeployTemplate>> templateList(
+            @RequestAttribute("traceId") String traceId,
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListRequest params) throws ParameterException {
+        params.setTraceId(traceId);
+        List<BusinessDeployTemplate> templateList = formEngineMcpService.templateList(userInfo, params);
+        return ApiResponse.success(templateList);
+    }
+}

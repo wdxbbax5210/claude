@@ -1,0 +1,107 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+/**
+ * 遗忘提醒
+ *
+ * @author jia ting shuai
+ * @email xunmu.jts@raycloud.com
+ * @date: 2020/7/22
+ */
+public class ReminderStatisticsVO extends HomeStatisticsVO{
+
+    /**
+     * 一周到两周未跟进客户
+     */
+    private Integer notKrOneWeekAndTwoWeek = 0;
+
+    /**
+     * 两周到一个月未跟进客户
+     */
+    private Integer notKrTwoWeekAndOneMonth = 0;
+
+    /**
+     * 一个月到两个月未跟进客户
+     */
+    private Integer notKrOneMonthAndTwoMonth = 0;
+
+    /**
+     * 两个月以上未联系客户
+     */
+    private Integer notContactCustomerMtTwoMonth = 0;
+
+    /**
+     * 3天内将被回收的客户
+     */
+    private Integer willRecycleCustomer = 0;
+
+    /**
+     * 3天内到期的销售机会
+     */
+    private Integer willExpireSaleOpportunity = 0;
+
+    /**
+     * 3天内到期的计划回款
+     */
+    private Integer willExpirePlanPayment = 0;
+
+    public Integer getNotKrOneWeekAndTwoWeek() {
+        return notKrOneWeekAndTwoWeek;
+    }
+
+    public void setNotKrOneWeekAndTwoWeek(Integer notKrOneWeekAndTwoWeek) {
+        this.notKrOneWeekAndTwoWeek = notKrOneWeekAndTwoWeek;
+    }
+
+    public Integer getNotKrTwoWeekAndOneMonth() {
+        return notKrTwoWeekAndOneMonth;
+    }
+
+    public void setNotKrTwoWeekAndOneMonth(Integer notKrTwoWeekAndOneMonth) {
+        this.notKrTwoWeekAndOneMonth = notKrTwoWeekAndOneMonth;
+    }
+
+    public Integer getNotKrOneMonthAndTwoMonth() {
+        return notKrOneMonthAndTwoMonth;
+    }
+
+    public void setNotKrOneMonthAndTwoMonth(Integer notKrOneMonthAndTwoMonth) {
+        this.notKrOneMonthAndTwoMonth = notKrOneMonthAndTwoMonth;
+    }
+
+    public Integer getNotContactCustomerMtTwoMonth() {
+        return notContactCustomerMtTwoMonth;
+    }
+
+    public void setNotContactCustomerMtTwoMonth(Integer notContactCustomerMtTwoMonth) {
+        this.notContactCustomerMtTwoMonth = notContactCustomerMtTwoMonth;
+    }
+
+    public Integer getWillRecycleCustomer() {
+        return willRecycleCustomer;
+    }
+
+    public void setWillRecycleCustomer(Integer willRecycleCustomer) {
+        this.willRecycleCustomer = willRecycleCustomer;
+    }
+
+    public Integer getWillExpireSaleOpportunity() {
+        return willExpireSaleOpportunity;
+    }
+
+    public void setWillExpireSaleOpportunity(Integer willExpireSaleOpportunity) {
+        this.willExpireSaleOpportunity = willExpireSaleOpportunity;
+    }
+
+    public Integer getWillExpirePlanPayment() {
+        return willExpirePlanPayment;
+    }
+
+    public void setWillExpirePlanPayment(Integer willExpirePlanPayment) {
+        this.willExpirePlanPayment = willExpirePlanPayment;
+    }
+
+    @Override
+    public String toString() {
+        return "ReminderStatisticsVO{" + "notKrOneWeekAndTwoWeek=" + notKrOneWeekAndTwoWeek + ", notKrTwoWeekAndOneMonth=" + notKrTwoWeekAndOneMonth + ", notKrOneMonthAndTwoMonth=" + notKrOneMonthAndTwoMonth + ", notContactCustomerMtTwoMonth=" + notContactCustomerMtTwoMonth + ", willRecycleCustomer=" + willRecycleCustomer + ", willExpireSaleOpportunity=" + willExpireSaleOpportunity + ", willExpirePlanPayment=" + willExpirePlanPayment + '}';
+    }
+}

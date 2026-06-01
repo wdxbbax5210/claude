@@ -1,0 +1,123 @@
+package com.raycloud.yc.eco.ding.mcp.server.tool.base;
+
+import com.alibaba.fastjson.JSON;
+import com.raycloud.yc.eco.ding.mcp.server.http.HttpUtils;
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiRsp;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * MCP HTTP 服务抽象基类
+ * 封装 MCP HTTP 调用的公共逻辑，包括地址获取、Header 构建、响应解析
+ *
+ * 设计思路：
+ * - 抽象基类：统一处理身份 Header、响应解析、错误处理
+ * - 配置注入：从 yml 配置读取 MCPAPI 服务地址
+ * - 格式化返回：成功返回 data JSON，失败返回 "code:message"
+ * - 复用 HttpUtils：使用项目已有的 WebClient 配置和请求方法
+ *
+ * 配置示例：
+ * mcpapi.base-url: http://localhost:8080
+ */
+public abstract class AbsMCPService {
+
+    /**
+     * 日志记录器
+     */
+    protected final Logger logger = LoggerFactory.getLogger(getClass());
+
+    /**
+     * MCPAPI 服务基础地址
+     * 从 yml 配置注入，不同环境不同地址
+     */
+    @Value("${mcpapi.base-url}")
+    protected String baseUrl;
+
+    /**
+     * HTTP 请求工具类
+     * 使用项目已有的 WebClient 配置
+     */
+    @Autowired
+    protected HttpUtils httpUtils;
+
+    /**
+     * 默认请求超时时间（秒）
+     */
+    protected static final int DEFAULT_TIMEOUT_SECONDS = 30;
+
+    /**
+     * 构建 HTTP Header
+     * 添加身份信息 Header（X-Corp-Id、X-User-Id）
+     *
+     * @param corpId 企业 ID
+     * @param userId 用户 ID
+     * @return Header Map，包含身份信息
+     */
+    protected Map<String, String> buildHeaders(String corpId, String userId) {
+        // 创建 Header Map
+        Map<String, String> headers = new HashMap<>();
+        // 添加企业 ID Header
+        headers.put("X-Corp-Id", corpId);
+        // 添加用户 ID Header
+        headers.put("X-User-Id", userId);
+        // 返回 Header Map
+        return headers;
+    }
+
+    /**
+     * 解析 ApiRsp 并格式化返回
+     * 成功时返回 data 的 JSON 字符串，失败时返回 "code:message"
+     *
+     * @param response ApiRsp 响应对象
+     * @return 格式化后的字符串
+     */
+    protected String formatResponse(ApiRsp<?> response) {
+        // 响应为空时返回错误提示
+        if (null == response) {
+            // 记录警告日志
+            logger.warn("HTTP 响应为空");
+            // 返回错误格式
+            return "50000:响应为空";
+        }
+        // 成功时返回 data 的 JSON 字符串
+        if (response.isSuccess()) {
+            // data 为空时返回空数组
+            if (null == response.getData()) {
+                // 返回空数组 JSON
+                return "[]";
+            }
+            // 使用 fastjson2 将 data 转为 JSON 字符串
+            return JSON.toJSONString(response.getData());
+        }
+        // 失败时返回 "code:message" 格式
+        return response.getCode() + ":" + response.getMessage();
+    }
+
+    /**
+     * 构建完整请求 URL
+     * 将路径拼接到 baseUrl
+     *
+     * @param path 接口路径，如 /api/form/engine/field/list
+     * @return 完整 URL
+     */
+    protected String buildUrl(String path) {
+        // 拼接 baseUrl 和 path
+        return baseUrl + path;
+    }
+
+    /**
+     * 获取默认超时时间
+     *
+     * @return 默认超时时间 Duration
+     */
+    protected Duration getDefaultTimeout() {
+        // 返回默认超时时间
+        return Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS);
+    }
+}

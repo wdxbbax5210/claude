@@ -1,0 +1,50 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+/**
+ * 采购情况
+ *
+ * @author jia ting shuai
+ * @email xunmu.jts@raycloud.com
+ * @date: 2021/3/8
+ */
+@Getter
+@Setter
+@ApiModel("采购情况统计")
+public class PurchaseStatisticsVO extends HomeStatisticsVO {
+
+    @ApiModelProperty(value = "新增采购订单数")
+    private Integer addPurchaseOrderCount = 0;
+
+    @ApiModelProperty(value = "新增采购订单金额")
+    private BigDecimal addPurchaseOrderAmount = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "新建采购入库单数")
+    private Integer addStockInPoCount = 0;
+
+    @ApiModelProperty(value = "新建采购入库金额")
+    private BigDecimal addStockInPoAmount = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "新建付款金额")
+    private BigDecimal addPaymentAmount = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "当前预付款金额")
+    private BigDecimal purchaseOrderReceivableAdvanceAmountYes = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "当前应付款金额")
+    private BigDecimal purchaseOrderReceivableAdvanceAmountNo = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "当前未付款金额")
+    private BigDecimal notPaymentAmount = BigDecimal.ZERO;
+
+    @Override
+    public String toString() {
+        return "PurchaseStatisticsVO{" + "addPurchaseOrderCount=" + addPurchaseOrderCount + ", addPurchaseOrderAmount=" + addPurchaseOrderAmount + ", addPaymentAmount=" + addPaymentAmount + ", notPaymentAmount=" + notPaymentAmount + '}';
+    }
+}

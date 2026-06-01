@@ -1,0 +1,720 @@
+{
+  "numStartups": 80,
+  "tipsHistory": {
+    "agent-flag": 69,
+    "color-when-multi-clauding": 79,
+    "colorterm-truecolor": 62,
+    "continue": 74,
+    "custom-agents": 68,
+    "custom-commands": 76,
+    "desktop-app": 79,
+    "double-esc-code-restore": 74,
+    "drag-and-drop-images": 73,
+    "enter-to-steer-in-relatime": 62,
+    "feedback-command": 70,
+    "git-worktrees": 77,
+    "ide-upsell-external-terminal": 79,
+    "image-paste": 62,
+    "install-github-app": 71,
+    "install-slack-app": 71,
+    "memory-command": 77,
+    "mobile-app": 50,
+    "new-user-warmup": 7,
+    "paste-images-mac": 74,
+    "permissions": 79,
+    "plan-mode-for-complex-tasks": 79,
+    "prompt-queue": 30,
+    "rename-conversation": 75,
+    "shift-enter": 52,
+    "shift-enter-setup": 79,
+    "shift-tab": 74,
+    "status-line": 76,
+    "terminal-setup": 79,
+    "theme-command": 61,
+    "todo-list": 62,
+    "vscode-command-install": 1,
+    "web-app": 79
+  },
+  "promptQueueUseCount": 8,
+  "unpinOpus47LaunchEffort": true,
+  "cachedChromeExtensionInstalled": false,
+  "changelogLastFetched": 1776308475638,
+  "clientDataCache": {
+    "data": null,
+    "timestamp": 1773381697004
+  },
+  "deepLinkTerminal": "Terminal",
+  "disabledMcpServers": [],
+  "effortCalloutV2Dismissed": true,
+  "firstStartTime": "2026-03-06T03:38:49.291Z",
+  "hasCompletedOnboarding": true,
+  "hasIdeOnboardingBeenShown": {
+    "intellij": true,
+    "vscode": true
+  },
+  "ideHintShownCount": 5,
+  "lastOnboardingVersion": "2.1.69",
+  "lastReleaseNotesSeen": "2.1.116",
+  "mcpServers": {
+    "crm-mcp": {
+      "capabilities": [
+        "tools"
+      ],
+      "type": "http",
+      "url": "http://crm-mcp.superboss.cc/mcp"
+    },
+    "crm-mcp-dev": {
+      "capabilities": [
+        "tools"
+      ],
+      "type": "http",
+      "url": "http://crm-mcp-dev.superboss.cc/mcp"
+    },
+    "crm-mcp-local": {
+      "command": "java -Dspring.profiles.active=local -jar /Users/guanhuijun/ideaProjects/ding-ai-platform/ding-mcp-server/server-start/target/ding-mcp-server.jar",
+      "type": "stdio"
+    }
+  },
+  "migrationVersion": 11,
+  "officialMarketplaceAutoInstallAttempted": true,
+  "officialMarketplaceAutoInstalled": true,
+  "opus47LaunchSeenCount": 1,
+  "opusProMigrationComplete": true,
+  "projects": {
+    "/Users/guanhuijun": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "exampleFiles": [],
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasCompletedProjectOnboarding": true,
+      "hasTrustDialogAccepted": false,
+      "lastAPIDuration": 0,
+      "lastAPIDurationWithoutRetries": 0,
+      "lastCost": 0,
+      "lastDuration": 30853,
+      "lastFpsAverage": 1.58,
+      "lastFpsLow1Pct": 264.86,
+      "lastGracefulShutdown": true,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {},
+      "lastSessionId": "d95586cd-2d55-48cf-9a07-ae3b697b2a3a",
+      "lastSessionMetrics": {
+        "frame_duration_ms_count": 48,
+        "frame_duration_ms_min": 0.05908300000010058,
+        "frame_duration_ms_max": 3.7756250000002183,
+        "frame_duration_ms_avg": 0.7922847500001945,
+        "frame_duration_ms_p50": 0.5615835000007792,
+        "frame_duration_ms_p95": 2.0665583500002866,
+        "frame_duration_ms_p99": 3.768418490000112,
+        "hook_duration_ms_count": 1,
+        "hook_duration_ms_min": 560,
+        "hook_duration_ms_max": 560,
+        "hook_duration_ms_avg": 560,
+        "hook_duration_ms_p50": 560,
+        "hook_duration_ms_p95": 560,
+        "hook_duration_ms_p99": 560
+      },
+      "lastToolDuration": 0,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalInputTokens": 0,
+      "lastTotalOutputTokens": 0,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 3
+    },
+    "/Users/guanhuijun/.claude": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 8600,
+      "lastAPIDurationWithoutRetries": 8597,
+      "lastCost": 0.0399775,
+      "lastDuration": 32129,
+      "lastFpsAverage": 6.18,
+      "lastFpsLow1Pct": 35.59,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {
+        "claude-sonnet-4-6": {
+          "cacheCreationInputTokens": 5106,
+          "cacheReadInputTokens": 0,
+          "costUSD": 0.0399775,
+          "inputTokens": 3,
+          "outputTokens": 322,
+          "webSearchRequests": 0
+        }
+      },
+      "lastSessionId": "78c89f3f-a58f-4630-8ccc-b9d24c8d4a24",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 1.7552395625001165,
+        "frame_duration_ms_count": 192,
+        "frame_duration_ms_max": 37.12420799999995,
+        "frame_duration_ms_min": 0.07037499999933061,
+        "frame_duration_ms_p50": 1.084583499998189,
+        "frame_duration_ms_p95": 5.268191600000043,
+        "frame_duration_ms_p99": 13.602536220000692
+      },
+      "lastToolDuration": 0,
+      "lastTotalCacheCreationInputTokens": 5106,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalInputTokens": 3,
+      "lastTotalOutputTokens": 322,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 0
+    },
+    "/Users/guanhuijun/Documents/trae_projects/BigModelAI": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 67126,
+      "lastAPIDurationWithoutRetries": 67105,
+      "lastCost": 0.136364,
+      "lastDuration": 496637,
+      "lastFpsAverage": 3.61,
+      "lastFpsLow1Pct": 154.48,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {
+        "claude-sonnet-4-6": {
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 87598,
+          "costUSD": 0.136364,
+          "inputTokens": 3413,
+          "outputTokens": 3020,
+          "webSearchRequests": 0
+        }
+      },
+      "lastSessionId": "1349ed37-790f-4674-9dfe-db90418f787e",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 1.0639327571501351,
+        "frame_duration_ms_count": 1783,
+        "frame_duration_ms_max": 87.64308299999993,
+        "frame_duration_ms_min": 0.05183399999805261,
+        "frame_duration_ms_p50": 0.5429789999907371,
+        "frame_duration_ms_p95": 2.696349900002314,
+        "frame_duration_ms_p99": 5.879092860003285,
+        "hook_duration_ms_avg": 3,
+        "hook_duration_ms_count": 1,
+        "hook_duration_ms_max": 3,
+        "hook_duration_ms_min": 3,
+        "hook_duration_ms_p50": 3,
+        "hook_duration_ms_p95": 3,
+        "hook_duration_ms_p99": 3,
+        "pre_tool_hook_duration_ms_avg": 1,
+        "pre_tool_hook_duration_ms_count": 4,
+        "pre_tool_hook_duration_ms_max": 1,
+        "pre_tool_hook_duration_ms_min": 1,
+        "pre_tool_hook_duration_ms_p50": 1,
+        "pre_tool_hook_duration_ms_p95": 1,
+        "pre_tool_hook_duration_ms_p99": 1
+      },
+      "lastToolDuration": 17215,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 87598,
+      "lastTotalInputTokens": 3413,
+      "lastTotalOutputTokens": 3020,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 1
+    },
+    "/Users/guanhuijun/ideaProjects": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasCompletedProjectOnboarding": true,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 0,
+      "lastAPIDurationWithoutRetries": 0,
+      "lastCost": 0,
+      "lastDuration": 20057,
+      "lastFpsAverage": 0.77,
+      "lastFpsLow1Pct": 367.55,
+      "lastGracefulShutdown": true,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {},
+      "lastSessionId": "fc448c1e-966b-466a-a880-44de737bcbc0",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 0.8719472000002194,
+        "frame_duration_ms_count": 15,
+        "frame_duration_ms_max": 2.720708000000002,
+        "frame_duration_ms_min": 0.07137500000135333,
+        "frame_duration_ms_p50": 0.2072909999999979,
+        "frame_duration_ms_p95": 2.364612400000947,
+        "frame_duration_ms_p99": 2.649488880000191,
+        "hook_duration_ms_avg": 473,
+        "hook_duration_ms_count": 1,
+        "hook_duration_ms_max": 473,
+        "hook_duration_ms_min": 473,
+        "hook_duration_ms_p50": 473,
+        "hook_duration_ms_p95": 473,
+        "hook_duration_ms_p99": 473
+      },
+      "lastToolDuration": 0,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalInputTokens": 0,
+      "lastTotalOutputTokens": 0,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 0
+    },
+    "/Users/guanhuijun/ideaProjects/ding-ai-platform": {
+      "disabledMcpServers": [
+        "crm-mcp-local"
+      ]
+    },
+    "/Users/guanhuijun/ideaProjects/ding-calculate-engine": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "exampleFiles": [
+        "DeployObject.java",
+        "pom.xml",
+        "BusinessDeployLayoutFieldUtils.java",
+        "BusinessDeployLayoutCalculationParseUtils.java",
+        "application-dev.properties"
+      ],
+      "exampleFilesGeneratedAt": 1773997523194,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 0,
+      "lastAPIDurationWithoutRetries": 0,
+      "lastCost": 0,
+      "lastDuration": 53740,
+      "lastFpsAverage": 1.67,
+      "lastFpsLow1Pct": 11.76,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {},
+      "lastSessionId": "9ebbb80f-5035-433e-99ad-033c0677c1ba",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 3.0013273289472946,
+        "frame_duration_ms_count": 76,
+        "frame_duration_ms_max": 85.05904099999998,
+        "frame_duration_ms_min": 0.10054200000013223,
+        "frame_duration_ms_p50": 1.086729500000274,
+        "frame_duration_ms_p95": 6.323531750000257,
+        "frame_duration_ms_p99": 28.79351000000031,
+        "hook_duration_ms_avg": 705,
+        "hook_duration_ms_count": 1,
+        "hook_duration_ms_max": 705,
+        "hook_duration_ms_min": 705,
+        "hook_duration_ms_p50": 705,
+        "hook_duration_ms_p95": 705,
+        "hook_duration_ms_p99": 705
+      },
+      "lastToolDuration": 0,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalInputTokens": 0,
+      "lastTotalOutputTokens": 0,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 0
+    },
+    "/Users/guanhuijun/ideaProjects/ding-data-engine": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "exampleFiles": [
+        "pom.xml",
+        "DataEngineDBConstants.java",
+        "ai_meeting_analyzer_asst_record-sqlmap.xml",
+        "ai_skill-sqlmap.xml",
+        "AISkill.java"
+      ],
+      "exampleFilesGeneratedAt": 1774090687633,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 12011,
+      "lastAPIDurationWithoutRetries": 12008,
+      "lastCost": 0.0894465,
+      "lastDuration": 30941,
+      "lastFpsAverage": 8.84,
+      "lastFpsLow1Pct": 82.84,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {
+        "claude-sonnet-4-6": {
+          "cacheCreationInputTokens": 23266,
+          "cacheReadInputTokens": 0,
+          "costUSD": 0.0894465,
+          "inputTokens": 3,
+          "outputTokens": 146,
+          "webSearchRequests": 0
+        }
+      },
+      "lastSessionId": "eb3e42ed-ea48-48dc-b9c2-968a89496d4b",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 1.1838068555133372,
+        "frame_duration_ms_count": 263,
+        "frame_duration_ms_max": 32.42291599999999,
+        "frame_duration_ms_min": 0.09862499999871945,
+        "frame_duration_ms_p50": 0.5395830000015849,
+        "frame_duration_ms_p95": 3.1709750000003516,
+        "frame_duration_ms_p99": 12.02440757999986
+      },
+      "lastToolDuration": 0,
+      "lastTotalCacheCreationInputTokens": 23266,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalInputTokens": 3,
+      "lastTotalOutputTokens": 146,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 0
+    },
+    "/Users/guanhuijun/ideaProjects/ding-omni-platform": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "exampleFiles": [
+        "AIMeetingAnalyzerServiceImpl.java",
+        "AIMeetingAbsService.java",
+        "AIFormRuleSkillHandler.java",
+        "pom.xml",
+        "AIMeetingAsstUtils.java"
+      ],
+      "exampleFilesGeneratedAt": 1773910135756,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 0,
+      "lastAPIDurationWithoutRetries": 0,
+      "lastCost": 0,
+      "lastDuration": 4244,
+      "lastFpsAverage": 4.92,
+      "lastFpsLow1Pct": 11.21,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {},
+      "lastSessionId": "4074a3cc-28c9-44a1-9bb3-136212cb51ec",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 7.375815285714209,
+        "frame_duration_ms_count": 14,
+        "frame_duration_ms_max": 89.21129100000007,
+        "frame_duration_ms_min": 0.09533300000020972,
+        "frame_duration_ms_p50": 0.511124999999538,
+        "frame_duration_ms_p95": 34.71691599999998,
+        "frame_duration_ms_p99": 78.312416
+      },
+      "lastToolDuration": 0,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalInputTokens": 0,
+      "lastTotalOutputTokens": 0,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 0
+    },
+    "/Users/guanhuijun/ideaProjects/ding-report-engine": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "exampleFiles": [
+        "IntelRptChartTranslateFormatUtils.java",
+        "IntelRptChartSearchServiceImpl.java",
+        "pom.xml",
+        "application-dev.properties",
+        "IntelRptQueryTranslateServiceImpl.java"
+      ],
+      "exampleFilesGeneratedAt": 1774091688586,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 109137,
+      "lastAPIDurationWithoutRetries": 109134,
+      "lastCost": 0,
+      "lastDuration": 656030,
+      "lastFpsAverage": 3.28,
+      "lastFpsLow1Pct": 214.5,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {},
+      "lastSessionId": "39726192-cfca-4b38-ba8b-2faed73b482d",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 2.1561317111627796,
+        "frame_duration_ms_count": 2150,
+        "frame_duration_ms_max": 164.27100000000064,
+        "frame_duration_ms_min": 0.14908400000058464,
+        "frame_duration_ms_p50": 1.736813000003167,
+        "frame_duration_ms_p95": 3.858600000001023,
+        "frame_duration_ms_p99": 4.740479820004255
+      },
+      "lastToolDuration": 0,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalInputTokens": 0,
+      "lastTotalOutputTokens": 0,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 0
+    },
+    "/Users/guanhuijun/ideaProjects/ding-third-platform": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "exampleFiles": [
+        "ESignAuthServiceImpl.java",
+        "AbsApiHandler.java",
+        "EsignApiType.java",
+        "ESignApiServiceImpl.java",
+        "OrgAuthUrlReq.java"
+      ],
+      "exampleFilesGeneratedAt": 1775698490722,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasCompletedProjectOnboarding": true,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 45398,
+      "lastAPIDurationWithoutRetries": 45391,
+      "lastCost": 0.205419,
+      "lastDuration": 114199,
+      "lastFpsAverage": 7.76,
+      "lastFpsLow1Pct": 188.67,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {
+        "glm-5": {
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 119808,
+          "costUSD": 0.205419,
+          "inputTokens": 27278,
+          "outputTokens": 365,
+          "webSearchRequests": 0
+        }
+      },
+      "lastSessionId": "5933a69e-3662-4dc3-83cf-2ea751b76ba2",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 1.12113057762557,
+        "frame_duration_ms_count": 876,
+        "frame_duration_ms_max": 50.76195800000005,
+        "frame_duration_ms_min": 0.0796249999984866,
+        "frame_duration_ms_p50": 0.8536659999990661,
+        "frame_duration_ms_p95": 2.5162917499997093,
+        "frame_duration_ms_p99": 5.137405999998009,
+        "hook_duration_ms_avg": 153.25,
+        "hook_duration_ms_count": 4,
+        "hook_duration_ms_max": 611,
+        "hook_duration_ms_min": 0,
+        "hook_duration_ms_p50": 1,
+        "hook_duration_ms_p95": 519.4999999999998,
+        "hook_duration_ms_p99": 592.6999999999998,
+        "pre_tool_hook_duration_ms_avg": 0.3333333333333333,
+        "pre_tool_hook_duration_ms_count": 3,
+        "pre_tool_hook_duration_ms_max": 1,
+        "pre_tool_hook_duration_ms_min": 0,
+        "pre_tool_hook_duration_ms_p50": 0,
+        "pre_tool_hook_duration_ms_p95": 0.8999999999999999,
+        "pre_tool_hook_duration_ms_p99": 0.98
+      },
+      "lastToolDuration": 85,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 119808,
+      "lastTotalInputTokens": 27278,
+      "lastTotalOutputTokens": 365,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 2
+    },
+    "/Users/guanhuijun/ideaProjects/dingcrm-parents": {
+      "allowedTools": [],
+      "disabledMcpjsonServers": [],
+      "enabledMcpjsonServers": [],
+      "exampleFiles": [
+        "FormEngineListViewServiceImpl.java",
+        "AIFormEngineController.java",
+        "IndicatorProcessServiceImpl.java",
+        "dev.properties",
+        "AIFormEngineServiceImpl.java"
+      ],
+      "exampleFilesGeneratedAt": 1778462492521,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasCompletedProjectOnboarding": true,
+      "hasTrustDialogAccepted": true,
+      "lastAPIDuration": 27773,
+      "lastAPIDurationWithoutRetries": 27757,
+      "lastCost": 0.279408,
+      "lastDuration": 201622,
+      "lastFpsAverage": 2.47,
+      "lastFpsLow1Pct": 232.2,
+      "lastGracefulShutdown": true,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastModelUsage": {
+        "glm-5": {
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "costUSD": 0.005065,
+          "inputTokens": 228,
+          "outputTokens": 157,
+          "webSearchRequests": 0
+        },
+        "glm-5[1m]": {
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 46336,
+          "costUSD": 0.274343,
+          "inputTokens": 48220,
+          "outputTokens": 403,
+          "webSearchRequests": 0
+        }
+      },
+      "lastSessionId": "66a56b00-851b-4fdf-98d4-e1503a17a0dc",
+      "lastSessionMetrics": {
+        "frame_duration_ms_avg": 0.8840152278227554,
+        "frame_duration_ms_count": 496,
+        "frame_duration_ms_max": 5.165249999998196,
+        "frame_duration_ms_min": 0.0655420000000504,
+        "frame_duration_ms_p50": 0.9180000000014844,
+        "frame_duration_ms_p95": 1.4750622500005193,
+        "frame_duration_ms_p99": 4.241508000000431,
+        "hook_duration_ms_avg": 1081,
+        "hook_duration_ms_count": 3,
+        "hook_duration_ms_max": 2881,
+        "hook_duration_ms_min": 167,
+        "hook_duration_ms_p50": 195,
+        "hook_duration_ms_p95": 2612.3999999999996,
+        "hook_duration_ms_p99": 2827.2799999999997,
+        "pre_tool_hook_duration_ms_avg": 0.25,
+        "pre_tool_hook_duration_ms_count": 4,
+        "pre_tool_hook_duration_ms_max": 1,
+        "pre_tool_hook_duration_ms_min": 0,
+        "pre_tool_hook_duration_ms_p50": 0,
+        "pre_tool_hook_duration_ms_p95": 0.8499999999999996,
+        "pre_tool_hook_duration_ms_p99": 0.9699999999999998
+      },
+      "lastToolDuration": 4,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 46336,
+      "lastTotalInputTokens": 48448,
+      "lastTotalOutputTokens": 560,
+      "lastTotalWebSearchRequests": 0,
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "projectOnboardingSeenCount": 0
+    }
+  },
+  "shiftEnterKeyBindingInstalled": true,
+  "showSpinnerTree": false,
+  "skillUsage": {
+    "claude-api": {
+      "lastUsedAt": 1778464456885,
+      "usageCount": 2
+    },
+    "claude-api:doc-coauthoring": {
+      "lastUsedAt": 1776497650806,
+      "usageCount": 1
+    },
+    "claude-mem:mem-search": {
+      "lastUsedAt": 1778462059750,
+      "usageCount": 1
+    },
+    "dws": {
+      "lastUsedAt": 1778829029263,
+      "usageCount": 1
+    },
+    "init": {
+      "lastUsedAt": 1775824070911,
+      "usageCount": 1
+    },
+    "review": {
+      "lastUsedAt": 1779343253764,
+      "usageCount": 7
+    },
+    "simplify": {
+      "lastUsedAt": 1774926191271,
+      "usageCount": 1
+    },
+    "superpowers-developing-for-claude-code:working-with-claude-code": {
+      "lastUsedAt": 1778462092169,
+      "usageCount": 1
+    },
+    "superpowers-lab:mcp-cli": {
+      "lastUsedAt": 1779068768766,
+      "usageCount": 2
+    },
+    "superpowers:brainstorm": {
+      "lastUsedAt": 1776416162512,
+      "usageCount": 6
+    },
+    "superpowers:brainstorming": {
+      "usageCount": 63,
+      "lastUsedAt": 1780047740963
+    },
+    "superpowers:execute-plan": {
+      "lastUsedAt": 1778318518115,
+      "usageCount": 1
+    },
+    "superpowers:executing-plans": {
+      "usageCount": 13,
+      "lastUsedAt": 1779761980390
+    },
+    "superpowers:finishing-a-development-branch": {
+      "lastUsedAt": 1777262023753,
+      "usageCount": 1
+    },
+    "superpowers:requesting-code-review": {
+      "usageCount": 17,
+      "lastUsedAt": 1779870163928
+    },
+    "superpowers:subagent-driven-development": {
+      "usageCount": 7,
+      "lastUsedAt": 1780032970397
+    },
+    "superpowers:systematic-debugging": {
+      "lastUsedAt": 1779346624137,
+      "usageCount": 8
+    },
+    "superpowers:using-superpowers": {
+      "lastUsedAt": 1776041787247,
+      "usageCount": 1
+    },
+    "superpowers:verification-before-completion": {
+      "lastUsedAt": 1776416179142,
+      "usageCount": 1
+    },
+    "superpowers:writing-plans": {
+      "usageCount": 23,
+      "lastUsedAt": 1780032871997
+    },
+    "superpowers:writing-skills": {
+      "lastUsedAt": 1774594718876,
+      "usageCount": 1
+    },
+    "update-config": {
+      "lastUsedAt": 1778813029816,
+      "usageCount": 2
+    },
+    "claude-code-setup:claude-automation-recommender": {
+      "usageCount": 1,
+      "lastUsedAt": 1779851499420
+    }
+  },
+  "sonnet1m45MigrationComplete": true,
+  "userID": "4e596f3fa060df54fa504aa6e5992f832f97bfe65b130cefb337e652ece4b3fa"
+}

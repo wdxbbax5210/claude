@@ -1,0 +1,42 @@
+package com.raycloud.yc.eco.ding.app.sale.order.service;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomerSO;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.dto.CustomerSignStatusCalcDTO;
+
+/**
+ * 合同订单客户SignStatus计算与变更公共服务
+ * 提供SignStatus计算和更新的统一入口
+ *
+ * 设计思路：
+ * - 统一入口：将分散在各模块的SignStatus变更逻辑收敛到公共服务
+ * - 白名单控制：通过enabledCorpIds参数区分计算逻辑
+ *   - null或不在白名单内：仅查询合同订单数量
+ *   - 在白名单内：查询合同订单数量 + 实际回款数量，合计后判断
+ * - DTO封装：参数通过DTO传递，便于后续扩展
+ * - 性能优化：支持传入已有customer对象，避免重复查询
+ */
+public interface SaleOrderSignStatusCalcService {
+
+    /**
+     * 计算并更新客户SignStatus
+     * 普通企业仅查合同订单数量；白名单企业查合同订单+实际回款数量
+     * 计算后更新客户DB数据和Solr数据
+     *
+     * @param dto 客户SignStatus计算参数
+     * @throws ParameterException 参数异常
+     */
+    void calcAndUpdateSignStatus(CustomerSignStatusCalcDTO dto) throws ParameterException;
+
+    /**
+     * 计算并更新客户SignStatus（传入已有customer对象）
+     * 避免重复查询customer，适用于已持有customer对象的场景
+     * 计算后更新客户DB数据和Solr数据，返回更新后的customer对象
+     *
+     * @param dto      客户SignStatus计算参数
+     * @param customer 已有的客户对象（避免重复查询）
+     * @return 更新后的客户对象（可供后续流程使用）
+     * @throws ParameterException 参数异常
+     */
+    CorpCustomerSO calcAndUpdateSignStatus(CustomerSignStatusCalcDTO dto, CorpCustomerSO customer) throws ParameterException;
+}

@@ -1,0 +1,111 @@
+package com.raycloud.yc.eco.ding.mcp.web.controller;
+
+import java.util.Objects;
+
+import com.raycloud.ding.commons.model.model.Result;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.*;
+
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import com.raycloud.yc.eco.ding.mcp.api.common.ApiResponse;
+import com.raycloud.yc.eco.ding.mcp.web.model.McpApiKeyVO;
+import com.raycloud.yc.eco.ding.mcp.web.model.request.McpApiKeyIdReq;
+import com.raycloud.yc.eco.ding.mcp.web.model.request.McpApiKeyListReq;
+import com.raycloud.yc.eco.ding.mcp.web.service.McpApiKeyMcpService;
+
+/**
+ * MCP API Key 管理控制器
+ * 提供 API Key 的生成、查询、失效、删除等管理接口
+ * <p>
+ * 设计思路：
+ * - Controller 只做参数接收 → Service 调用 → 结果返回，不做业务逻辑
+ * - Service 负责调用底层 McpApiKeyService 并处理返回结果
+ * - 身份注入：通过 @RequestAttribute 从拦截器注入的 CorpUserInfo 获取用户身份
+ * <p>
+ * 接口列表：
+ * - /generate: 获取/生成 API Key
+ * - /list: 查询企业内所有 API Key
+ * - /disable: 失效指定 API Key
+ * - /delete: 删除指定 API Key
+ */
+@Api(tags = "MCP API Key 管理")
+@RestController
+@RequestMapping("/mcp/api/key")
+public class McpApiKeyController {
+
+    @Autowired
+    private McpApiKeyMcpService mcpApiKeyMcpService;
+
+    @ApiOperation(value = "获取/生成 API Key", notes = "用户有有效的 Key 则返回，无则生成新的")
+    @PostMapping("/generate")
+    public ApiResponse<McpApiKey> generate(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        // 调用 Service 获取/生成 API Key
+        McpApiKey apiKey = mcpApiKeyMcpService.generate(userInfo);
+        // 如果被禁用则返回错误
+        if (Objects.isNull(apiKey)) {
+            // 中断流程
+            return ApiResponse.error(40002, "MCP-API-KEY被禁用，请联系企业管理员");
+        }
+        // 返回成功响应
+        return ApiResponse.success(apiKey);
+    }
+
+    @ApiOperation(value = "查询 API Key 列表", notes = "查询企业内所有 API Key 列表（支持分页和状态筛选）")
+    @PostMapping("/list")
+    public ApiResponse<Result<McpApiKeyVO>> list(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo, @RequestBody(required = false) McpApiKeyListReq request) {
+        // 调用 Service 分页查询
+        Result<McpApiKeyVO> result = mcpApiKeyMcpService.list(userInfo, request);
+        // 返回成功响应
+        return ApiResponse.success(result);
+    }
+
+    @ApiOperation(value = "失效 API Key", notes = "失效指定 API Key（管理员接口）")
+    @PostMapping("/disable")
+    public ApiResponse<Void> disable(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo, @RequestBody McpApiKeyIdReq request) {
+        // 调用 Service 失效 API Key
+        mcpApiKeyMcpService.disable(userInfo, request.getId());
+        // 返回成功响应
+        return ApiResponse.success(null);
+    }
+
+    @ApiOperation(value = "删除 API Key", notes = "删除指定 API Key（管理员接口）")
+    @PostMapping("/delete")
+    public ApiResponse<Void> delete(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo, @RequestBody McpApiKeyIdReq request) {
+        // 调用 Service 删除 API Key
+        mcpApiKeyMcpService.delete(userInfo, request.getId());
+        // 返回成功响应
+        return ApiResponse.success(null);
+    }
+
+    @ApiOperation(value = "查询企业 MCP 开关状态", notes = "查询企业 MCP 功能开关状态，不存在则自动创建")
+    @PostMapping("/switch/status")
+    public ApiResponse<McpApiSwitch> switchStatus(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        // 调用 Service 查询开关状态
+        McpApiSwitch switchRecord = mcpApiKeyMcpService.getSwitchStatus(userInfo);
+        // 返回成功响应
+        return ApiResponse.success(switchRecord);
+    }
+
+    @ApiOperation(value = "开启企业 MCP 功能", notes = "开启企业 MCP 功能（管理员接口）")
+    @PostMapping("/switch/enable")
+    public ApiResponse<Void> switchEnable(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        // 调用 Service 开启开关
+        mcpApiKeyMcpService.enableSwitch(userInfo);
+        // 返回成功响应
+        return ApiResponse.success(null);
+    }
+
+    @ApiOperation(value = "关闭企业 MCP 功能", notes = "关闭企业 MCP 功能（管理员接口）")
+    @PostMapping("/switch/disable")
+    public ApiResponse<Void> switchDisable(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        // 调用 Service 关闭开关
+        mcpApiKeyMcpService.disableSwitch(userInfo);
+        // 返回成功响应
+        return ApiResponse.success(null);
+    }
+}

@@ -1,0 +1,136 @@
+package com.raycloud.yc.eco.ding.mcp.form.engine.service.impl;
+
+import com.raycloud.ding.commons.model.utils.ListUtils;
+import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeploy;
+import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+import com.raycloud.ding.form.engine.module.template.pojo.BusinessDeployTemplate;
+import com.raycloud.ding.form.engine.processor.business.deploy.BusinessDeployProcessor;
+import com.raycloud.ding.form.engine.processor.field.LayoutFieldProcessor;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.enums.AppsType;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.service.CommonProcessService;
+import com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.utils.BusinessDeployTemplateUtils;
+import com.raycloud.yc.eco.ding.mcp.form.engine.service.FormEngineMcpService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 表单引擎 MCP Service 实现类
+ * 提供 CRM 表单引擎的核心业务能力，负责参数填充、Processor 调用、数据过滤
+ *
+ * 设计思路：
+ * - 参数填充：从 userInfo 提取 corpId/userId，根据企业设置判断 appType
+ * - Processor 调用：调用底层 form-engine 模块的 Processor 获取数据
+ * - 数据过滤：根据用户权限过滤模板列表
+ *
+ * 配置示例：
+ * Controller 调用: formEngineMcpService.simpleFieldList(userInfo, params)
+ * Service 实现: 参数填充 -> Processor 调用 -> 返回结果
+ */
+@Service("FormEngineMcpService")
+public class FormEngineMcpServiceImpl implements FormEngineMcpService {
+
+    @Autowired
+    private LayoutFieldProcessor layoutFieldProcessor;
+
+    @Autowired
+    private BusinessDeployProcessor businessDeployProcessor;
+
+    @Autowired
+    private CommonProcessService commonProcessService;
+
+    /**
+     * 填充字段列表参数的公共字段
+     * 从 userInfo 提取 corpId/userId，根据企业设置判断 appType
+     *
+     * @param userInfo        企业用户信息
+     * @param params          字段列表参数
+     * @param checkPermission 是否校验权限（simpleFieldList 不校验）
+     */
+    private void fillFieldListParams(CorpUserInfo userInfo, FieldListParams params, boolean checkPermission) {
+        // 从身份上下文注入企业 ID
+        params.setCorpId(userInfo.getCorpId());
+        // 从身份上下文注入用户 ID
+        params.setUserId(userInfo.getUserId());
+        // 设置权限校验标志
+        params.setPermission(checkPermission);
+        // 根据企业是否使用 ERP 设置应用类型
+        boolean useErp = commonProcessService.ifUseErp(userInfo.getCorpId());
+        // 如果企业使用 ERP，设置应用类型为 ERP_APP，否则为 CRM_APP
+        params.setAppType(useErp ? AppsType.ERP_APP.getKey() : AppsType.CRM_APP.getKey());
+    }
+
+    @Override
+    public List<BusinessDeployFieldVWO> simpleFieldList(CorpUserInfo userInfo, FieldListParams params) throws ParameterException {
+        // 填充公共参数（simpleFieldList 不校验权限）
+        fillFieldListParams(userInfo, params, false);
+        // 调用 Processor 获取简单字段列表
+        return layoutFieldProcessor.simpleFieldList(params);
+    }
+
+    @Override
+    public List<BusinessDeployFieldVWO> fieldList(CorpUserInfo userInfo, FieldListParams params) throws ParameterException {
+        // 填充公共参数（完整字段列表校验权限）
+        fillFieldListParams(userInfo, params, true);
+        // 调用 Processor 获取完整字段列表
+        return layoutFieldProcessor.fieldList(params);
+    }
+
+    @Override
+    public List<BusinessDeployFieldVWO> addFieldList(CorpUserInfo userInfo, FieldListParams params) throws ParameterException {
+        // 填充公共参数
+        fillFieldListParams(userInfo, params, true);
+        // 调用 Processor 获取新增界面字段列表
+        return layoutFieldProcessor.addFieldList(params);
+    }
+
+    @Override
+    public List<BusinessDeployFieldVWO> updFieldList(CorpUserInfo userInfo, FieldListParams params) throws ParameterException {
+        // 填充公共参数
+        fillFieldListParams(userInfo, params, true);
+        // 调用 Processor 获取编辑界面字段列表
+        return layoutFieldProcessor.updFieldList(params);
+    }
+
+    @Override
+    public List<BusinessDeployFieldVWO> detailFieldList(CorpUserInfo userInfo, FieldListParams params) throws ParameterException {
+        // 填充公共参数
+        fillFieldListParams(userInfo, params, true);
+        // 调用 Processor 获取详情界面字段列表
+        return layoutFieldProcessor.detailFieldList(params);
+    }
+
+    @Override
+    public List<BusinessDeploy> deployList(CorpUserInfo userInfo) {
+        // 从用户信息获取企业 ID
+        String corpId = userInfo.getCorpId();
+        // 调用 Processor 获取企业下所有业务对象列表
+        return businessDeployProcessor.findBusinessDeployList(corpId);
+    }
+
+    @Override
+    public List<BusinessDeployTemplate> templatePromptList(CorpUserInfo userInfo, FieldListParams params) throws ParameterException {
+        // 从用户信息获取企业 ID
+        String corpId = userInfo.getCorpId();
+        // 从请求参数获取业务对象 ID
+        String deployId = params.getDeployId();
+        // 从请求参数获取模板 ID（可选，用于指定模板范围）
+        String templateId = params.getTemplateId();
+        // 获取指定业务对象下的所有模板列表（未过滤权限）
+        List<BusinessDeployTemplate> allTemplateList = layoutFieldProcessor.findTemplateList(corpId, deployId, templateId, null);
+        // 根据用户权限过滤可见模板
+        List<BusinessDeployTemplate> ownerTemplateList = BusinessDeployTemplateUtils.filterOwnerTemplates(userInfo, allTemplateList);
+        // 按模板排序字段和 ID 排序
+        return ListUtils.stream(ownerTemplateList)
+                // 按模板排序字段排序，相同排序按 ID 排序
+                .sorted(Comparator.comparing(BusinessDeployTemplate::getTemplateOrder).thenComparing(BusinessDeployTemplate::getId))
+                // 收集为列表
+                .collect(Collectors.toList());
+    }
+}

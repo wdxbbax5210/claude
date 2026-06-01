@@ -1,0 +1,353 @@
+# MCP API Key管理 - 前后端交互文档
+
+> 创建日期: 2026-05-21
+
+---
+
+## 一、接口清单
+
+| 接口名称 | 请求路径 | 方法 | 用户角色 | 说明 |
+|----------|----------|------|----------|------|
+| 获取API Key | `/mcp/api/key/generate` | POST | 所有用户 | 获取或生成用户的API Key |
+| 查询列表 | `/mcp/api/key/list` | POST | 管理员 | 查询企业内所有API Key（含用户名称） |
+| 失效Key | `/mcp/api/key/disable` | POST | 管理员 | 将指定Key状态设为失效 |
+| 删除Key | `/mcp/api/key/delete` | POST | 管理员 | 删除指定Key记录 |
+
+---
+
+## 二、通用说明
+
+### 2.1 身份认证
+
+所有接口无需传递身份参数，由拦截器自动注入 `CorpUserInfo`（corpId、userId）。
+
+### 2.2 响应结构
+
+```json
+{
+  "code": 0,           // 响应码：0=成功，非0=错误
+  "message": "success", // 响应描述
+  "data": {}           // 业务数据，失败时为null
+}
+```
+
+### 2.3 错误码定义
+
+| code | message | 场景 |
+|------|---------|------|
+| 0 | success | 成功 |
+| 40001 | 参数错误 | 请求参数缺失或格式错误 |
+| 40002 | MCP-API-KEY被禁用，请联系企业管理员 | 用户Key已被管理员失效 |
+| 40101 | 身份认证失败 | corpId/userId 缺失或 token 获取失败 |
+| 50000 | 系统错误 | 未预期的异常 |
+
+---
+
+## 三、接口详情
+
+### 3.1 获取API Key
+
+**场景**：我的MCP API Key页面，用户获取自己的API Key
+
+**请求**
+
+```
+POST /mcp/api/key/generate
+Content-Type: application/json
+
+无需传递参数（身份从拦截器注入）
+```
+
+**响应 - 成功（有有效Key）**
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "id": 1,
+    "corpId": "corp001",
+    "userId": "user001",
+    "apiKey": "abc12345defghijkxyz9",
+    "status": 1,
+    "creatorId": "user001",
+    "created": "2026-05-21T10:30:00",
+    "changerId": "user001",
+    "modified": "2026-05-21T10:30:00"
+  }
+}
+```
+
+**响应 - 成功（无Key，生成新Key）**
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "id": 2,
+    "corpId": "corp001",
+    "userId": "user001",
+    "apiKey": "xyz78901qrstuvwnmn7",
+    "status": 1,
+    "creatorId": "user001",
+    "created": "2026-05-21T11:00:00",
+    "changerId": "user001",
+    "modified": "2026-05-21T11:00:00"
+  }
+}
+```
+
+**响应 - 失败（Key被禁用）**
+
+```json
+{
+  "code": 40002,
+  "message": "MCP-API-KEY被禁用，请联系企业管理员",
+  "data": null
+}
+```
+
+**前端处理逻辑**
+
+| code | 处理方式 |
+|------|----------|
+| 0 | 显示Key卡片，展示apiKey（部分隐藏）、创建时间、状态 |
+| 40002 | 显示禁用提示："您的API Key已被管理员禁用，请联系管理员" |
+
+---
+
+### 3.2 查询列表
+
+**场景**：MCP API Key管理页面，管理员查看所有用户的Key
+
+**请求**
+
+```
+POST /mcp/api/key/list
+Content-Type: application/json
+
+无需传递参数（身份从拦截器注入）
+```
+
+**响应 - 成功**
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "id": 1,
+      "corpId": "corp001",
+      "userId": "user001",
+      "userName": "张三",
+      "apiKey": "abc12345defghijkxyz9",
+      "status": 1,
+      "creatorId": "user001",
+      "created": "2026-05-21T10:30:00",
+      "changerId": "user001",
+      "modified": "2026-05-21T10:30:00"
+    },
+    {
+      "id": 2,
+      "corpId": "corp001",
+      "userId": "user002",
+      "userName": "李四",
+      "apiKey": "xy78901qrstuvwnmn7",
+      "status": 0,
+      "creatorId": "user002",
+      "created": "2026-05-20T09:15:00",
+      "changerId": "admin001",
+      "modified": "2026-05-21T08:00:00"
+    }
+  ]
+}
+```
+
+**响应字段说明**
+
+| 字段 | 类型 | 说明 | 前端处理 |
+|------|------|------|----------|
+| id | Long | 主键ID | 直接显示 |
+| userId | String | 用户ID | - |
+| userName | String | 用户名称 | 直接显示 |
+| apiKey | String | API Key完整值 | **部分隐藏展示**，复制时用完整值 |
+| status | Integer | 状态：1=有效，0=失效 | **前端转为状态标签** |
+| created | Date | 创建时间 | 格式化为 YYYY-MM-DD |
+
+**前端状态展示**
+
+| status值 | 展示文字 | 展示样式 | 操作按钮 |
+|----------|----------|----------|----------|
+| 1 | 有效 | ● 有效（绿色） | [失效] |
+| 0 | 失效 | ○ 失效（灰色） | [删除] |
+
+---
+
+### 3.3 失效Key
+
+**场景**：管理员点击[失效]按钮
+
+**请求**
+
+```
+POST /mcp/api/key/disable
+Content-Type: application/json
+
+{
+  "id": 1
+}
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| id | Long | 是 | API Key主键ID |
+
+**响应 - 成功**
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": null
+}
+```
+
+**前端处理逻辑**
+
+1. 弹窗确认："确定要失效此API Key吗？失效后用户将无法使用。"
+2. 用户确认后调用接口
+3. 成功后刷新列表，该Key状态变为失效
+
+---
+
+### 3.4 删除Key
+
+**场景**：管理员点击[删除]按钮
+
+**请求**
+
+```
+POST /mcp/api/key/delete
+Content-Type: application/json
+
+{
+  "id": 1
+}
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| id | Long | 是 | API Key主键ID |
+
+**响应 - 成功**
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": null
+}
+```
+
+**前端处理逻辑**
+
+1. 弹窗确认："确定要删除此API Key吗？删除后不可恢复。"
+2. 用户确认后调用接口
+3. 成功后刷新列表，该Key记录移除
+
+---
+
+## 四、前端通用处理
+
+### 4.1 API Key部分隐藏
+
+```javascript
+/**
+ * API Key部分隐藏处理
+ * @param {string} apiKey - 完整API Key
+ * @returns {string} - 部分隐藏后的Key
+ */
+function maskApiKey(apiKey) {
+  if (!apiKey) return '';
+  if (apiKey.length < 12) return apiKey;
+  return apiKey.substring(0, 8) + '****' + apiKey.substring(apiKey.length - 4);
+}
+
+// 示例
+// 输入: 'abc12345defghijkxyz9'
+// 输出: 'abc12345****xyz9'
+```
+
+### 4.2 状态展示配置
+
+```javascript
+const STATUS_CONFIG = {
+  1: { label: '有效', color: '#52c41a', icon: '●' },
+  0: { label: '失效', color: '#999999', icon: '○' }
+};
+
+/**
+ * 获取状态展示信息
+ * @param {number} status - 状态值
+ * @returns {object} - 状态展示配置
+ */
+function getStatusDisplay(status) {
+  return STATUS_CONFIG[status] || { label: '未知', color: '#999999', icon: '○' };
+}
+```
+
+### 4.3 复制功能
+
+```javascript
+/**
+ * 复制API Key到剪贴板
+ * @param {string} apiKey - 完整API Key
+ */
+async function copyApiKey(apiKey) {
+  try {
+    await navigator.clipboard.writeText(apiKey);
+    // toast提示"已复制"
+  } catch (err) {
+    // toast提示"复制失败，请手动复制"
+  }
+}
+```
+
+---
+
+## 五、页面与接口对应
+
+| 页面 | 接口 | 调用时机 |
+|------|------|----------|
+| 我的MCP API Key | `/mcp/api/key/generate` | 页面加载时调用 |
+| MCP API Key管理 | `/mcp/api/key/list` | 页面加载、筛选、搜索时调用 |
+| MCP API Key管理 | `/mcp/api/key/disable` | 点击[失效]按钮时调用 |
+| MCP API Key管理 | `/mcp/api/key/delete` | 点击[删除]按钮时调用 |
+
+---
+
+## 六、数据结构
+
+### McpApiKey（generate返回）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | Long | 主键ID |
+| corpId | String | 企业ID |
+| userId | String | 用户ID |
+| apiKey | String | API Key |
+| status | Integer | 状态：1=有效，0=失效 |
+| creatorId | String | 创建人ID |
+| created | Date | 创建时间 |
+| changerId | String | 修改人ID |
+| modified | Date | 修改时间 |
+
+### McpApiKeyVO（list返回）
+
+继承 McpApiKey，新增字段：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| userName | String | 用户名称 |

@@ -1,0 +1,71 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.query;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.common.enums.QueryType;
+import com.raycloud.ding.form.engine.module.common.query.BusinessDeployBaseQuery;
+import com.raycloud.ding.form.engine.module.field.enums.DomType;
+import com.raycloud.ding.form.engine.module.field.enums.FieldType;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import org.apache.commons.lang3.StringUtils;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ *
+ */
+public class CorpVisitSignRecordBasicQuery extends BusinessDeployBaseQuery {
+
+    @Override
+    public Map<String, Object> getParams() throws SQLException {
+        Map<String, Object> params = super.getParams();
+        try {
+            String corpId = this.getCorpId();
+            if (StringUtils.isBlank(corpId)) {
+                throw new SQLException("分表ID所需的corpId为空");
+            }
+            params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+            params.put("customerTableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+            params.put("contactorTableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+            params.put("receiveTableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+            params.put("userInfoTableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_10));
+            params.put("projectTableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+            params.put("dimensionTableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        } catch (ParameterException e) {
+            throw new SQLException(e.getMessage());
+        }
+        return params;
+    }
+
+    @Override
+    public Map<String, QueryType> getTypeSet() {
+        super.getTypeSet();
+        typeMap.put("id", new QueryType("a.id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("corp_id", new QueryType("a.corp_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("record_creator_id", new QueryType("a.record_creator_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("visit_type", new QueryType("a.visit_type", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("content", new QueryType("a.content", FieldType.SYSTEM_FIELD, DomType.TEXTAREA));
+        typeMap.put("customer_id", new QueryType("a.customer_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("relation_pictures", new QueryType("a.relation_pictures", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("sign_address", new QueryType("a.sign_address", FieldType.RELATE_FIELD, DomType.INPUT));
+        typeMap.put("sign_address_lon", new QueryType("a.sign_address_lon", FieldType.RELATE_FIELD, DomType.INTEGER));
+        typeMap.put("sign_address_lat", new QueryType("a.sign_address_lat", FieldType.RELATE_FIELD, DomType.INTEGER));
+        typeMap.put("sign_address_point", new QueryType("a.sign_address_point", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("visit_warn", new QueryType("a.visit_warn", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("warn_distance", new QueryType("a.warn_distance", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("created", new QueryType("a.created", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("modified", new QueryType("a.modified", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("enable_status", new QueryType("a.enable_status", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("sign_in_time", new QueryType("a.sign_in_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("sign_out_time", new QueryType("a.sign_out_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("project_id", new QueryType("a.project_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("dimension_id", new QueryType("a.dimension_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("sign_out_address", new QueryType("a.sign_out_address", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("sign_out_address_lon", new QueryType("a.sign_out_address_lon", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("sign_out_address_lat", new QueryType("a.sign_out_address_lat", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("sign_out_address_point", new QueryType("a.sign_out_address_point", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("visit_duration", new QueryType("a.visit_duration", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("visit_plan_id", new QueryType("a.visit_plan_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        return super.typeMap;
+    }
+}

@@ -1,0 +1,68 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.params;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 数据更新参数类（Tool 层）
+ * 用于 MCP Tool 方法的参数封装，供 AI Agent 调用
+ *
+ * 设计思路：
+ * - 数据定位：deployId + dataId 定位要更新的数据
+ * - 更新模式：incrUpd 控制增量更新或全量更新
+ * - 子表单支持：relationDatas 支持同时更新子表单数据
+ *
+ * JSON 示例：
+ * {"deployId":"customer","dataId":12345,"data":{"name":"李四"},"incrUpd":true}
+ */
+@Getter
+@Setter
+@Schema(description = "数据更新参数类（Tool 层）")
+public class FormDataUpdateParams implements Serializable {
+
+    // 序列化版本号
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    // 业务对象ID（必填）
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("业务对象ID")
+    @Schema(description = "业务对象ID", example = "customer", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String deployId;
+
+    // 数据ID（必填）
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("数据ID")
+    @Schema(description = "数据ID", example = "12345", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Long dataId;
+
+    // 模板ID
+    @JsonPropertyDescription("模板ID")
+    @Schema(description = "模板ID", example = "template001")
+    private String templateId;
+
+    // 主表单数据（必填）
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("主表单数据，key为字段名，value为字段值")
+    @Schema(description = "主表单数据", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Map<String, Object> data;
+
+    // 子表单数据
+    @JsonPropertyDescription("子表单数据，key为子对象ID，value为数据列表")
+    @Schema(description = "子表单数据")
+    private Map<String, List<Map<String, Object>>> relationDatas;
+
+    // 是否增量更新
+    @JsonPropertyDescription("是否增量更新，true只更新传入字段，false全量更新")
+    @Schema(description = "是否增量更新", example = "true")
+    private Boolean incrUpd;
+}

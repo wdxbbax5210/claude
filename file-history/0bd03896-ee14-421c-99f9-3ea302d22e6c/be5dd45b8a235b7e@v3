@@ -1,0 +1,89 @@
+package com.raycloud.yc.eco.ding.app.sale.order.service.impl;
+
+import com.google.common.collect.Lists;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+import com.raycloud.ding.form.engine.opt.base.ActionHandlerFactory;
+import com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.utils.BusinessObjectTransformUtils;
+import com.raycloud.yc.eco.ding.app.com.deploy.task.pojo.CorpTaskCustomerMerge;
+import com.raycloud.yc.eco.ding.app.customer.model.vo.CustomerMergePO;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomerSO;
+import com.raycloud.yc.eco.ding.app.customer.service.impl.AbsCustomerMergeRelevanceService;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrder;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.dto.CustomerMergeSignStatusCalcDTO;
+import com.raycloud.yc.eco.ding.app.sale.order.service.*;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.MessageCode;
+
+import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nParameterException;
+
+/**
+ * 合同订单
+ *
+ * @author 陈中前
+ * @date 2020/10/30
+ */
+@Service("SaleOrderCustomerMergeServiceImpl")
+@Slf4j
+public class SaleOrderCustomerMergeServiceImpl extends AbsCustomerMergeRelevanceService {
+
+    @Autowired
+    private SaleOrderDataService saleOrderDataService;
+
+    @Autowired
+    private CorpSaleOrderService corpSaleOrderService;
+
+    @Autowired
+    private CorpSaleOrderPGService corpSaleOrderPgService;
+
+    @Autowired
+    private SaleOrderSolrService saleOrderSolrService;
+
+    @Autowired
+    private SaleOrderSignStatusCalcService saleOrderSignStatusCalcService;
+
+    @Autowired
+    private ActionHandlerFactory actionHandlerFactory;
+
+    @Override
+    public String deployId() {
+        return DeployObject.SALE_ORDER.getKey();
+    }
+
+    @Override
+    public List<CorpTaskCustomerMerge> customerMergeRelevance(String corpId, CorpCustomerSO targetCustomer, CorpCustomerSO beMergeCustomer, CustomerMergePO mergePO) throws ParameterException {
+        if (targetCustomer == null || beMergeCustomer == null || StringUtils.isEmpty(corpId)) {
+            throw new I18nParameterException(MessageCode.APP_SALE_ORDER_PARAMETERS_INVALID, "参数不合法");
+        }
+        // 查询被合并客户下的订单
+        List<CorpSaleOrder> beMergeSaleOrders = saleOrderDataService.querySaleOrderList(corpId, null, beMergeCustomer.getId(), null, null, null, null, null);
+        // 计算并设置目标客户SignStatus（传入已有targetCustomer，保留lastTradedTime设置）
+        CustomerMergeSignStatusCalcDTO signStatusDTO = CustomerMergeSignStatusCalcDTO.builder().corpId(corpId).sourceCustomerId(beMergeCustomer.getId()).targetCustomerId(targetCustomer.getId()).build();
+        // 调用SignStatus公共服务（传入targetCustomer，只计算设置属性，不保存）
+        targetCustomer = saleOrderSignStatusCalcService.recalcMergeSignStatus(signStatusDTO, beMergeCustomer, targetCustomer, false, false, new Date());
+        // 将被合并客户下的订单转到目标客户下
+        corpSaleOrderService.updateSaleOrderCustomerByCustomer(corpId, beMergeCustomer.getId(), targetCustomer.getId());
+
+        return Lists.newArrayList(BusinessObjectTransformUtils.transform(DeployObject.SALE_ORDER.getKey(), beMergeSaleOrders));
+    }
+
+    @Override
+    public void customerMergeRelevancePgAndSolr(String corpId, CorpCustomerSO targetCustomer, CorpCustomerSO beMergeCustomer, CustomerMergePO mergePO) throws ParameterException {
+        if (targetCustomer == null || beMergeCustomer == null || StringUtils.isEmpty(corpId)) {
+            throw new I18nParameterException(MessageCode.APP_SALE_ORDER_PARAMETERS_INVALID, "参数不合法");
+        }
+        //更新被合并客户pg
+        corpSaleOrderPgService.updateSaleOrderCustomerByCustomer(corpId, beMergeCustomer.getId(), targetCustomer.getId(), targetCustomer.getCustomName());
+        //更新被合并客户solr
+        saleOrderSolrService.batchUpdateSaleOrderCustomer(corpId, beMergeCustomer.getId(), targetCustomer.getId(), targetCustomer.getCustomName());
+        //更新目标客户pg和solr
+        corpSaleOrderPgService.updateSaleOrderCustomerByCustomer(corpId, targetCustomer.getId(), targetCustomer.getId(), targetCustomer.getCustomName());
+        saleOrderSolrService.batchUpdateSaleOrderCustomer(corpId, targetCustomer.getId(), targetCustomer.getId(), targetCustomer.getCustomName());
+    }
+}

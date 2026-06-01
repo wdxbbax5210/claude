@@ -1,0 +1,27 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.model.rsp;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.model.BusinessDeploy;
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiRsp;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serial;
+import java.util.List;
+
+/**
+ * 业务对象列表查询响应参数
+ * 继承 ApiRsp，data 字段为业务对象列表
+ *
+ * JSON 示例：
+ * {"code":200,"message":"操作成功","success":true,"data":[{...}]}
+ */
+@Data
+@NoArgsConstructor
+@Schema(description = "业务对象列表查询响应参数")
+public class DeployListRsp extends ApiRsp<List<BusinessDeploy>> {
+
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+}

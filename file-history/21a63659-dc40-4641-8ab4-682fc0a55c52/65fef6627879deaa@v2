@@ -1,0 +1,316 @@
+# ding-mcp-server 模块拆分设计文档
+
+## 文档信息
+
+| 项目 | 内容 |
+|------|------|
+| 版本 | v1.0 |
+| 日期 | 2026-05-14 |
+| 适用模块 | ding-mcp-server |
+| 设计目标 | 拆分为公共 jar 模块 + 独立 JVM 启动模块，支持双模式使用 |
+
+---
+
+## 一、设计背景
+
+### 1.1 双模式使用需求
+
+ding-mcp-server 需支持两种使用场景：
+
+| 场景 | 使用方式 | 部署形态 |
+|------|----------|----------|
+| 场景1 | ding-agent 等项目以 jar 包依赖引入 | 同一 JVM，Tool Bean 直接注入 |
+| 场景2 | 独立部署，提供 MCP 协议服务 | 外部 agent 通过 MCP 协议连接 |
+
+### 1.2 当前结构问题
+
+当前 ding-mcp-server 是单一模块，包含：
+- Tool 定义（可复用）
+- Handler 实现（可复用）
+- API 模型（可复用）
+- 启动类（不可复用）
+- WebFlux 运行配置（不可复用）
+
+无法被其他项目以 jar 依赖方式引入复用 Tool 能力。
+
+---
+
+## 二、拆分方案
+
+### 2.1 模块划分
+
+| 模块名 | 类型 | 包含内容 | 被依赖方 |
+|--------|------|----------|----------|
+| **mcp-server-core** | 公共 jar | Tool 定义、Handler 实现、API 模型、HTTP 工具、自动配置 | ding-agent、mcp-server-start、其他项目 |
+| **mcp-server-start** | 可执行 jar | 启动类、运行配置、MCP Server 端点 | 无（独立部署） |
+
+### 2.2 目录结构
+
+**mcp-server-core（公共 jar 模块）：**
+```
+mcp-server-core/
+├── pom.xml
+├── src/main/java/
+│   └── com/raycloud/yc/eco/ding/mcp/server/
+│       ├── api/
+│       │   ├── enums/                    # API 类型枚举
+│       │   ├── handler/                  # Handler 实现
+│       │   │   ├── base/                 # Handler 基类和工厂
+│       │   │   ├── org/                  # 组织架构 Handler
+│       │   │   └── form/                 # 表单 Handler
+│       │   └── model/                    # 公共模型
+│       ├── http/                         # HTTP 工具
+│       ├── tool/                         # Tool 定义
+│       │   ├── org/OrgTool.java
+│       │   └── form/*.java
+│       └── autoconfigure/                # 自动配置
+│           └── McpServerCoreAutoConfiguration.java
+└── src/main/resources/
+    └── META-INF/spring/
+        └── org.springframework.boot.autoconfigure.AutoConfiguration.imports
+```
+
+**mcp-server-start（独立 JVM 模块）：**
+```
+mcp-server-start/
+├── pom.xml
+├── src/main/java/
+│   └── com/raycloud/yc/eco/ding/mcp/server/
+│       └── app/
+│           ├── App.java                  # 启动类
+│           └── config/
+│               ├── WebClientConfig.java
+│               ├── OpenApiConfig.java
+│               ├── ConverterConfig.java
+│               └── PlaceholderConfigurer.java
+└── src/main/resources/
+    ├── application.yml
+    ├── application-local.yml
+    ├── application-dev.yml
+    ├── application-prod.yml
+    └── logback-spring.xml
+```
+
+### 2.3 依赖关系
+
+```
+mcp-server-start (独立 JVM)
+  ├── 依赖 mcp-server-core
+  ├── 依赖 spring-ai-starter-mcp-server-webflux
+  ├── 依赖 spring-boot-starter-webflux
+  └── 打包：spring-boot-maven-plugin
+
+        ↓ 依赖
+
+mcp-server-core (公共 jar)
+  ├── 依赖 spring-ai-alibaba-agent-framework
+  ├── 依赖 hutool、guava、gson
+  ├── 依赖 lombok
+  └── 打包：maven-jar-plugin
+
+        ↓ 被依赖
+
+ding-agent / 其他项目
+  ├── 依赖 mcp-server-core
+  └── Tool Bean 自动注入
+```
+
+---
+
+## 三、依赖配置
+
+### 3.1 mcp-server-core pom.xml
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.raycloud.yc.eco.ding.data.engine</groupId>
+        <artifactId>ding-ai-platform</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>mcp-server-core</artifactId>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.alibaba.cloud.ai</groupId>
+            <artifactId>spring-ai-alibaba-agent-framework</artifactId>
+        </dependency>
+
+        <!-- 工具类 -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+        </dependency>
+    </dependencies>
+</project>
+```
+
+### 3.2 mcp-server-start pom.xml
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.raycloud.yc.eco.ding.data.engine</groupId>
+        <artifactId>ding-ai-platform</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>mcp-server-start</artifactId>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- 核心 jar 依赖 -->
+        <dependency>
+            <groupId>com.raycloud.yc.eco.ding.data.engine</groupId>
+            <artifactId>mcp-server-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- MCP服务端 SSE传输（WebFlux） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webflux</artifactId>
+        </dependency>
+
+        <!-- Spring Boot WebFlux -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+
+        <!-- SpringDoc OpenAPI -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>mcp-server-start</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring-boot-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <mainClass>com.raycloud.yc.eco.ding.mcp.server.app.App</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+
+---
+
+## 四、自动配置设计
+
+### 4.1 McpServerCoreAutoConfiguration
+
+```java
+package com.raycloud.yc.eco.ding.mcp.server.autoconfigure;
+
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.context.annotation.ComponentScan;
+
+@AutoConfiguration
+@ComponentScan(basePackages = {
+    "com.raycloud.yc.eco.ding.mcp.server.tool",
+    "com.raycloud.yc.eco.ding.mcp.server.api.handler"
+})
+public class McpServerCoreAutoConfiguration {
+    // 扫描 Tool 和 Handler，自动注册为 Bean
+}
+```
+
+### 4.2 AutoConfiguration.imports
+
+```
+com.raycloud.yc.eco.ding.mcp.server.autoconfigure.McpServerCoreAutoConfiguration
+```
+
+---
+
+## 五、文件迁移清单
+
+### 5.1 迁移到 mcp-server-core
+
+| 原路径 | 新路径 |
+|--------|--------|
+| `tool/org/OrgTool.java` | 保持不变 |
+| `tool/form/*.java` | 保持不变 |
+| `api/handler/base/*.java` | 保持不变 |
+| `api/handler/org/*.java` | 保持不变 |
+| `api/handler/form/**/*.java` | 保持不变 |
+| `api/enums/*.java` | 保持不变 |
+| `api/model/**/*.java` | 保持不变 |
+| `http/*.java` | 保持不变 |
+
+### 5.2 迁移到 mcp-server-start
+
+| 原路径 | 新路径 |
+|--------|--------|
+| `App.java` | `app/App.java` |
+| `config/WebClientConfig.java` | `app/config/WebClientConfig.java` |
+| `config/OpenApiConfig.java` | `app/config/OpenApiConfig.java` |
+| `config/ConverterConfig.java` | `app/config/ConverterConfig.java` |
+| `config/PlaceholderConfigurer.java` | `app/config/PlaceholderConfigurer.java` |
+| `application*.yml` | 保持不变 |
+| `logback-spring.xml` | 保持不变 |
+
+---
+
+## 六、总结
+
+| 改造项 | 内容 |
+|--------|------|
+| 模块拆分 | ding-mcp-server → mcp-server-core + mcp-server-start |
+| core 职责 | Tool 定义、Handler 实现、API 模型、自动配置 |
+| start 职责 | 启动类、运行配置、MCP Server 端点 |
+| 打包方式 | core 普通 jar，start 可执行 jar |
+
+---
+
+*文档结束 - v1.0*

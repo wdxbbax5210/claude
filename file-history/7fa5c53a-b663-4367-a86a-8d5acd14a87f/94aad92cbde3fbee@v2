@@ -1,0 +1,299 @@
+# ding-mcp-server 表单引擎 MCP 工具设计
+
+> **目标**：为 ding-mcp-server 项目创建表单引擎 MCP 工具，调用 dingcrm-mcpapi 的 HTTP 接口，提供业务对象和字段查询能力。
+
+---
+
+## 1. 架构概述
+
+### 1.1 系统架构
+
+```
+AI 用户 → MCP Tool（FormFieldTool / FormDeployTool）
+         → FormEngineService（封装 HTTP 调用）
+         → dingcrm-mcpapi HTTP 接口（7 个接口）
+         → ApiResponse 返回
+         → Service 解析响应返回给 AI
+```
+
+### 1.2 项目关系
+
+| 项目 | JDK | Spring Boot | 职责 |
+|------|-----|-------------|------|
+| ding-mcp-server | 21 | 3.x | MCP 工具服务，对外暴露 AI 可调用的工具 |
+| dingcrm-mcpapi | 8 | 2.5.6 | HTTP API 服务，提供表单引擎接口 |
+
+**说明**：两个项目无法互相引用（JDK/框架版本差异），需要在 mcp-server 中创建数据结构类。
+
+---
+
+## 2. HTTP 接口清单
+
+| 接口路径 | 说明 | 返回类型 |
+|----------|------|----------|
+| `/api/form/engine/simple/field/list` | 简单字段列表（不校验权限） | `List<BusinessDeployFieldVWO>` |
+| `/api/form/engine/field/list` | 完整字段列表 | `List<BusinessDeployFieldVWO>` |
+| `/api/form/engine/add/field/list` | 新增界面字段列表 | `List<BusinessDeployFieldVWO>` |
+| `/api/form/engine/upd/field/list` | 编辑界面字段列表 | `List<BusinessDeployFieldVWO>` |
+| `/api/form/engine/detail/field/list` | 详情界面字段列表 | `List<BusinessDeployFieldVWO>` |
+| `/api/form/engine/deploy/list` | 业务对象列表 | `List<BusinessDeploy>` |
+| `/api/form/engine/template/list` | 模板列表 | `List<BusinessDeployTemplate>` |
+
+### 2.1 身份传递
+
+所有接口通过 HTTP Header 传递身份信息：
+- `X-Corp-Id`：企业 ID（必填）
+- `X-User-Id`：用户 ID（必填）
+
+### 2.2 请求参数
+
+字段查询接口使用 `FieldListParams`：
+- `deployId`：业务对象 ID（必填）
+- `templateId`：模板 ID（可选）
+
+---
+
+## 3. 文件结构
+
+```
+ding-mcp-server/src/main/java/com/raycloud/yc/eco/ding/mcp/server/
+├── service/
+│   ├── AbsMCPService.java          # 抽象基类，封装公共方法
+│   └── FormEngineService.java      # 表单引擎 HTTP 服务
+├── tool/
+│   └── form/
+│       ├── FormFieldTool.java      # 字段查询 MCP 工具（5 个方法）
+│       └── FormDeployTool.java     # 业务对象 MCP 工具（2 个方法）
+└── http/
+    └── model/
+        ├── ApiResponse.java        # HTTP 响应体
+        ├── FieldListParams.java    # 字段查询请求参数
+        └── form/
+            ├── BusinessDeploy.java           # 业务对象
+            ├── BusinessDeployTemplate.java   # 业务对象模板
+            ├── BusinessDeployField.java      # 字段信息
+            └── DicOption.java                # 字典选项
+```
+
+---
+
+## 4. 类设计详情
+
+### 4.1 AbsMCPService（抽象基类）
+
+**职责**：
+- 封装 MCP HTTP 调用的公共逻辑
+- 从 yml 配置读取 MCPAPI 服务地址
+- 构建 HTTP Header（身份信息）
+- 解析 ApiResponse 并格式化返回
+
+**核心方法**：
+```java
+// 构建 HTTP Header
+protected Map<String, String> buildHeaders(String corpId, String userId);
+
+// 解析 ApiResponse 并格式化返回
+// 成功：返回 data 的 JSON 字符串
+// 失败：返回 "code:message"
+protected String formatResponse(ApiResponse<?> response);
+
+// 构建完整请求 URL
+protected String buildUrl(String path);
+```
+
+**配置注入**：
+```java
+@Value("${mcpapi.base-url}")
+protected String baseUrl;
+```
+
+---
+
+### 4.2 FormEngineService
+
+**职责**：
+- 继承 AbsMCPService
+- 实现 7 个 HTTP 接口调用方法
+
+**方法列表**：
+| 方法 | 接口路径 |
+|------|----------|
+| `simpleFieldList()` | `/api/form/engine/simple/field/list` |
+| `fieldList()` | `/api/form/engine/field/list` |
+| `addFieldList()` | `/api/form/engine/add/field/list` |
+| `updFieldList()` | `/api/form/engine/upd/field/list` |
+| `detailFieldList()` | `/api/form/engine/detail/field/list` |
+| `deployList()` | `/api/form/engine/deploy/list` |
+| `templateList()` | `/api/form/engine/template/list` |
+
+---
+
+### 4.3 FormFieldTool（MCP 工具）
+
+**职责**：
+- 提供 5 个字段查询 MCP 工具方法
+- 使用 `@Tool` + `@ToolParam` 注解定义工具
+
+**方法列表**：
+| 方法 | 说明 |
+|------|------|
+| `simpleFieldList()` | 查询简单字段列表（不校验权限） |
+| `fieldList()` | 查询完整字段列表 |
+| `addFieldList()` | 查询新增界面字段列表 |
+| `updFieldList()` | 查询编辑界面字段列表 |
+| `detailFieldList()` | 查询详情界面字段列表 |
+
+**参数设计**：
+- 必填：`corpId`、`userId`、`deployId`
+- 可选：`templateId`
+
+---
+
+### 4.4 FormDeployTool（MCP 工具）
+
+**职责**：
+- 提供 2 个业务对象相关 MCP 工具方法
+
+**方法列表**：
+| 方法 | 说明 |
+|------|------|
+| `deployList()` | 查询业务对象列表 |
+| `templateList()` | 查询模板列表 |
+
+---
+
+### 4.5 数据结构类
+
+#### ApiResponse（HTTP 响应体）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `code` | Integer | 响应码，0=成功 |
+| `message` | String | 响应描述 |
+| `data` | T | 业务数据（泛型） |
+
+#### FieldListParams（请求参数）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `deployId` | String | 业务对象 ID（必填） |
+| `templateId` | String | 模板 ID（可选） |
+
+#### BusinessDeploy（业务对象）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `deployId` | String | 对象 ID |
+| `deployName` | String | 对象名称 |
+| `deployAlias` | String | 别名 |
+| `deployGroup` | String | 对象分组 |
+| `deployType` | String | 对象类型 |
+| `deployOrder` | Integer | 顺序 |
+| `enableStatus` | Integer | 有效状态 |
+
+#### BusinessDeployTemplate（业务对象模板）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `templateId` | String | 模板 ID |
+| `templateName` | String | 模板名称 |
+| `deployId` | String | 对象 ID |
+| `templateType` | Integer | 模板类型 |
+| `templateOrder` | Integer | 排序 |
+| `enableStatus` | Integer | 有效状态 |
+
+#### BusinessDeployField（字段信息）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `fieldId` | String | 字段 ID |
+| `fieldName` | String | 字段名称 |
+| `fieldTitle` | String | 字段标题 |
+| `fieldDomType` | String | DOM 元素类型 |
+| `fieldOrder` | Integer | 字段顺序 |
+| `isRequired` | Boolean | 是否必填 |
+| `isVisible` | Boolean | 是否可见 |
+| `isSensitive` | Boolean | 是否脱敏 |
+| `defaultValue` | String | 默认值 |
+| `description` | String | 字段描述 |
+| `dicOptions` | List<DicOption> | 字典选项列表 |
+| `childFieldList` | List<BusinessDeployField> | 子字段列表 |
+
+#### DicOption（字典选项）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `value` | String | 选项值 |
+| `name` | String | 选项名称 |
+
+---
+
+## 5. 配置设计
+
+### 5.1 yml 配置
+
+**application-local.yml**：
+```yaml
+mcpapi:
+  base-url: http://localhost:8080
+```
+
+**application-dev.yml**：
+```yaml
+mcpapi:
+  base-url: http://dev-api.example.com
+```
+
+**application-prod.yml**：
+```yaml
+mcpapi:
+  base-url: https://api.example.com
+```
+
+---
+
+## 6. 编码规范要求
+
+遵循 `编码风格规范-注释与注解.md`：
+
+- **类注释**：概述 + 设计思路 + 配置示例
+- **方法注释**：完整 JavaDoc，接口实现无需重复注释，私有方法需要注释
+- **字段注释**：@Autowired 注入无需注释，常量必须有注释
+- **行内注释**：每一行都必须有注释，说明意图而非实现（3-12字）
+- **Service 注解**：`@Service("BeanName")` 显式指定名称
+- **JSON 处理**：使用 fastjson
+
+---
+
+## 7. 依赖说明
+
+复用现有架构组件：
+- `WebClientConfig`：WebClient 配置（已存在）
+- `HttpUtils`：HTTP 请求工具类（已存在）
+
+需要在 pom.xml 中确认 fastjson 依赖：
+```xml
+<dependency>
+    <groupId>com.alibaba.fastjson2</groupId>
+    <artifactId>fastjson2</artifactId>
+</dependency>
+```
+
+---
+
+## 8. 实现任务清单
+
+| Task | 文件 | 说明 |
+|------|------|------|
+| 1 | `application-*.yml` | 添加 mcpapi.base-url 配置 |
+| 2 | `AbsMCPService.java` | 创建抽象基类 |
+| 3 | `ApiResponse.java` | 创建 HTTP 响应体 |
+| 4 | `FieldListParams.java` | 创建请求参数类 |
+| 5 | `BusinessDeploy.java` | 创建业务对象类 |
+| 6 | `BusinessDeployTemplate.java` | 创建模板类 |
+| 7 | `BusinessDeployField.java` | 创建字段类 |
+| 8 | `DicOption.java` | 创建字典选项类 |
+| 9 | `FormEngineService.java` | 创建表单引擎服务 |
+| 10 | `FormFieldTool.java` | 创建字段 MCP 工具 |
+| 11 | `FormDeployTool.java` | 创建业务对象 MCP 工具 |
+| 12 | 编译验证 | 验证项目编译通过 |

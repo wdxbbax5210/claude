@@ -1,0 +1,129 @@
+package com.raycloud.ding.schedule.task.client.common.constants;
+
+
+import java.time.ZoneId;
+import java.util.TimeZone;
+
+public class Constants {
+
+    /**
+     * 成功状态
+     */
+    public final static String STATUS_SUCCESS = "0";
+
+    /**
+     * 错误状态
+     */
+    public final static String STATUS_FAILD = "-1";
+
+    /**
+     * 逗号
+     */
+    public final static String STR_COMMA = ",";
+
+    /**
+     * 冒号
+     */
+    public final static String STR_COLON = ":";
+
+    /**
+     * 短信发送优先级:高
+     */
+    public final static int PHONE_MESSAGE_PRIORITY_HIGH = 1;
+
+    /**
+     * 短信发送优先级:中
+     */
+    public final static int PHONE_MESSAGE_PRIORITY_MIDDLE = 2;
+
+    /**
+     * 短信发送优先级:低
+     */
+    public final static int PHONE_MESSAGE_PRIORITY_LOW = 3;
+
+    /**
+     * 短信发送状态:失败
+     */
+    public final static int PHONE_MESSAGE_SEND_STATUS_FAILD = -1;
+
+    /**
+     * 短信发送状态:等待
+     */
+    public final static int PHONE_MESSAGE_SEND_STATUS_WAIT = 0;
+
+    /**
+     * 短信发送状态:成功
+     */
+    public final static int PHONE_MESSAGE_SEND_STATUS_SUCCCESS = 1;
+
+    /**
+     * 短信相同内容:是
+     */
+    public final static int PHONE_MESSAGE_SAME_CONTENT_YES = 1;
+
+    /**
+     * 短信相同内容:否
+     */
+    public final static int PHONE_MESSAGE_SAME_CONTENT_NOT = 0;
+
+    /**
+     * 短信类型:106-验证类 2-营销类
+     */
+    public final static int PHONE_MESSAGE_TYPE_IDENTIFY = 106;
+
+    /**
+     * 短信类型:106-验证类 2-营销类
+     */
+    public final static int PHONE_MESSAGE_TYPE_MARKET = 2;
+
+    /**
+     * 有效:是
+     */
+    public final static int VALID_YES = 0;
+
+    /**
+     * 有效:否
+     */
+    public final static int VALID_NO = -1;
+
+    /**
+     * 消息发送优先级:高
+     */
+    public final static int REMIND_MESSAGE_PRIORITY_HIGH = 1;
+
+    /**
+     * 消息发送优先级:中
+     */
+    public final static int REMIND_MESSAGE_PRIORITY_MIDDLE = 2;
+
+    /**
+     * 消息发送优先级:低
+     */
+    public final static int REMIND_MESSAGE_PRIORITY_LOW = 3;
+
+    /**
+     * 消息发送状态:失败
+     */
+    public final static int REMIND_MESSAGE_SEND_STATUS_FAILD = -1;
+
+    /**
+     * 消息发送状态:等待
+     */
+    public final static int REMIND_MESSAGE_SEND_STATUS_WAIT = 0;
+
+    /**
+     * 消息发送状态:成功
+     */
+    public final static int REMIND_MESSAGE_SEND_STATUS_SUCCCESS = 1;
+
+    /**
+     * 发送类型：0、直接发送 1、回调发送
+     */
+    public final static int REMIND_MESSAGE_SEND_TYPE_NOW = 0;
+
+    /**
+     * 发送类型：0、直接发送 1、回调发送
+     */
+    public final static int REMIND_MESSAGE_SEND_TYPE_CALLBACK = 1;
+
+}

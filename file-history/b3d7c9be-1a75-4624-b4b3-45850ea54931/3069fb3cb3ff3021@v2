@@ -1,0 +1,202 @@
+package com.raycloud.yc.eco.ding.app.project.dao;
+
+import com.google.common.collect.Maps;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import com.raycloud.yc.eco.ding.app.com.common.dao.adapter.SqlSessionMapClient;
+import com.raycloud.yc.eco.ding.app.sr.project.pojo.CorpProject;
+import com.raycloud.yc.eco.ding.app.project.query.CorpProjectBasicQuery;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 项目基础数据访问层（MySQL）
+ * 提供标准CRUD操作，不包含JOIN查询和定制SQL
+ *
+ * 设计思路：
+ * - 分表策略：使用CORP_SHARING_32，按corpId分32张表
+ * - 参数组装：统一使用Maps.newHashMap()构建查询参数
+ * - 异常处理：抛出Exception交由Service层统一处理
+ *
+ * @author 管辉俊
+ */
+@Repository
+public class CorpProjectBasicDao {
+
+    @Autowired
+    private SqlSessionMapClient sqlSessionMapClient;
+
+    /**
+     * 新增项目
+     * 自动设置分表ID和企业ID，插入成功返回自增主键
+     *
+     * @param corpId 企业ID，用于分表和权限校验
+     * @param project 项目实体，包含业务字段
+     * @return 插入成功返回记录ID，失败返回-1L
+     * @throws Exception 数据库操作异常
+     */
+    public Long insertSingleBean(String corpId, CorpProject project) throws Exception {
+        project.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        project.setCorpId(corpId);
+        int insert = sqlSessionMapClient.insert("CorpProject.insertSingleBean", project);
+        if (insert > 0) {
+            return project.getId();
+        }
+        return -1L;
+    }
+
+    /**
+     * 根据主键查询项目
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param id     记录主键ID
+     * @return 项目实体，不存在时返回null
+     * @throws Exception 数据库操作异常
+     */
+    public CorpProject querySingleBeanByKey(String corpId, Long id) throws Exception {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("id", id);
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.queryForObject("CorpProject.querySingleBeanByKey", params);
+    }
+
+    /**
+     * 根据主键批量查询项目
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param ids    记录主键ID列表
+     * @return 项目列表，不存在时返回空列表
+     * @throws Exception 数据库操作异常
+     */
+    public List<CorpProject> querySingleBeanByKeys(String corpId, List<Long> ids) throws Exception {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyList();
+        }
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("ids", ids);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.queryForList("CorpProject.querySingleBeanByKeys", params);
+    }
+
+    /**
+     * 根据主键删除项目
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param id     记录主键ID
+     * @return 删除成功返回影响行数，失败返回0
+     * @throws Exception 数据库操作异常
+     */
+    public Integer deleteSingleBeanByKey(String corpId, Long id) throws Exception {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("id", id);
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete("CorpProject.deleteSingleBeanByKey", params);
+    }
+
+    /**
+     * 根据主键批量删除项目
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param ids    记录主键ID列表
+     * @return 删除成功返回影响行数，失败返回0
+     * @throws Exception 数据库操作异常
+     */
+    public Integer deleteSingleBeanByKeys(String corpId, List<Long> ids) throws Exception {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("ids", ids);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete("CorpProject.deleteSingleBeanByKeys", params);
+    }
+
+    /**
+     * 根据企业删除所有项目
+     * 用于企业数据清理场景
+     *
+     * @param corpId 企业ID
+     * @return 删除成功返回影响行数，失败返回0
+     * @throws Exception 数据库操作异常
+     */
+    public Integer deleteSingleBeanByCorpId(String corpId) throws Exception {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete("CorpProject.deleteSingleBeanByCorpId", params);
+    }
+
+    /**
+     * 根据主键更新项目
+     * 全量更新模式，null值字段也会被更新
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param project 项目实体，包含更新字段
+     * @return 更新成功返回影响行数，失败返回0
+     * @throws Exception 数据库操作异常
+     */
+    public Integer updateSingleBeanByKey(String corpId, CorpProject project) throws Exception {
+        project.setCorpId(corpId);
+        project.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.update("CorpProject.updateSingleBeanByKey", project);
+    }
+
+    /**
+     * 按条件分页查询项目
+     *
+     * @param query 查询条件对象，包含分页参数和过滤条件
+     * @return 分页结果对象，包含记录列表和总数
+     * @throws SQLException 数据库操作异常
+     */
+    public Result<CorpProject> querySingleBeanListWithPage(CorpProjectBasicQuery query) throws SQLException {
+        Result<CorpProject> rs = new Result<CorpProject>();
+        Map<String, Object> params = query.getParams();
+        Integer count = sqlSessionMapClient.queryForObject("CorpProject.querySingleBeanListCount", params);
+        rs.setCount(count);
+        if (count <= 0) {
+            return rs;
+        }
+        rs.setList(querySingleBeanList(params, "CorpProject.querySingleBeanListWithPage"));
+        return rs;
+    }
+
+    /**
+     * 按条件查询项目列表
+     *
+     * @param query 查询条件对象，包含过滤条件
+     * @return 项目列表，无数据时返回空列表
+     * @throws SQLException 数据库操作异常
+     */
+    public List<CorpProject> querySingleBeanList(CorpProjectBasicQuery query) throws SQLException {
+        return querySingleBeanList(query.getParams(), "CorpProject.querySingleBeanList");
+    }
+
+    /**
+     * 按条件查询项目列表（内部方法）
+     *
+     * @param params        查询参数Map
+     * @param statementName MyBatis语句名称
+     * @return 项目列表
+     * @throws SQLException 数据库操作异常
+     */
+    private List<CorpProject> querySingleBeanList(Map<String, Object> params, String statementName) throws SQLException {
+        return sqlSessionMapClient.queryForList(statementName, params);
+    }
+
+    /**
+     * 按条件查询项目总数
+     *
+     * @param query 查询条件对象
+     * @return 记录总数
+     * @throws SQLException 数据库操作异常
+     */
+    public Integer querySingleBeanListCount(CorpProjectBasicQuery query) throws SQLException {
+        return sqlSessionMapClient.queryForObject("CorpProject.querySingleBeanListCount", query.getParams());
+    }
+}

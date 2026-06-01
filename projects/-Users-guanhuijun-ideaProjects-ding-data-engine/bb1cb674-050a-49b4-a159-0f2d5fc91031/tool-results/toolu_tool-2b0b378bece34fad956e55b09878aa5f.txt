@@ -1,0 +1,252 @@
+docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md:17:| **POJO 继承** | 实体类必须继承 `BusinessDeployBasePojo` |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-18-| **表结构** | 包含 BusinessDeployBase 定义的公共字段（corp_id, template_id, charger_id, created, modified 等） |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-19-| **分表策略** | 使用企业级分表（如 CORP_SHARING_32），按 corpId 分表 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-20-| **数据库类型** | MySQL 或 PostgreSQL（PostgreSQL 使用 pg_ 前缀的 SQL） |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-21-
+docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md:22:### 1.2 公共字段清单（BusinessDeployBasePojo）
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-23-
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-24-```java
+docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md:25:public class BusinessDeployBasePojo extends BasePojo {
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-26-    private Long id;                    // 自增主键
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-27-    private String corpId;              // 企业ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-28-    private String templateId;          // 模板ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-29-    private String chargerId;           // 负责人ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-30-    private String chargerDepartmentId; // 负责人部门ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-31-    private String[] collaboratorId;    // 协作人ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-32-    private String invalidStatus;       // 作废状态
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-33-    private String invalidOperator;     // 作废操作人
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-34-    private Date invalidTime;           // 作废时间
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-35-    private String invalidReason;       // 作废原因
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-36-    private String invalidRemark;       // 作废备注
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-37-    private String creatorId;           // 创建人ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-38-    private Date created;               // 创建时间
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-39-    private String changerId;           // 最后修改人ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-40-    private Date modified;              // 最后修改时间
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-41-    private String flowStatus;          // 流程状态
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-42-    private String flowRemark;          // 审批意见
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-43-    private Date flowPassTime;          // 审批通过时间
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-44-    private Integer dataOrder;          // 数据排序
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-45-    private Integer printCount;         // 打印次数
+--
+docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md:124:| **singleBean** | 基础实体类（继承 BusinessDeployBasePojo） | `CorpVisitSignRecord` |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-125-| **fullBean** | 扩展实体类（SO版，含关联字段） | `CorpVisitSignRecordSO` |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-126-
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-127-### 5.2 MySQL sqlId 命名
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-128-
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-129-| 操作 | sqlId 命名 | 说明 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-130-|-----|-----------|------|
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-131-| 单条查询 | `querySingleBeanByKey` | 按主键查询返回 singleBean |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-132-| 分页查询 | `querySingleBeanListWithPage` | 分页查询返回 singleBean 列表 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-133-| 列表查询 | `querySingleBeanList` | 查询返回 singleBean 列表 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-134-| 计数查询 | `querySingleBeanListCount` | 查询返回记录总数 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-135-| 单条删除 | `deleteSingleBeanByKey` | 按主键删除单条记录 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-136-| 批量删除 | `deleteSingleBeanByKeys` | 按主键批量删除 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-137-| 企业删除 | `deleteSingleBeanByCorpId` | 按企业删除 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-138-| 单条更新 | `updateSingleBeanByKey` | 按主键更新 singleBean |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-139-| 单条插入 | `insertSingleBean` | 插入 singleBean |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-140-
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-141-### 5.3 PostgreSQL sqlId 命名
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-142-
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-143-| 操作 | sqlId 命名 | 说明 |
+/Users/guanhuijun/ideaProjects/ding-data-engine/docs/superpowers/specs/2026-05-06-business-object-basic-crud-template.md-144-|-----|-----------|------|
+--
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java:18:import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeployBasePojo;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-19-import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeployTempPojo;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-20-import com.raycloud.ding.form.engine.module.common.query.BusinessDeployBaseQuery;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-21-import com.raycloud.ding.form.engine.module.common.utils.BusinessDeployLayoutUtils;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-22-import com.raycloud.ding.form.engine.module.field.enums.IsMultiValueField;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-23-import com.raycloud.ding.form.engine.module.field.model.vo.ReferRuleDBFieldMappingRuleItem;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-24-import com.raycloud.ding.form.engine.module.field.model.vo.ReferRuleFieldMappingRule;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-25-import com.raycloud.ding.form.engine.module.field.pojo.BusinessDeployField;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-26-import com.raycloud.ding.form.engine.module.field.utils.BusinessDeployFieldUtils;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-27-import com.raycloud.yc.eco.ding.app.com.common.utils.CommonCheckUtils;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-28-import com.raycloud.yc.eco.ding.app.com.common.utils.ConditionUtils;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-29-import com.raycloud.yc.eco.ding.data.engine.func.QueryFunction;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-30-import com.raycloud.yc.eco.ding.data.engine.model.DataOptPO;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-31-import lombok.extern.slf4j.Slf4j;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-32-import org.apache.commons.collections.CollectionUtils;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-33-import org.apache.commons.collections.MapUtils;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-34-import org.apache.commons.lang3.BooleanUtils;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-35-import org.apache.commons.lang3.StringUtils;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-36-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-37-import java.io.Serializable;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-38-import java.util.Collections;
+--
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java:50:public abstract class DataOptAbsHandler<T extends BusinessDeployBasePojo, S extends T> implements DataHandler<T, S>, Serializable {
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-51-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-52-    /**
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-53-     * 分批查询并构建Map缓存
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-54-     * 查询异常时返回空Map，不中断流程
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-55-     *
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-56-     * @param idList         ID列表
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-57-     * @param queryFunc      批量查询函数（支持抛出异常）
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-58-     * @param keyExtractor   从Entity提取key的函数
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-59-     * @param valueExtractor 从Entity提取value的函数
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-60-     * @return Map<K, V>，输入为空或查询异常时返回空Map
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-61-     */
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-62-    protected <K, R, V> Map<K, V> batchQueryRelationDatas(List<K> idList, QueryFunction<K, R> queryFunc, Function<R, K> keyExtractor, Function<R, V> valueExtractor) {
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-63-        // 空列表判断
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-64-        if (org.apache.commons.collections4.CollectionUtils.isEmpty(idList)) {
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-65-            // 中断流程
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-66-            return Collections.emptyMap();
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-67-        }
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-68-        // 执行批量查询
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-69-        List<R> batchResult;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-70-        try {
+--
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java:335:     * 手动设置父类 BusinessDeployBasePojo 的属性
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-336-     *
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-337-     * @param fullBean
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-338-     * @param singleBean
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-339-     * @param <M>
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-340-     * @param <N>
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-341-     */
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java:342:    protected <M extends BusinessDeployBasePojo, N extends M> void copyFullBaseBean(N fullBean, M singleBean) {
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-343-        // 设定主键ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-344-        fullBean.setId(singleBean.getId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-345-        // 设定企业ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-346-        fullBean.setCorpId(singleBean.getCorpId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-347-        // 设定模板ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-348-        fullBean.setTemplateId(singleBean.getTemplateId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-349-        // 设定负责人ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-350-        fullBean.setChargerId(singleBean.getChargerId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-351-        // 设定负责人部门ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-352-        fullBean.setChargerDepartmentId(singleBean.getChargerDepartmentId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-353-        // 设定协办人ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-354-        fullBean.setCollaboratorId(singleBean.getCollaboratorId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-355-        // 设定流程状态
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-356-        fullBean.setFlowStatus(singleBean.getFlowStatus());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-357-        // 设定流程备注
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-358-        fullBean.setFlowRemark(singleBean.getFlowRemark());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-359-        // 设定流程通过时间
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-360-        fullBean.setFlowPassTime(singleBean.getFlowPassTime());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-361-        // 设定创建人ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-362-        fullBean.setCreatorId(singleBean.getCreatorId());
+--
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java:394:        // 手动设置父类 BusinessDeployBasePojo 的属性
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-395-        copyFullBaseBean(fullBean, singleBean);
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-396-        // 设定负责人数据ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-397-        fullBean.setChargerDataId(singleBean.getChargerDataId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-398-        // 设定负责人部门数据ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-399-        fullBean.setChargerDepartmentDataId(singleBean.getChargerDepartmentDataId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-400-        // 设定协办人数据ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-401-        fullBean.setCollaboratorDataId(singleBean.getCollaboratorDataId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-402-        // 设定创建人数据ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-403-        fullBean.setCreatorDataId(singleBean.getCreatorDataId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-404-        // 设定修改人数据ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-405-        fullBean.setChangerDataId(singleBean.getChangerDataId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-406-        // 设定失效操作人数据ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-407-        fullBean.setInvalidOperatorDataId(singleBean.getInvalidOperatorDataId());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-408-    }
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-409-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-410-    /**
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-411-     * 查询当前业务对象记录数(单表信息)
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-412-     *
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-413-     * @param corpId   企业ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-414-     * @param deployId 业务对象ID
+--
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java:531:        List<Long> dataIds = ListUtils.stream(beanList).map(BusinessDeployBasePojo::getId).filter(Objects::nonNull).collect(Collectors.toList());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-532-        // 查询DB列表
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-533-        List<T> dbBeanList = querySingleBeanList(corpId, deployId, dataIds);
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-534-        // DB存在的ID列表
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java:535:        List<Long> dbDataIds = ListUtils.stream(dbBeanList).map(BusinessDeployBasePojo::getId).collect(Collectors.toList());
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-536-        // 新增数据
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-537-        List<T> addBeanList = Lists.newArrayList();
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-538-        // 更新数据
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-539-        List<T> updBeanList = Lists.newArrayList();
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-540-        // 循环处理
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-541-        ListUtils.stream(beanList).forEach(bean -> {
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-542-            // 设定企业ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-543-            bean.setCorpId(corpId);
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-544-            // 如果DB存在
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-545-            if (dbDataIds.contains(bean.getId())) {
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-546-                // 添加更新数据
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-547-                updBeanList.add(bean);
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-548-                // 中断流程
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-549-                return;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-550-            }
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-551-            // 添加新增数据
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-552-            addBeanList.add(bean);
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-553-        });
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-554-        // 新增数据列表
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataOptAbsHandler.java-555-        addBeanList(po, corpId, deployId, addBeanList);
+--
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java:4:import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeployBasePojo;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-5-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-6-/**
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-7- * @param <T> 表单单表对象泛型
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-8- * @param <S> 表单SO对象泛型
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-9- * @author ghj
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-10- */
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java:11:public interface DataHandler<T extends BusinessDeployBasePojo, S extends T> {
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-12-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-13-    /**
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-14-     * 表单ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-15-     *
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-16-     * @return
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-17-     */
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-18-    String getDeployId();
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-19-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-20-    /**
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-21-     * 是否是自定义对象
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-22-     *
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-23-     * @return
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-24-     */
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-25-    boolean isCustom();
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-26-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-27-    /**
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-28-     * 单表Class
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-29-     *
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-30-     * @return
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/data/engine/handler/DataHandler.java-31-     */
+--
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java:4:import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeployBasePojo;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-5-import io.swagger.annotations.ApiModel;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-6-import io.swagger.annotations.ApiModelProperty;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-7-import lombok.Data;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-8-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-9-import java.math.BigDecimal;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-10-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-11-/**
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-12- * 核算维度 POJO
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-13- *
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-14- * @author jia ting shuai
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-15- * @email xunmu.jts@raycloud.com
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-16- * @date: 2020/11/17
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-17- */
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-18-@Data
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-19-@ApiModel
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java:20:public class CorpAccountingDimension extends BusinessDeployBasePojo {
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-21-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-22-    /**
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-23-     * 序列化ID
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-24-     */
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-25-    private static final long serialVersionUID = -5405982450777186544L;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-26-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-27-    @ApiModelProperty(value = "核算维度名称")
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-28-    @JSONField(name = "dimension_name")
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-29-    private String dimensionName;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-30-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-31-    @ApiModelProperty(value = "应付初始化")
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-32-    @JSONField(name = "init_status")
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-33-    private String initStatus;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-34-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-35-    @ApiModelProperty(value = "应收初始化")
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-36-    @JSONField(name = "receivable_init_status")
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-37-    private String receivableInitStatus;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-38-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-39-    @ApiModelProperty(value = "仓库ID,有多个用逗号分隔")
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/pojo/CorpAccountingDimension.java-40-    @JSONField(name = "warehouse_id")
+--
+data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java:4:import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeployBasePojo;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-5-import io.swagger.annotations.ApiModel;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-6-import io.swagger.annotations.ApiModelProperty;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-7-import lombok.Getter;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-8-import lombok.Setter;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-9-import lombok.experimental.Accessors;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-10-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-11-import java.util.Date;
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-12-
+/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-api/src/main/java/com/raycloud/yc/eco/ding/app/visit/sign/pojo/CorpVisitSignRecord.java-13-/**
+
+[Showing results with pagination = limit: 250]

@@ -1,0 +1,36 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * 筛选条件组类
+ * 用于封装一组筛选条件，组内条件默认为 AND 关系
+ *
+ * 设计思路：
+ * - 多条件组合：conditions 列表包含多个筛选条件
+ * - 组间关系：多个 SelectConditionGroup 之间为 AND 关系
+ * - 支持复杂筛选：通过组合实现 AND/OR 逻辑
+ *
+ * JSON 示例：
+ * {"conditions":[{"comparison":"equal","fieldName":"name","fieldValue":"张三"}]}
+ */
+@Getter
+@Setter
+@Schema(description = "筛选条件组类")
+public class SelectConditionGroup implements Serializable {
+
+    // 序列化版本号
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    // 条件列表
+    @Schema(description = "子条件列表，组内条件为AND关系")
+    private List<SelectCondition> conditions;
+}

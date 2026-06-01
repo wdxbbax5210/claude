@@ -1,0 +1,36 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.rsp;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.OrganizationUser;
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiRsp;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serial;
+import java.util.List;
+
+/**
+ * 用户列表查询响应参数
+ * 继承 ApiRsp，data 字段为用户列表（分页）
+ *
+ * JSON 示例：
+ * {"code":200,"message":"操作成功","success":true,"data":[{...}],"total":100,"pageNo":1,"pageSize":20}
+ */
+@Data
+@NoArgsConstructor
+@Schema(description = "用户列表查询响应参数")
+public class UserListRsp extends ApiRsp<List<OrganizationUser>> {
+
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "总记录数", example = "100")
+    private Long total;
+
+    @Schema(description = "当前页码", example = "1")
+    private Integer pageNo;
+
+    @Schema(description = "每页大小", example = "20")
+    private Integer pageSize;
+}

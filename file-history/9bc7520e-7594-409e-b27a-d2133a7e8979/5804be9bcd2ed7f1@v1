@@ -1,0 +1,131 @@
+package com.raycloud.yc.eco.ding.mcp.org.service.impl;
+
+import com.google.common.collect.Lists;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpDept;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.common.service.CommonDataService;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationDept;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationUser;
+
+import com.raycloud.yc.eco.ding.app.com.deploy.permission.enums.RoleViewData;
+import com.raycloud.yc.eco.ding.app.com.organization.request.OrganizationDeptRequest;
+import com.raycloud.yc.eco.ding.app.com.organization.request.OrganizationUserRequest;
+import com.raycloud.yc.eco.ding.app.com.organization.service.OrganizationService;
+import com.raycloud.yc.eco.ding.app.com.organization.utils.OrganizationUtils;
+import com.raycloud.yc.eco.ding.mcp.common.service.AbsMcpService;
+import com.raycloud.yc.eco.ding.mcp.org.service.OrgMcpService;
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 组织架构 MCP Service 实现类
+ * 提供 CRM 组织架构的核心业务能力，负责调用 OrganizationService
+ *
+ * 设计思路：
+ * - 权限处理：通过抽象类 findSessionUserDataLevel 获取权限级别
+ * - 参数校验：在 Service 层校验必填参数（userId/deptId）
+ * - 底层调用：直接调用底层服务获取单个用户/部门，不先查列表再过滤
+ *
+ * 配置示例：
+ * Controller 调用: orgMcpService.userList(userInfo, params)
+ * Service 实现: findSessionUserDataLevel(userInfo) -> OrganizationService 调用 -> 返回结果
+ */
+@Service("OrgMcpService")
+public class OrgMcpServiceImpl extends AbsMcpService implements OrgMcpService {
+
+    @Autowired
+    private OrganizationService organizationService;
+
+    @Autowired
+    private CommonDataService commonDataService;
+
+    @Override
+    protected String moduleId() {
+        // 返回组织模块ID，用于权限获取
+        return null;
+    }
+
+    @Override
+    public Result<OrganizationUser> userList(CorpUserInfo userInfo, OrganizationUserRequest params) throws ParameterException {
+        // 通过抽象类获取数据权限级别
+        RoleViewData viewData = findSessionUserDataLevel(userInfo);
+        // 调用 OrganizationService 获取用户列表
+        Result<OrganizationUser> result = organizationService.organizationUsers(userInfo, viewData, params);
+        // 返回用户列表结果
+        return result;
+    }
+
+    @Override
+    public OrganizationUser userDetail(CorpUserInfo userInfo, String userId) throws ParameterException {
+        // 校验 userId 是否存在
+        if (StringUtils.isBlank(userId)) {
+            // userId 缺失时抛出参数异常
+            throw new ParameterException("用户ID不能为空");
+        }
+        // 通过抽象类获取数据权限级别
+        RoleViewData viewData = findSessionUserDataLevel(userInfo);
+        // 直接查询指定用户信息，不先查全量列表
+        List<CorpUserInfo> userInfos = commonDataService.querySimpleUserList(userInfo.getCorpId(), Lists.newArrayList(userId), null, null, null, null, null, null);
+        // 根据数据权限过滤
+        userInfos = OrganizationUtils.filterRoleViewUserInfos(userInfos, userInfo.getUserId(), userInfo.getDepartmentIds(), userInfo.getUserExt(), viewData);
+        // 用户不存在时返回 null
+        if (CollectionUtils.isEmpty(userInfos)) {
+            // 无匹配用户数据时返回 null
+            return null;
+        }
+        // 取得部门名称集合
+        Map<String, String> deptNames = commonProcessService.findDeptNames(userInfo.getCorpId());
+        // 转换为 OrganizationUser 返回
+        List<OrganizationUser> organizationUsers = OrganizationUtils.makeOrganizationUsers(userInfos, deptNames);
+        // 返回第一个匹配的用户
+        return organizationUsers.stream().findFirst().orElse(null);
+    }
+
+    @Override
+    public List<OrganizationDept> deptList(CorpUserInfo userInfo, OrganizationDeptRequest params) throws ParameterException {
+        // 通过抽象类获取数据权限级别
+        RoleViewData viewData = findSessionUserDataLevel(userInfo);
+        // 调用 OrganizationService 获取部门列表
+        List<OrganizationDept> deptList = organizationService.organizationDepts(userInfo, viewData, params);
+        // 返回部门列表结果
+        return deptList;
+    }
+
+    @Override
+    public OrganizationDept deptDetail(CorpUserInfo userInfo, String deptId) throws ParameterException {
+        // 校验 deptId 是否存在
+        if (StringUtils.isBlank(deptId)) {
+            // deptId 缺失时抛出参数异常
+            throw new ParameterException("部门ID不能为空");
+        }
+        // 通过抽象类获取数据权限级别
+        RoleViewData viewData = findSessionUserDataLevel(userInfo);
+        // 直接查询指定部门信息，不先查全量列表
+        List<CorpDept> deptList = commonDataService.queryDeptList(userInfo.getCorpId(), Lists.newArrayList(deptId), null, null);
+        // 根据数据权限过滤
+        deptList = OrganizationUtils.filterRoleViewDepts(deptList, userInfo.getDepartmentIds(), userInfo.getUserExt(), viewData);
+        // 部门不存在时返回 null
+        if (CollectionUtils.isEmpty(deptList)) {
+            // 无匹配部门数据时返回 null
+            return null;
+        }
+        // 获取第一个匹配的部门
+        CorpDept corpDept = deptList.stream().findFirst().orElse(null);
+        // 部门不存在时返回 null
+        if (null == corpDept) {
+            // 无匹配部门时返回 null
+            return null;
+        }
+        // 构造 OrganizationDept 对象
+        OrganizationDept organizationDept = new OrganizationDept(corpDept);
+        // 返回部门详情
+        return organizationDept;
+    }
+}

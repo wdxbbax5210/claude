@@ -1,0 +1,154 @@
+package com.raycloud.yc.eco.ding.app.mcp.query;
+
+import com.raycloud.ding.commons.model.enums.SortDirection;
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.ding.commons.model.query.BaseQuery;
+
+import java.util.Date;
+import java.util.Map;
+
+/**
+ *
+ * @author 胡桃
+ */
+public class McpApiKeyQuery extends BaseQuery {
+
+    /**==============================批量查询、更新、删除时的Where条件设置==================================**/
+
+    private String corpId;
+
+    public String getCorpId() {
+        return corpId;
+    }
+
+    public McpApiKeyQuery setCorpId(String corpId) {
+        this.corpId = corpId;
+        this.params.put("corpId", corpId);
+        return this;
+    }
+
+    private String userId;
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public McpApiKeyQuery setUserId(String userId) {
+        this.userId = userId;
+        this.params.put("userId", userId);
+        return this;
+    }
+
+    private String apiKey;
+
+    public String getApiKey() {
+        return apiKey;
+    }
+
+    public McpApiKeyQuery setApiKey(String apiKey) {
+        this.apiKey = apiKey;
+        this.params.put("apiKey", apiKey);
+        return this;
+    }
+
+    private Integer status;
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public McpApiKeyQuery setStatus(Integer status) {
+        this.status = status;
+        this.params.put("status", status);
+        return this;
+    }
+
+    private Long id;
+
+    public Long getId() {
+        return id;
+    }
+
+    public McpApiKeyQuery setId(Long id) {
+        this.id = id;
+        this.params.put("id", id);
+        return this;
+    }
+
+    private Date createdStart;
+
+    public Date getCreatedStart() {
+        return createdStart;
+    }
+
+    public McpApiKeyQuery setCreatedStart(Date created) {
+        this.createdStart = created;
+        this.params.put("createdStart", created);
+        return this;
+    }
+
+    private Date createdEnd;
+
+    public Date getCreatedEnd() {
+        return createdEnd;
+    }
+
+    public McpApiKeyQuery setCreatedEnd(Date created) {
+        this.createdEnd = created;
+        this.params.put("createdEnd", created);
+        return this;
+    }
+
+    /**==============================批量查询时的Order条件顺序设置==================================**/
+
+    public McpApiKeyQuery orderbyId(boolean isAsc) {
+        orderFields.add(new OrderField("id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyCorpId(boolean isAsc) {
+        orderFields.add(new OrderField("corp_id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyUserId(boolean isAsc) {
+        orderFields.add(new OrderField("user_id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyApiKey(boolean isAsc) {
+        orderFields.add(new OrderField("api_key", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyStatus(boolean isAsc) {
+        orderFields.add(new OrderField("status", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyCreated(boolean isAsc) {
+        orderFields.add(new OrderField("created", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyModified(boolean isAsc) {
+        orderFields.add(new OrderField("modified", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    @Override
+    public Map<String, String> getFieldSet() {
+        super.getFieldSet();
+        fieldMap.put("id", "id");
+        fieldMap.put("corp_id", "corpId");
+        fieldMap.put("user_id", "userId");
+        fieldMap.put("api_key", "apiKey");
+        fieldMap.put("status", "status");
+        fieldMap.put("remark", "remark");
+        fieldMap.put("creator_id", "creatorId");
+        fieldMap.put("created", "created");
+        fieldMap.put("changer_id", "changerId");
+        fieldMap.put("modified", "modified");
+        return fieldMap;
+    }
+}

@@ -1,0 +1,192 @@
+package com.raycloud.yc.eco.ding.app.sale.order.service.impl;
+
+import com.google.common.collect.Sets;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+import com.raycloud.ding.form.engine.module.dic.sys.CustomerSignStatus;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncEvent;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncHelper;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncOperation;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncPublisher;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.dto.CustomerSignStatusCalcDTO;
+import com.raycloud.yc.eco.ding.app.sale.order.service.SaleOrderSignStatusCalcService;
+import com.raycloud.yc.eco.ding.app.sale.order.service.SaleOrderDataService;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomerSO;
+import com.raycloud.yc.eco.ding.app.customer.service.CorpCustomerService;
+import com.raycloud.yc.eco.ding.app.customer.service.CustomerSolrService;
+import com.raycloud.yc.eco.ding.app.payment.service.CorpRealPaymentService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.Set;
+
+/**
+ * 客户SignStatus计算与变更公共服务实现
+ * 支持普通企业和白名单企业两种计算模式
+ *
+ * 设计思路：
+ * - 统一入口：将分散在各模块的SignStatus变更逻辑收敛到公共服务
+ * - 白名单控制：白名单企业同时查合同订单+实际回款数量
+ * - 智能保存：customer为null时自动查询并保存；非null时只计算返回
+ *
+ * 配置示例：
+ * REAL_PAYMENT_ENABLED_CORP_IDS = Sets.newHashSet("corp123", "corp456");
+ */
+@Service("SaleOrderSignStatusCalcService")
+public class SaleOrderSignStatusCalcServiceImpl implements SaleOrderSignStatusCalcService {
+
+    private static final Logger logger = LoggerFactory.getLogger(SaleOrderSignStatusCalcServiceImpl.class);
+
+    /**
+     * 实际回款触发SignStatus变更的企业白名单
+     * 白名单内企业SignStatus计算同时查合同订单+实际回款数量
+     * 完整键格式：Sets.newHashSet("corpId1", "corpId2")
+     * 示例：Sets.newHashSet("ding123", "ding456")
+     */
+    private static final Set<String> REAL_PAYMENT_ENABLED_CORP_IDS = Sets.newHashSet(
+        // TODO: 后续填入白名单 corpId，例如："ding123", "ding456"
+    );
+
+    @Autowired
+    private CorpCustomerService corpCustomerService;
+
+    @Autowired
+    private CustomerSolrService customerSolrService;
+
+    @Autowired
+    private SaleOrderDataService saleOrderDataService;
+
+    @Autowired
+    private CorpRealPaymentService corpRealPaymentService;
+
+    @Autowired
+    private AdbAsyncPublisher adbAsyncPublisher;
+
+    /**
+     * 计算并更新客户SignStatus
+     * 普通企业仅查合同订单数量；白名单企业查合同订单+实际回款数量
+     *
+     * 行为说明：
+     * - customer为null：内部查询customer -> 计算 -> 设置属性 -> 保存DB/Solr/ADB -> 返回customer
+     * - customer非null：使用传入customer -> 计算 -> 设置属性 -> 返回customer（不保存，由调用方统一保存）
+     *
+     * @param dto      客户SignStatus计算参数
+     * @param customer 已有的客户对象（null则内部自动查询）
+     * @return 更新SignStatus后的客户对象（供后续流程使用）
+     * @throws ParameterException 参数异常
+     */
+    @Override
+    public CorpCustomerSO calcAndUpdateSignStatus(CustomerSignStatusCalcDTO dto, CorpCustomerSO customer) throws ParameterException {
+        // 获取企业ID
+        String corpId = dto.getCorpId();
+        // 获取客户ID
+        Long customerId = dto.getCustomerId();
+        // 标记是否需要保存（customer为null时需要）
+        boolean needSave = false;
+        // customer为null时，内部查询
+        if (null == customer) {
+            // 查询客户数据
+            customer = corpCustomerService.getCorpCustomerByKey(customerId, corpId);
+            // 客户不存在时记录警告并返回null
+            if (null == customer) {
+                // 记录警告日志
+                logger.warn("calcAndUpdateSignStatus: 客户不存在, corpId={}, customerId={}", corpId, customerId);
+                // 返回null
+                return null;
+            }
+            // 标记需要保存
+            needSave = true;
+        }
+        // 获取白名单配置
+        Set<String> enabledCorpIds = dto.getEnabledCorpIds();
+        // 判断是否白名单企业
+        boolean isWhiteList = null != enabledCorpIds && enabledCorpIds.contains(corpId);
+        // 白名单企业使用合同订单+实际回款模式计算
+        if (isWhiteList) {
+            // 计算SignStatus（合同订单+实际回款）
+            String customerSignStatus = getCustomerSignStatusWithRealPayment(corpId, customerId);
+            // 设置客户签约状态
+            customer.setSignStatus(customerSignStatus);
+        } else {
+            // 普通企业仅使用合同订单模式计算
+            String customerSignStatus = saleOrderDataService.getCustomerSignStatus(corpId, customerId);
+            // 设置客户签约状态
+            customer.setSignStatus(customerSignStatus);
+        }
+        // 设置更新时间
+        customer.setModified(new Date());
+        // 需要保存时（customer为null的场景），执行保存
+        if (needSave) {
+            // 更新客户DB数据
+            corpCustomerService.updateCorpCustomerByKey(corpId, customer);
+            // 更新客户Solr数据
+            customerSolrService.updateCustomerSolrData(corpId, customer);
+            // 构建ADB异步事件
+            AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(
+                // 构建用户信息
+                new CorpUserInfo(corpId, customer.getChangerId()),
+                // 业务对象为客户
+                DeployObject.CUSTOMER,
+                // 客户ID
+                customer.getId(),
+                // 操作类型为更新
+                AdbAsyncOperation.UPDATE
+            );
+            // 发布ADB异步事件
+            adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+        }
+        // 记录处理日志
+        logger.info("calcAndUpdateSignStatus: corpId={}, customerId={}, signStatus={}, isWhiteList={}, needSave={}",
+            // 日志参数
+            corpId, customerId, customer.getSignStatus(), isWhiteList, needSave);
+        // 返回更新后的customer
+        return customer;
+    }
+
+    /**
+     * 白名单企业SignStatus计算
+     * 同时查询合同订单和实际回款的审批通过数量，合计后判断签约状态
+     *
+     * @param corpId     企业ID
+     * @param customerId 客户ID
+     * @return 签约状态值：UNSIGN/SIGN/REPEATEDLY_SIGN
+     */
+    private String getCustomerSignStatusWithRealPayment(String corpId, Long customerId) throws ParameterException {
+        // 直接查询审批通过的合同订单数量
+        Integer saleOrderCount = saleOrderDataService.getPassSaleOrderCount(corpId, customerId);
+        // 处理空值，默认为0
+        int soCount = null != saleOrderCount ? saleOrderCount : 0;
+        // 查询审批通过的实际回款数量
+        Integer realPaymentCount = corpRealPaymentService.getRealPaymentCountByCustomerId(corpId, customerId);
+        // 处理空值，默认为0
+        int rpCount = null != realPaymentCount ? realPaymentCount : 0;
+        // 合计数量
+        int totalCount = soCount + rpCount;
+        // 数量为0时返回未签约
+        if (totalCount < 1) {
+            // 返回未签约状态
+            return CustomerSignStatus.UNSIGN.getStatus();
+        }
+        // 数量大于1时返回多次签约
+        if (totalCount > 1) {
+            // 返回多次签约状态
+            return CustomerSignStatus.REPEATEDLY_SIGN.getStatus();
+        }
+        // 数量为1时返回已签约
+        return CustomerSignStatus.SIGN.getStatus();
+    }
+
+    /**
+     * 获取白名单企业集合（供外部调用）
+     *
+     * @return 白名单corpId集合
+     */
+    public static Set<String> getRealPaymentEnabledCorpIds() {
+        // 返回白名单集合
+        return REAL_PAYMENT_ENABLED_CORP_IDS;
+    }
+}

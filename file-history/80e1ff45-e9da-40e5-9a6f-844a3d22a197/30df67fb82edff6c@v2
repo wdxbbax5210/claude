@@ -1,0 +1,81 @@
+package com.raycloud.yc.eco.ding.app.contactor.query;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.common.enums.QueryType;
+import com.raycloud.ding.form.engine.module.common.query.BusinessDeployBaseQuery;
+import com.raycloud.ding.form.engine.module.field.enums.DomType;
+import com.raycloud.ding.form.engine.module.field.enums.FieldType;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import org.apache.commons.lang3.StringUtils;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ * 联系人基础查询对象
+ * 用于标准CRUD查询条件构建，不包含JOIN关联表
+ *
+ * 设计思路：
+ * - 分表策略：仅设置主表tableId，去除JOIN关联表的tableId
+ * - 字段映射：不带表别名前缀（无JOIN时直接使用字段名）
+ * - 继承基类：复用BusinessDeployBaseQuery的通用查询逻辑
+ *
+ * @author 管辉俊
+ */
+public class CorpContactorBasicQuery extends BusinessDeployBaseQuery {
+
+    @Override
+    public Map<String, Object> getParams() throws SQLException {
+        Map<String, Object> params = super.getParams();
+        try {
+            String corpId = this.getCorpId();
+            // corpId为空时无法定位分表，抛出异常
+            if (StringUtils.isBlank(corpId)) {
+                throw new SQLException("分表ID所需的corpId为空");
+            }
+            // 仅设置主表tableId，去除JOIN关联表的tableId
+            params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        } catch (ParameterException e) {
+            throw new SQLException(e.getMessage());
+        }
+        return params;
+    }
+
+    @Override
+    public Map<String, QueryType> getTypeSet() {
+        super.getTypeSet();
+        // 业务字段类型映射，不带表别名前缀
+        typeMap.put("instance_id", new QueryType("instance_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_name", new QueryType("contactor_name", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("customer_id", new QueryType("customer_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("contactor_mobile", new QueryType("contactor_mobile", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("decision_maker", new QueryType("decision_maker", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("contactor_tele", new QueryType("contactor_tele", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_email", new QueryType("contactor_email", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_wechat", new QueryType("contactor_wechat", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_wangwang", new QueryType("contactor_wangwang", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_address", new QueryType("contactor_address", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_department", new QueryType("contactor_department", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_position", new QueryType("contactor_position", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_sex", new QueryType("contactor_sex", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("contactor_birthday", new QueryType("contactor_birthday", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("contactor_age", new QueryType("contactor_age", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_hobby", new QueryType("contactor_hobby", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_country", new QueryType("contactor_country", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_province", new QueryType("contactor_province", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_city", new QueryType("contactor_city", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_district", new QueryType("contactor_district", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_family", new QueryType("contactor_family", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_children", new QueryType("contactor_children", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("zip", new QueryType("zip", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("contactor_native_place_address", new QueryType("contactor_native_place_address", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("project_id", new QueryType("project_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("print_count", new QueryType("print_count", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("wechat_customer_user_id", new QueryType("wechat_customer_user_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("wechat_customer_type", new QueryType("wechat_customer_type", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("wechat_customer_avatar", new QueryType("wechat_customer_avatar", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("relate_sale_clue_id", new QueryType("relate_sale_clue_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("relate_sale_clue_creator_id", new QueryType("relate_sale_clue_creator_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        return super.typeMap;
+    }
+}

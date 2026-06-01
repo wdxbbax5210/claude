@@ -1,0 +1,333 @@
+# MCP API Key管理平台 - 后端文档
+
+> 创建日期: 2026-05-21
+> 状态: 待审查
+
+---
+
+## 一、接口清单
+
+| 接口名称 | 请求路径 | 方法 | 用户角色 | 说明 |
+|----------|----------|------|----------|------|
+| 获取API Key | `/mcp/api/key/generate` | POST | 所有用户 | 获取或生成用户的API Key |
+| 查询列表 | `/mcp/api/key/list` | POST | 管理员 | 查询企业内所有API Key |
+| 失效Key | `/mcp/api/key/disable` | POST | 管理员 | 将指定Key状态设为失效 |
+| 删除Key | `/mcp/api/key/delete` | POST | 管理员 | 删除指定Key记录 |
+
+---
+
+## 二、数据结构
+
+### 2.1 新增返回对象
+
+#### McpApiKeyVO
+
+```java
+package com.raycloud.yc.eco.ding.mcp.api.pojo;
+
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * MCP API Key 返回对象（列表使用）
+ * 继承 McpApiKey，补充用户名称字段
+ */
+@ApiModel(description = "MCP API Key返回对象")
+@Data
+@EqualsAndHashCode(callSuper = false)
+public class McpApiKeyVO extends McpApiKey {
+
+    @ApiModelProperty(value = "用户名称")
+    private String userName;
+}
+```
+
+继承父类字段：id、corpId、userId、apiKey、status、remark、creatorId、created、changerId、modified
+
+---
+
+## 三、接口详情
+
+### 3.1 获取API Key
+
+**接口路径**：`POST /mcp/api/key/generate`
+
+**用户角色**：所有用户
+
+**请求参数**：无（身份从拦截器注入 CorpUserInfo）
+
+**响应结构**：
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "id": 1,
+    "corpId": "corp001",
+    "userId": "user001",
+    "apiKey": "abc12345defghijkxyz9",
+    "status": 1,
+    "creatorId": "user001",
+    "created": "2026-05-21T10:30:00",
+    "changerId": "user001",
+    "modified": "2026-05-21T10:30:00"
+  }
+}
+```
+
+**业务逻辑**：
+
+| 场景 | 处理逻辑 |
+|------|----------|
+| 用户有有效Key | 直接返回已有Key |
+| 用户Key被禁用 | 返回null，Controller处理为错误响应 |
+| 用户无Key | 生成新Key并返回 |
+
+**错误响应**：
+
+| code | message | 场景 |
+|------|---------|------|
+| 40002 | MCP-API-KEY被禁用，请联系企业管理员 | 用户Key已被管理员失效 |
+
+---
+
+### 3.2 查询列表
+
+**接口路径**：`POST /mcp/api/key/list`
+
+**用户角色**：管理员
+
+**请求参数**：无（身份从拦截器注入 CorpUserInfo）
+
+**响应结构**：
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "id": 1,
+      "corpId": "corp001",
+      "userId": "user001",
+      "userName": "张三",
+      "apiKey": "abc12345defghijkxyz9",
+      "status": 1,
+      "creatorId": "user001",
+      "created": "2026-05-21T10:30:00",
+      "changerId": "user001",
+      "modified": "2026-05-21T10:30:00"
+    },
+    {
+      "id": 2,
+      "corpId": "corp001",
+      "userId": "user002",
+      "userName": "李四",
+      "apiKey": "xy78901qrstuvwnmn7",
+      "status": 0,
+      "creatorId": "user002",
+      "created": "2026-05-20T09:15:00",
+      "changerId": "admin001",
+      "modified": "2026-05-21T08:00:00"
+    }
+  ]
+}
+```
+
+**业务逻辑**：
+
+1. 根据corpId查询企业内所有API Key
+2. 批量查询用户信息，填充userName字段
+3. 返回McpApiKeyVO列表
+
+---
+
+### 3.3 失效Key
+
+**接口路径**：`POST /mcp/api/key/disable`
+
+**用户角色**：管理员
+
+**请求参数**：
+
+```json
+{
+  "id": 1
+}
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| id | Long | 是 | API Key主键ID |
+
+**响应结构**：
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": null
+}
+```
+
+**业务逻辑**：
+
+1. 根据id更新Key状态为0（失效）
+2. 记录操作人userId
+
+---
+
+### 3.4 删除Key
+
+**接口路径**：`POST /mcp/api/key/delete`
+
+**用户角色**：管理员
+
+**请求参数**：
+
+```json
+{
+  "id": 1
+}
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| id | Long | 是 | API Key主键ID |
+
+**响应结构**：
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": null
+}
+```
+
+**业务逻辑**：
+
+1. 根据id删除Key记录
+
+---
+
+## 四、代码修改清单
+
+### 4.1 新增文件
+
+| 文件路径 | 说明 |
+|----------|------|
+| `dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/api/pojo/McpApiKeyVO.java` | 新增返回对象 |
+
+### 4.2 修改文件
+
+| 文件路径 | 修改内容 |
+|----------|----------|
+| `McpApiKeyMcpService.java` | 新增方法签名：`List<McpApiKeyVO> listWithUserInfo(CorpUserInfo userInfo)` |
+| `McpApiKeyMcpServiceImpl.java` | 实现listWithUserInfo方法：1. 查询Key列表 2. 批量获取userId列表 3. 批量查询用户信息 4. 填充userName返回 |
+| `McpApiKeyController.java` | list接口返回类型改为 `ApiResponse<List<McpApiKeyVO>>`，调用listWithUserInfo方法 |
+
+**generate接口保持不变**，继续返回 `McpApiKey`。
+
+---
+
+## 五、实现细节
+
+### 5.1 Service层实现示例
+
+```java
+@Override
+public List<McpApiKeyVO> listWithUserInfo(CorpUserInfo userInfo) {
+    // 1. 查询企业内所有 API Key
+    String corpId = userInfo.getCorpId();
+    List<McpApiKey> keyList = mcpApiKeyService.getMcpApiKeyListByCorpId(corpId);
+    
+    if (ListUtils.isEmpty(keyList)) {
+        return Collections.emptyList();
+    }
+    
+    // 2. 收集所有 userId
+    List<String> userIds = keyList.stream()
+        .map(McpApiKey::getUserId)
+        .distinct()
+        .collect(Collectors.toList());
+    
+    // 3. 批量查询用户信息
+    Map<String, String> userNameMap = batchGetUserNames(corpId, userIds);
+    
+    // 4. 转换为 VO 并填充 userName
+    List<McpApiKeyVO> voList = keyList.stream()
+        .map(key -> {
+            McpApiKeyVO vo = new McpApiKeyVO();
+            BeanUtils.copyProperties(key, vo);
+            vo.setUserName(userNameMap.get(key.getUserId()));
+            return vo;
+        })
+        .collect(Collectors.toList());
+    
+    return voList;
+}
+
+/**
+ * 批量获取用户名称
+ * @param corpId 企业ID
+ * @param userIds 用户ID列表
+ * @return userId -> userName 映射
+ */
+private Map<String, String> batchGetUserNames(String corpId, List<String> userIds) {
+    // TODO: 调用用户服务批量查询
+    // 需确认用户服务是否有批量查询接口
+    return Collections.emptyMap();
+}
+```
+
+### 5.2 Controller层修改示例
+
+```java
+@ApiOperation(value = "查询 API Key 列表", notes = "查询企业内所有 API Key 列表（管理员接口）")
+@PostMapping("/list")
+public ApiResponse<List<McpApiKeyVO>> list(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+    // 调用 Service 查询 API Key 列表（包含用户名称）
+    List<McpApiKeyVO> list = mcpApiKeyMcpService.listWithUserInfo(userInfo);
+    // 返回成功响应
+    return ApiResponse.success(list);
+}
+```
+
+---
+
+## 六、待确认事项
+
+1. **用户信息批量查询接口**：是否有现成接口可批量获取用户名称？
+   - 如有：直接调用
+   - 如无：需新增用户服务接口，或循环单条查询（性能较差）
+
+2. **管理员权限判断**：如何判断当前用户是管理员？
+   - 是否依赖现有权限系统？
+   - 是否需要新增权限字段？
+
+---
+
+## 七、错误码定义
+
+| 错误码 | 说明 | 使用场景 |
+|--------|------|----------|
+| 0 | 成功 | 所有成功响应 |
+| 40001 | 参数错误 | 请求参数缺失或格式错误 |
+| 40002 | Key被禁用 | generate接口，用户Key已被管理员失效 |
+| 40101 | 身份认证失败 | corpId/userId 缺失或 token 获取失败 |
+| 50000 | 系统错误 | 未预期的异常 |
+
+---
+
+## 八、设计决策
+
+| 决策项 | 选择 | 原因 |
+|--------|------|------|
+| generate返回类型 | 保持McpApiKey | 仅list需要用户名称，generate无需改动，减少改动范围 |
+| list返回类型 | McpApiKeyVO继承McpApiKey | 简化设计，复用父类字段，仅补充userName |
+| 用户名称来源 | Service层批量查询 | 前端无法自行获取，需后端统一处理 |

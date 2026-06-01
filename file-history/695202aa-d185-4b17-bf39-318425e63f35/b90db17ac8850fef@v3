@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="McpApiSwitch">
+
+    <resultMap id="mcpApiSwitch" type="McpApiSwitch">
+        <result property="id" column="id"/>
+        <result property="corpId" column="corp_id"/>
+        <result property="status" column="status"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="created" column="created"/>
+        <result property="changerId" column="changer_id"/>
+        <result property="modified" column="modified"/>
+    </resultMap>
+
+    <sql id="base_col"> id,corp_id,status,creator_id,created,changer_id,modified </sql>
+
+    <sql id="base_select">
+        SELECT
+        <include refid="base_col"/>
+        FROM mcp_api_switch
+    </sql>
+
+    <sql id="where">
+        <where>
+            <if test="corpId != null">
+                AND corp_id=#{corpId}
+            </if>
+            <if test="status != null">
+                AND status=#{status}
+            </if>
+            <if test="id != null">
+                AND id=#{id}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="order">
+        <if test="orderFields != null">
+            <trim prefix=" ORDER BY ">
+                <foreach collection="orderFields" item="item" separator="," close="" open="">
+                    <if test="item != null and item.fieldName == 'id'.toString()">id</if>
+                    <if test="item != null and item.fieldName == 'corp_id'.toString()">corp_id</if>
+                    <if test="item != null and item.fieldName == 'status'.toString()">status</if>
+                    <if test="item != null and item.fieldName == 'created'.toString()">created</if>
+                    <if test="item != null and item.fieldName == 'modified'.toString()">modified</if>
+                    <if test="item != null and item.order.key == 'ASC'.toString()">ASC</if>
+                    <if test="item != null and item.order.key == 'asc'.toString()">asc</if>
+                    <if test="item != null and item.order.key == 'DESC'.toString()">DESC</if>
+                    <if test="item != null and item.order.key == 'desc'.toString()">desc</if>
+                </foreach>
+            </trim>
+        </if>
+    </sql>
+
+    <!-- 根据企业ID查询 -->
+    <select id="getMcpApiSwitchByCorpId" resultMap="mcpApiSwitch" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE corp_id=#{corpId}
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insertMcpApiSwitch" parameterType="McpApiSwitch" keyProperty="id" keyColumn="id" useGeneratedKeys="true">
+        INSERT INTO mcp_api_switch
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="corpId != null">,corp_id</if>
+            <if test="status != null">,status</if>
+            <if test="creatorId != null">,creator_id</if>
+            <if test="created != null">,created</if>
+            <if test="changerId != null">,changer_id</if>
+            <if test="modified != null">,modified</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="corpId != null">,#{corpId}</if>
+            <if test="status != null">,#{status}</if>
+            <if test="creatorId != null">,#{creatorId}</if>
+            <if test="created != null">,#{created}</if>
+            <if test="changerId != null">,#{changerId}</if>
+            <if test="modified != null">,#{modified}</if>
+        </trim>
+    </insert>
+
+    <!-- 根据企业ID更新状态 -->
+    <update id="updateMcpApiSwitchByCorpId" parameterType="hashMap">
+        UPDATE mcp_api_switch
+        SET status=#{status}, changer_id=#{changerId}, modified=NOW()
+        WHERE corp_id=#{corpId}
+    </update>
+
+</mapper>

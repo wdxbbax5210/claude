@@ -1,0 +1,100 @@
+package com.raycloud.yc.eco.ding.mcp.api.common;
+
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.service.CommonProcessService;
+import com.raycloud.yc.eco.ding.app.com.common.utils.IpUtils;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+/**
+ * MCP API 身份拦截器
+ * 从 HTTP Header 提取企业ID和用户ID，通过 CommonProcessService 获取 CorpUserInfo 存入 request attribute
+ *
+ * 设计思路：
+ * - Header 层传递身份（X-Corp-Id, X-User-Id），Body 层传递业务参数，职责分离
+ * - 拦截器负责身份提取和校验，Controller 通过 @RequestAttribute 获取，零 ThreadLocal
+ * - 使用 CommonProcessService.findUserInfo 获取完整用户信息，包含企业配置、权限等
+ *
+ * 配置示例：
+ * MCP 服务调用时设置 Header:
+ * X-Corp-Id: ding123456
+ * X-User-Id: user789
+ */
+@Component
+public class McpIdentityInterceptor implements HandlerInterceptor {
+
+    /**
+     * 日志记录器，用于记录身份提取和异常信息
+     */
+    private static final Logger logger = LoggerFactory.getLogger(McpIdentityInterceptor.class);
+
+    @Autowired
+    private CommonProcessService commonProcessService;
+
+    /**
+     * 请求预处理：从 Header 提取身份并获取 CorpUserInfo
+     * 身份信息存入 request attribute，Controller 通过 @RequestAttribute("corpUserInfo") 获取
+     *
+     * @param request  HTTP 请求，包含 X-Corp-Id 和 X-User-Id Header
+     * @param response HTTP 响应，身份缺失或无效时返回 400 错误
+     * @param handler  处理器，本次请求的 Controller 方法
+     * @return true 表示继续执行，false 表示中断请求
+     */
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        // 从 Header 提取企业 ID
+        String corpId = request.getHeader("X-Corp-Id");
+        // 从 Header 提取用户 ID
+        String userId = request.getHeader("X-User-Id");
+        // 获取请求来源 IP，便于调试和审计
+        String clientIp = IpUtils.getLocalAddress();
+        // 记录身份提取日志
+        logger.info("MCP API 请求: corpId={}, userId={}, ip={}", corpId, userId, clientIp);
+
+        // 校验企业 ID 是否存在
+        if (StringUtils.isBlank(corpId)) {
+            // 企业 ID 缺失时记录警告日志
+            logger.warn("MCP API 请求缺失 X-Corp-Id Header: ip={}", clientIp);
+            // 返回 400 Bad Request 状态码
+            response.setStatus(400);
+            // 中断请求处理
+            return false;
+        }
+
+        // 校验用户 ID 是否存在
+        if (StringUtils.isBlank(userId)) {
+            // 用户 ID 缺失时记录警告日志
+            logger.warn("MCP API 请求缺失 X-User-Id Header: corpId={}, ip={}", corpId, clientIp);
+            // 返回 400 Bad Request 状态码
+            response.setStatus(400);
+            // 中断请求处理
+            return false;
+        }
+
+        // 通过 CommonProcessService 获取用户信息
+        CorpUserInfo userInfo = commonProcessService.findUserInfo(corpId, userId);
+        // 用户信息不存在时记录警告并中断请求
+        if (null == userInfo) {
+            // 用户信息获取失败时记录警告日志
+            logger.warn("获取用户信息失败: corpId={}, userId={}", corpId, userId);
+            // 返回 400 Bad Request 状态码
+            response.setStatus(400);
+            // 中断请求处理
+            return false;
+        }
+
+        // 将用户信息存入 request attribute，供 Controller 通过 @RequestAttribute 获取
+        request.setAttribute("corpUserInfo", userInfo);
+        // 记录身份注入完成日志
+        logger.info("MCP API 身份注入完成: corpId={}, userId={}", corpId, userId);
+        // 继续执行请求处理
+        return true;
+    }
+}

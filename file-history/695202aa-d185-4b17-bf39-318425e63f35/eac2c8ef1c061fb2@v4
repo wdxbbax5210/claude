@@ -1,0 +1,475 @@
+# MCP API Key 管理 - 前后端交互文档
+
+## 1. 通用说明
+
+### 1.1 基础地址
+
+```
+{host}/mcp/api/key
+```
+
+### 1.2 认证方式
+
+所有接口通过 Header 传递身份信息，支持两种认证方式：
+
+| Header | 说明 | 示例 |
+|--------|------|------|
+| `X-Corp-Id` | 企业 ID | `ding123456` |
+| `X-User-Id` | 用户 ID | `user789` |
+
+或使用 API Key 认证（管理页面通常使用 Header 认证）：
+
+| Header | 说明 | 示例 |
+|--------|------|------|
+| `X-Api-Key` | API Key | `mcp_xxxxxxxx` |
+
+> API Key 认证会覆盖 `X-Corp-Id` / `X-User-Id`。
+
+### 1.3 统一响应格式
+
+**管理接口**（`/mcp/api/key/**`）使用 `Response`：
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": {}
+}
+```
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| result | int | 响应码。`100` = 成功，非 `100` = 失败 |
+| message | string | 响应描述 |
+| data | object | 业务数据，失败时为 `null` |
+
+---
+
+## 2. API Key 管理
+
+### 2.1 获取/生成 API Key
+
+**POST** `/mcp/api/key/generate`
+
+用户首次调用自动生成 API Key，已有有效 Key 则直接返回。
+
+#### 请求
+
+无请求体。
+
+#### 响应
+
+成功：
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": {
+    "id": 1,
+    "corpId": "ding123456",
+    "userId": "user789",
+    "apiKey": "mcp_abc123def456",
+    "status": 1,
+    "creatorId": "user789",
+    "created": "2026-06-01 10:00:00",
+    "changerId": "user789",
+    "modified": "2026-06-01 10:00:00"
+  }
+}
+```
+
+API Key 被禁用时抛出 ParameterException：
+
+```json
+{
+  "result": 313,
+  "message": "MCP-API-KEY被禁用，请联系企业管理员",
+  "data": null
+}
+```
+
+#### data 字段说明
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | Long | 主键 ID |
+| corpId | String | 企业 ID |
+| userId | String | 用户 ID |
+| apiKey | String | API Key 值 |
+| status | Integer | 状态：`1` = 有效，`0` = 失效 |
+| creatorId | String | 创建人 ID |
+| created | Date | 创建时间 |
+| changerId | String | 修改人 ID |
+| modified | Date | 修改时间 |
+
+---
+
+### 2.2 查询 API Key 列表
+
+**POST** `/mcp/api/key/list`
+
+查询企业内所有 API Key 列表，支持分页和状态筛选。
+
+#### 请求
+
+```json
+{
+  "status": 1,
+  "page": 1,
+  "pageSize": 20
+}
+```
+
+| 字段 | 类型 | 必填 | 默认值 | 说明 |
+|------|------|------|--------|------|
+| status | Integer | 否 | null | 状态筛选：`1` = 有效，`0` = 失效。不传则返回全部 |
+| page | Integer | 否 | 1 | 页码 |
+| pageSize | Integer | 否 | 20 | 每页条数 |
+
+> 请求体可为空（`Content-Type: application/json` + `{}` 或不发送 body），此时使用默认分页。
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": {
+    "count": 15,
+    "list": [
+      {
+        "id": 1,
+        "corpId": "ding123456",
+        "userId": "user789",
+        "apiKey": "mcp_abc123def456",
+        "status": 1,
+        "remark": null,
+        "creatorId": "user789",
+        "created": "2026-06-01 10:00:00",
+        "changerId": "user789",
+        "modified": "2026-06-01 10:00:00",
+        "userName": "张三"
+      }
+    ]
+  }
+}
+```
+
+#### data 字段说明
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| count | Integer | 总记录数 |
+| list | Array | 数据列表 |
+
+#### list 数组元素字段说明
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | Long | 主键 ID |
+| corpId | String | 企业 ID |
+| userId | String | 用户 ID |
+| apiKey | String | API Key 值 |
+| status | Integer | 状态：`1` = 有效，`0` = 失效 |
+| remark | String | 备注 |
+| creatorId | String | 创建人 ID |
+| created | Date | 创建时间 |
+| changerId | String | 修改人 ID |
+| modified | Date | 修改时间 |
+| userName | String | 用户名称（由后端关联查询填充） |
+
+---
+
+### 2.3 失效 API Key
+
+**POST** `/mcp/api/key/disable`
+
+将指定 API Key 状态设为失效（`status = 0`）。
+
+#### 请求
+
+```json
+{
+  "id": 1
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| id | Long | 是 | API Key 记录 ID |
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": null
+}
+```
+
+---
+
+### 2.4 启用 API Key
+
+**POST** `/mcp/api/key/enable`
+
+将指定 API Key 状态设为启用（`status = 1`）。
+
+#### 请求
+
+```json
+{
+  "id": 1
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| id | Long | 是 | API Key 记录 ID |
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": null
+}
+```
+
+---
+
+### 2.5 删除 API Key
+
+**POST** `/mcp/api/key/delete`
+
+物理删除指定 API Key 记录。
+
+#### 请求
+
+```json
+{
+  "id": 1
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| id | Long | 是 | API Key 记录 ID |
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": null
+}
+```
+
+---
+
+### 2.6 批量失效 API Key
+
+**POST** `/mcp/api/key/batch/disable`
+
+批量将指定 API Key 状态设为失效（`status = 0`）。
+
+#### 请求
+
+```json
+{
+  "ids": [1, 2, 3]
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| ids | Long[] | 是 | API Key 记录 ID 列表 |
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": null
+}
+```
+
+---
+
+### 2.7 批量启用 API Key
+
+**POST** `/mcp/api/key/batch/enable`
+
+批量将指定 API Key 状态设为启用（`status = 1`）。
+
+#### 请求
+
+```json
+{
+  "ids": [1, 2, 3]
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| ids | Long[] | 是 | API Key 记录 ID 列表 |
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": null
+}
+```
+
+---
+
+### 2.8 批量删除 API Key
+
+**POST** `/mcp/api/key/batch/delete`
+
+批量物理删除指定 API Key 记录。
+
+#### 请求
+
+```json
+{
+  "ids": [1, 2, 3]
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| ids | Long[] | 是 | API Key 记录 ID 列表 |
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": null
+}
+```
+
+---
+
+## 3. 企业 MCP 开关管理
+
+### 3.1 查询开关状态
+
+**POST** `/mcp/api/key/switch/status`
+
+查询企业 MCP 功能开关状态。首次查询时自动创建开关记录，默认开启。
+
+#### 请求
+
+无请求体。
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": {
+    "id": 1,
+    "corpId": "ding123456",
+    "status": 1,
+    "creatorId": "user789",
+    "created": "2026-06-01 10:00:00",
+    "changerId": "user789",
+    "modified": "2026-06-01 10:00:00"
+  }
+}
+```
+
+#### data 字段说明
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | Long | 主键 ID |
+| corpId | String | 企业 ID |
+| status | Integer | 开关状态：`1` = 开启，`0` = 关闭 |
+| creatorId | String | 创建人 ID |
+| created | Date | 创建时间 |
+| changerId | String | 修改人 ID |
+| modified | Date | 修改时间 |
+
+---
+
+### 3.2 开启 MCP 功能
+
+**POST** `/mcp/api/key/switch/enable`
+
+开启企业 MCP 功能。开启后，`/api/**` 路径的 MCP 工具调用恢复正常。
+
+#### 请求
+
+无请求体。
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": null
+}
+```
+
+---
+
+### 3.3 关闭 MCP 功能
+
+**POST** `/mcp/api/key/switch/disable`
+
+关闭企业 MCP 功能。关闭后，`/api/**` 路径的 MCP 工具调用将被拦截，管理接口不受影响。
+
+#### 请求
+
+无请求体。
+
+#### 响应
+
+```json
+{
+  "result": 100,
+  "message": "操作成功",
+  "data": null
+}
+```
+
+#### 关闭后的 MCP 工具调用响应
+
+当 MCP 功能关闭后，所有 `/api/**` 路径的请求将被开关拦截器拦截，返回：
+
+```json
+{
+  "code": 40003,
+  "message": "企业MCP功能已关闭",
+  "data": null
+}
+```
+
+> 此响应由拦截器直接写入，格式为 `ApiResponse`（`code`/`message`/`data`），与管理接口的 `Response`（`result`/`message`/`data`）不同。
+
+---
+
+## 4. 拦截规则
+
+| 路径 | 身份认证 | 开关检查 | 响应格式 |
+|------|----------|----------|----------|
+| `/api/**` | 是 | 是 | ApiResponse（code/message/data） |
+| `/mcp/api/key/**` | 是 | 否 | Response（result/message/data） |
+| `/actuator/**` | 否 | 否 | — |
+| `/error` | 否 | 否 | — |
+
+> 拦截器执行顺序：`McpIdentityInterceptor`（身份认证）→ `McpSwitchInterceptor`（开关检查）。

@@ -1,0 +1,86 @@
+# ===========================================
+# ding-mcp-server 生产环境配置（Streamable-HTTP模式）
+# 适用场景：钉钉MCP广场正式对接、生产部署
+# Streamable-HTTP是MCP推荐的传输协议，比SSE更稳定
+# 参考文档：https://java2ai.com/integration/mcps/examples/mcp-example
+# ===========================================
+
+spring:
+  # -------------------
+  # MCP服务端配置
+  # -------------------
+  ai:
+    mcp:
+      server:
+        # MCP服务名称（客户端可见，用于识别服务）
+        name: ding-mcp-server
+        # MCP服务版本
+        version: 1.0.0
+        # 服务类型：SYNC（同步）适用于传统WebMVC，ASYNC（异步，WebFlux响应式）适合高并发场景
+        # Tool 类使用 McpSyncRequestContext，需配合 SYNC 模式
+        type: SYNC
+        # 传输协议类型（核心配置）
+        # 可选值：stdio（本地进程通信）、sse（旧版HTTP/SSE）、STREAMABLE（新版HTTP，推荐）
+        protocol: STREAMABLE
+        # MCP服务说明（客户端可见，描述服务功能）
+        # 用于告知客户端本服务提供的工具和能力
+        instructions: "有成CRM MCP工具服务，提供客户管理、销售管理、表单数据等业务工具"
+        # MCP请求超时时间（服务端处理请求的最大等待时间）
+        request-timeout: 20s
+        # annotation scanning
+        annotation-scanner:
+          # Enable/disable annotation scanning
+          enabled: true
+        # -------------------
+        # Streamable-HTTP专属配置
+        # -------------------
+        streamable-http:
+          # MCP端点路径（客户端通过此路径发送JSON-RPC请求）
+          # 完整访问地址：https://{host}:{port}/mcp
+          mcp-endpoint: /mcp
+          # Keep-Alive心跳间隔（仅对SSE流式响应生效）
+          # 定期发送心跳保持连接活跃，防止连接超时断开
+          keep-alive-interval: 30s
+          # 是否禁止DELETE请求（用于清理服务端会话状态）
+          # false：允许DELETE请求清理会话；true：禁止DELETE请求
+          disallow-delete: false
+        # -------------------
+        # MCP能力配置（声明服务端支持的能力）
+        # -------------------
+        capabilities:
+          # 启用工具能力（允许客户端调用MCP Tool）
+          tool: true
+
+# -------------------
+# 服务端口配置
+# -------------------
+server:
+  port: 8081
+
+# -------------------
+# 日志配置
+# -------------------
+logging:
+  level:
+    # 日志级别：生产环境使用INFO
+    com.raycloud.yc.eco.ding.mcp: INFO
+
+# -------------------
+# SpringDoc OpenAPI配置
+# -------------------
+springdoc:
+  # Swagger UI配置
+  swagger-ui:
+    # 生产环境可关闭Swagger UI（安全考虑）
+    enabled: false
+  # OpenAPI JSON配置
+  api-docs:
+    # 生产环境可关闭OpenAPI文档（安全考虑）
+    enabled: false
+
+# -------------------
+# MCPAPI 服务配置
+# -------------------
+mcpapi:
+  # MCPAPI 服务基础地址（生产环境）
+  base-url: https://mcp-api.superboss.cc

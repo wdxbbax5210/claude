@@ -1,0 +1,121 @@
+package com.raycloud.yc.eco.ding.mcp.org.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestAttribute;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationDept;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.model.OrganizationUser;
+import com.raycloud.yc.eco.ding.mcp.api.common.ApiResponse;
+import com.raycloud.yc.eco.ding.mcp.org.request.McpDeptDetailParams;
+import com.raycloud.yc.eco.ding.mcp.org.request.McpUserDetailParams;
+import com.raycloud.yc.eco.ding.mcp.org.request.OrgDeptListRequest;
+import com.raycloud.yc.eco.ding.mcp.org.request.OrgUserListRequest;
+import com.raycloud.yc.eco.ding.mcp.org.service.OrgMcpService;
+
+/**
+ * 组织架构 MCP API 控制器
+ * 提供人员和部门查询接口供 MCP 服务调用
+ *
+ * 设计思路：
+ * - Controller 只做参数接收 → Service 调用 → 结果返回，不做业务逻辑
+ * - 身份注入：通过 @RequestAttribute 从拦截器注入的 CorpUserInfo 获取用户身份
+ * - 业务逻辑：全部在 OrgMcpService 中实现
+ *
+ * 接口列表：
+ * - /api/org/user/list: 用户列表查询
+ * - /api/org/user/detail: 单个用户查询
+ * - /api/org/dept/list: 部门列表查询
+ * - /api/org/dept/detail: 单个部门查询
+ */
+@RestController
+@RequestMapping("/api/org")
+public class OrgController {
+
+    @Autowired
+    private OrgMcpService orgMcpService;
+
+    /**
+     * 用户列表查询
+     * 返回企业/部门下的用户列表，支持多种过滤条件
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param params   查询参数，包含 deptId/userName/staffStatus 等过滤条件
+     * @return 分页用户列表，空列表表示无匹配用户
+     * @throws ParameterException 参数校验失败时抛出，由 McpExceptionHandler 统一处理
+     */
+    @PostMapping("/user/list")
+    public ApiResponse<Result<OrganizationUser>> userList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody OrgUserListRequest params) throws ParameterException {
+        // 调用 Service 获取用户列表
+        Result<OrganizationUser> userList = orgMcpService.userList(userInfo, params);
+        // 返回成功响应
+        return ApiResponse.success(userList);
+    }
+
+    /**
+     * 单个用户查询
+     * 根据 userId 查询用户详情
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param params   查询参数，userId 必填
+     * @return 用户详情，不存在时返回 null
+     * @throws ParameterException userId 缺失时抛出
+     */
+    @PostMapping("/user/detail")
+    public ApiResponse<OrganizationUser> userDetail(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody McpUserDetailParams params) throws ParameterException {
+        // 调用 Service 获取单个用户详情
+        OrganizationUser user = orgMcpService.userDetail(userInfo, params.getUserId());
+        // 返回成功响应
+        return ApiResponse.success(user);
+    }
+
+    /**
+     * 部门列表查询
+     * 返回企业下的部门列表，支持多种过滤条件
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param params   查询参数，包含 deptParentId/needSubDept 等过滤条件
+     * @return 部门列表，空列表表示无匹配部门
+     * @throws ParameterException 参数校验失败时抛出
+     */
+    @PostMapping("/dept/list")
+    public ApiResponse<List<OrganizationDept>> deptList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody OrgDeptListRequest params) throws ParameterException {
+        // 调用 Service 获取部门列表
+        List<OrganizationDept> deptList = orgMcpService.deptList(userInfo, params);
+        // 返回成功响应
+        return ApiResponse.success(deptList);
+    }
+
+    /**
+     * 单个部门查询
+     * 根据 deptId 查询部门详情
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入
+     * @param params   查询参数，deptId 必填
+     * @return 部门详情，不存在时返回 null
+     * @throws ParameterException deptId 缺失时抛出
+     */
+    @PostMapping("/dept/detail")
+    public ApiResponse<OrganizationDept> deptDetail(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody McpDeptDetailParams params) throws ParameterException {
+        // 调用 Service 获取单个部门详情
+        OrganizationDept dept = orgMcpService.deptDetail(userInfo, params.getDeptId());
+        // 返回成功响应
+        return ApiResponse.success(dept);
+    }
+}

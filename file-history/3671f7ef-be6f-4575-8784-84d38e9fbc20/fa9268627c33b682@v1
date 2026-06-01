@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpContactor">
+
+    <resultMap id="corpContactor" type="CorpContactor">
+        <result property="id" column="id"/>
+        <result property="instanceId" column="instance_id"/>
+        <result property="templateId" column="template_id"/>
+        <result property="corpId" column="corp_id"/>
+        <result property="contactorName" column="contactor_name"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="contactorMobile" column="contactor_mobile"/>
+        <result property="decisionMaker" column="decision_maker"/>
+        <result property="contactorTele" column="contactor_tele"/>
+        <result property="contactorEmail" column="contactor_email"/>
+        <result property="contactorWechat" column="contactor_wechat"/>
+        <result property="contactorWangwang" column="contactor_wangwang"/>
+        <result property="contactorAddress" column="contactor_address"/>
+        <result property="contactorDepartment" column="contactor_department"/>
+        <result property="contactorPosition" column="contactor_position"/>
+        <result property="contactorSex" column="contactor_sex"/>
+        <result property="contactorBirthday" column="contactor_birthday"/>
+        <result property="contactorAge" column="contactor_age"/>
+        <result property="contactorHobby" column="contactor_hobby"/>
+        <result property="contactorCountry" column="contactor_country"/>
+        <result property="contactorProvince" column="contactor_province"/>
+        <result property="contactorCity" column="contactor_city"/>
+        <result property="contactorDistrict" column="contactor_district"/>
+        <result property="contactorFamily" column="contactor_family"/>
+        <result property="contactorChildren" column="contactor_children"/>
+        <result property="invalidStatus" column="invalid_status"/>
+        <result property="invalidOperator" column="invalid_operator"/>
+        <result property="invalidTime" column="invalid_time"/>
+        <result property="invalidReason" column="invalid_reason"/>
+        <result property="invalidRemark" column="invalid_remark"/>
+        <result property="chargerId" column="charger_id"/>
+        <result property="chargerDepartmentId" column="charger_department_id"/>
+        <result property="collaboratorId" column="collaborator_id"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="created" column="created"/>
+        <result property="changerId" column="changer_id"/>
+        <result property="modified" column="modified"/>
+        <result property="extendJson" column="extend_json"/>
+        <result property="zip" column="zip"/>
+        <result property="contactorNativePlaceAddress" column="contactor_native_place_address"/>
+        <result property="projectId" column="project_id"/>
+        <result property="printCount" column="print_count"/>
+        <result property="wechatCustomerUserId" column="wechat_customer_user_id"/>
+        <result property="wechatCustomerType" column="wechat_customer_type"/>
+        <result property="wechatCustomerAvatar" column="wechat_customer_avatar"/>
+        <result property="relateSaleClueId" column="relate_sale_clue_id"/>
+        <result property="relateSaleClueCreatorId" column="relate_sale_clue_creator_id"/>
+    </resultMap>
+
+    <resultMap id="corpContactorSO" type="CorpContactorSO" extends="corpContactor">
+        <result property="customName" column="custom_name"/>
+        <result property="projectName" column="project_name"/>
+        <result property="relateSaleClueName" column="relate_sale_clue_name"/>
+    </resultMap>
+
+    <!-- 表名定义 -->
+    <sql id="basic_table_name">corp_contactor_${tableId}</sql>
+
+    <!-- 全部字段列 -->
+    <sql id="basic_base_col">id,instance_id,template_id,corp_id,contactor_name,customer_id,contactor_mobile,decision_maker,contactor_tele,contactor_email,contactor_wechat,contactor_wangwang,
+        contactor_address,contactor_department,contactor_position,contactor_sex,contactor_birthday,contactor_age,contactor_hobby,contactor_country,contactor_province,contactor_city,contactor_district,
+        contactor_family,contactor_children,invalid_status,invalid_operator,invalid_time,invalid_reason,invalid_remark,charger_id,charger_department_id,collaborator_id,creator_id,created,changer_id,modified,extend_json,zip,
+        contactor_native_place_address,project_id,print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,relate_sale_clue_id,relate_sale_clue_creator_id</sql>
+
+    <!-- 标准查询片段 -->
+    <sql id="basic_base_select">
+        SELECT <include refid="basic_base_col"/>
+        FROM <include refid="basic_table_name"/>
+    </sql>
+
+    <!-- 根据主键查询 -->
+    <select id="querySingleBeanByKey" resultType="CorpContactor" parameterType="hashMap">
+        <include refid="basic_base_select"/>
+        WHERE id=#{id} AND corp_id=#{corpId}
+    </select>
+
+    <!-- 根据主键批量查询 -->
+    <select id="querySingleBeanByKeys" resultType="CorpContactor" parameterType="hashMap">
+        <include refid="basic_base_select"/>
+        WHERE corp_id=#{corpId} AND id IN
+        <foreach collection="ids" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <!-- 根据主键删除 -->
+    <delete id="deleteSingleBeanByKey" parameterType="hashMap">
+        DELETE FROM <include refid="basic_table_name"/>
+        WHERE id=#{id} AND corp_id=#{corpId}
+    </delete>
+
+    <!-- 根据主键批量删除 -->
+    <delete id="deleteSingleBeanByKeys" parameterType="hashMap">
+        DELETE FROM <include refid="basic_table_name"/>
+        WHERE corp_id=#{corpId} AND id IN
+        <foreach collection="ids" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </delete>
+
+    <!-- 根据企业删除所有记录 -->
+    <delete id="deleteSingleBeanByCorpId" parameterType="hashMap">
+        DELETE FROM <include refid="basic_table_name"/>
+        WHERE corp_id=#{corpId}
+    </delete>
+
+    <!-- 更新片段（直接定义所有字段，不引用BusinessDeployBase） -->
+    <sql id="update_trim">
+        <if test="selective == false or instanceId != null">,instance_id=#{instanceId}</if>
+        <if test="selective == false or templateId != null">,template_id=#{templateId}</if>
+        <if test="selective == false or corpId != null">,corp_id=#{corpId}</if>
+        <if test="selective == false or contactorName != null">,contactor_name=#{contactorName}</if>
+        <if test="selective == false or customerId != null">,customer_id=#{customerId}</if>
+        <if test="selective == false or contactorMobile != null">,contactor_mobile=#{contactorMobile}</if>
+        <if test="selective == false or decisionMaker != null">,decision_maker=#{decisionMaker}</if>
+        <if test="selective == false or contactorTele != null">,contactor_tele=#{contactorTele}</if>
+        <if test="selective == false or contactorEmail != null">,contactor_email=#{contactorEmail}</if>
+        <if test="selective == false or contactorWechat != null">,contactor_wechat=#{contactorWechat}</if>
+        <if test="selective == false or contactorWangwang != null">,contactor_wangwang=#{contactorWangwang}</if>
+        <if test="selective == false or contactorAddress != null">,contactor_address=#{contactorAddress}</if>
+        <if test="selective == false or contactorDepartment != null">,contactor_department=#{contactorDepartment}</if>
+        <if test="selective == false or contactorPosition != null">,contactor_position=#{contactorPosition}</if>
+        <if test="selective == false or contactorSex != null">,contactor_sex=#{contactorSex}</if>
+        <if test="selective == false or contactorBirthday != null">,contactor_birthday=#{contactorBirthday}</if>
+        <if test="selective == false or contactorAge != null">,contactor_age=#{contactorAge}</if>
+        <if test="selective == false or contactorHobby != null">,contactor_hobby=#{contactorHobby}</if>
+        <if test="selective == false or contactorCountry != null">,contactor_country=#{contactorCountry}</if>
+        <if test="selective == false or contactorProvince != null">,contactor_province=#{contactorProvince}</if>
+        <if test="selective == false or contactorCity != null">,contactor_city=#{contactorCity}</if>
+        <if test="selective == false or contactorDistrict != null">,contactor_district=#{contactorDistrict}</if>
+        <if test="selective == false or contactorFamily != null">,contactor_family=#{contactorFamily}</if>
+        <if test="selective == false or contactorChildren != null">,contactor_children=#{contactorChildren}</if>
+        <if test="selective == false or invalidStatus != null">,invalid_status=#{invalidStatus}</if>
+        <if test="selective == false or invalidOperator != null">,invalid_operator=#{invalidOperator}</if>
+        <if test="selective == false or invalidTime != null">,invalid_time=#{invalidTime}</if>
+        <if test="selective == false or invalidReason != null">,invalid_reason=#{invalidReason}</if>
+        <if test="selective == false or invalidRemark != null">,invalid_remark=#{invalidRemark}</if>
+        <if test="selective == false or chargerId != null">,charger_id=#{chargerId}</if>
+        <if test="selective == false or chargerDepartmentId != null">,charger_department_id=#{chargerDepartmentId}</if>
+        <if test="selective == false or collaboratorId != null">,collaborator_id=#{collaboratorId}</if>
+        <if test="selective == false or creatorId != null">,creator_id=#{creatorId}</if>
+        <if test="selective == false or created != null">,created=#{created}</if>
+        <if test="selective == false or changerId != null">,changer_id=#{changerId}</if>
+        <if test="selective == false or modified != null">,modified=#{modified}</if>
+        <if test="selective == false or extendJson != null">,extend_json=#{extendJson}</if>
+        <if test="selective == false or zip != null">,zip=#{zip}</if>
+        <if test="selective == false or contactorNativePlaceAddress != null">,contactor_native_place_address=#{contactorNativePlaceAddress}</if>
+        <if test="selective == false or projectId != null">,project_id=#{projectId}</if>
+        <if test="selective == false or printCount != null">,print_count=#{printCount}</if>
+        <if test="selective == false or wechatCustomerUserId != null">,wechat_customer_user_id=#{wechatCustomerUserId}</if>
+        <if test="selective == false or wechatCustomerType != null">,wechat_customer_type=#{wechatCustomerType}</if>
+        <if test="selective == false or wechatCustomerAvatar != null">,wechat_customer_avatar=#{wechatCustomerAvatar}</if>
+        <if test="selective == false or relateSaleClueId != null">,relate_sale_clue_id=#{relateSaleClueId}</if>
+        <if test="selective == false or relateSaleClueCreatorId != null">,relate_sale_clue_creator_id=#{relateSaleClueCreatorId}</if>
+    </sql>
+
+    <!-- 根据主键更新 -->
+    <update id="updateSingleBeanByKey" parameterType="CorpContactor">
+        UPDATE <include refid="basic_table_name"/>
+        <trim prefix="SET" prefixOverrides=",">
+            <include refid="update_trim"/>
+        </trim>
+        WHERE id=#{id}
+    </update>
+
+    <!-- 插入前置片段（直接定义所有字段） -->
+    <sql id="insert_before_trim">
+        <if test="id != null">,id</if>
+        <if test="instanceId != null">,instance_id</if>
+        <if test="templateId != null">,template_id</if>
+        <if test="corpId != null">,corp_id</if>
+        <if test="contactorName != null">,contactor_name</if>
+        <if test="customerId != null">,customer_id</if>
+        <if test="contactorMobile != null">,contactor_mobile</if>
+        <if test="decisionMaker != null">,decision_maker</if>
+        <if test="contactorTele != null">,contactor_tele</if>
+        <if test="contactorEmail != null">,contactor_email</if>
+        <if test="contactorWechat != null">,contactor_wechat</if>
+        <if test="contactorWangwang != null">,contactor_wangwang</if>
+        <if test="contactorAddress != null">,contactor_address</if>
+        <if test="contactorDepartment != null">,contactor_department</if>
+        <if test="contactorPosition != null">,contactor_position</if>
+        <if test="contactorSex != null">,contactor_sex</if>
+        <if test="contactorBirthday != null">,contactor_birthday</if>
+        <if test="contactorAge != null">,contactor_age</if>
+        <if test="contactorHobby != null">,contactor_hobby</if>
+        <if test="contactorCountry != null">,contactor_country</if>
+        <if test="contactorProvince != null">,contactor_province</if>
+        <if test="contactorCity != null">,contactor_city</if>
+        <if test="contactorDistrict != null">,contactor_district</if>
+        <if test="contactorFamily != null">,contactor_family</if>
+        <if test="contactorChildren != null">,contactor_children</if>
+        <if test="invalidStatus != null">,invalid_status</if>
+        <if test="invalidOperator != null">,invalid_operator</if>
+        <if test="invalidTime != null">,invalid_time</if>
+        <if test="invalidReason != null">,invalid_reason</if>
+        <if test="invalidRemark != null">,invalid_remark</if>
+        <if test="chargerId != null">,charger_id</if>
+        <if test="chargerDepartmentId != null">,charger_department_id</if>
+        <if test="collaboratorId != null">,collaborator_id</if>
+        <if test="creatorId != null">,creator_id</if>
+        <if test="created != null">,created</if>
+        <if test="changerId != null">,changer_id</if>
+        <if test="modified != null">,modified</if>
+        <if test="extendJson != null">,extend_json</if>
+        <if test="zip != null">,zip</if>
+        <if test="contactorNativePlaceAddress != null">,contactor_native_place_address</if>
+        <if test="projectId != null">,project_id</if>
+        <if test="printCount != null">,print_count</if>
+        <if test="wechatCustomerUserId != null">,wechat_customer_user_id</if>
+        <if test="wechatCustomerType != null">,wechat_customer_type</if>
+        <if test="wechatCustomerAvatar != null">,wechat_customer_avatar</if>
+        <if test="relateSaleClueId != null">,relate_sale_clue_id</if>
+        <if test="relateSaleClueCreatorId != null">,relate_sale_clue_creator_id</if>
+    </sql>
+
+    <!-- 插入后置片段（直接定义所有字段） -->
+    <sql id="insert_after_trim">
+        <if test="id != null">,#{id}</if>
+        <if test="instanceId != null">,#{instanceId}</if>
+        <if test="templateId != null">,#{templateId}</if>
+        <if test="corpId != null">,#{corpId}</if>
+        <if test="contactorName != null">,#{contactorName}</if>
+        <if test="customerId != null">,#{customerId}</if>
+        <if test="contactorMobile != null">,#{contactorMobile}</if>
+        <if test="decisionMaker != null">,#{decisionMaker}</if>
+        <if test="contactorTele != null">,#{contactorTele}</if>
+        <if test="contactorEmail != null">,#{contactorEmail}</if>
+        <if test="contactorWechat != null">,#{contactorWechat}</if>
+        <if test="contactorWangwang != null">,#{contactorWangwang}</if>
+        <if test="contactorAddress != null">,#{contactorAddress}</if>
+        <if test="contactorDepartment != null">,#{contactorDepartment}</if>
+        <if test="contactorPosition != null">,#{contactorPosition}</if>
+        <if test="contactorSex != null">,#{contactorSex}</if>
+        <if test="contactorBirthday != null">,#{contactorBirthday}</if>
+        <if test="contactorAge != null">,#{contactorAge}</if>
+        <if test="contactorHobby != null">,#{contactorHobby}</if>
+        <if test="contactorCountry != null">,#{contactorCountry}</if>
+        <if test="contactorProvince != null">,#{contactorProvince}</if>
+        <if test="contactorCity != null">,#{contactorCity}</if>
+        <if test="contactorDistrict != null">,#{contactorDistrict}</if>
+        <if test="contactorFamily != null">,#{contactorFamily}</if>
+        <if test="contactorChildren != null">,#{contactorChildren}</if>
+        <if test="invalidStatus != null">,#{invalidStatus}</if>
+        <if test="invalidOperator != null">,#{invalidOperator}</if>
+        <if test="invalidTime != null">,#{invalidTime}</if>
+        <if test="invalidReason != null">,#{invalidReason}</if>
+        <if test="invalidRemark != null">,#{invalidRemark}</if>
+        <if test="chargerId != null">,#{chargerId}</if>
+        <if test="chargerDepartmentId != null">,#{chargerDepartmentId}</if>
+        <if test="collaboratorId != null">,#{collaboratorId}</if>
+        <if test="creatorId != null">,#{creatorId}</if>
+        <if test="created != null">,#{created}</if>
+        <if test="changerId != null">,#{changerId}</if>
+        <if test="modified != null">,#{modified}</if>
+        <if test="extendJson != null">,#{extendJson}</if>
+        <if test="zip != null">,#{zip}</if>
+        <if test="contactorNativePlaceAddress != null">,#{contactorNativePlaceAddress}</if>
+        <if test="projectId != null">,#{projectId}</if>
+        <if test="printCount != null">,#{printCount}</if>
+        <if test="wechatCustomerUserId != null">,#{wechatCustomerUserId}</if>
+        <if test="wechatCustomerType != null">,#{wechatCustomerType}</if>
+        <if test="wechatCustomerAvatar != null">,#{wechatCustomerAvatar}</if>
+        <if test="relateSaleClueId != null">,#{relateSaleClueId}</if>
+        <if test="relateSaleClueCreatorId != null">,#{relateSaleClueCreatorId}</if>
+    </sql>
+
+    <!-- 新增记录 -->
+    <insert id="insertSingleBean" parameterType="CorpContactor" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO <include refid="basic_table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <include refid="insert_before_trim"/>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <include refid="insert_after_trim"/>
+        </trim>
+    </insert>
+
+    <!-- 分页查询（带条件） -->
+    <select id="querySingleBeanListWithPage" parameterType="hashMap" resultType="CorpContactor">
+        <include refid="basic_base_select"/>
+        <include refid="BusinessDeployCommon.where_system"/>
+        <include refid="BusinessDeployCommon.order"/>
+        <include refid="BusinessDeployCommon.limit"/>
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="querySingleBeanListCount" parameterType="hashMap" resultType="int">
+        SELECT count(1) FROM <include refid="basic_table_name"/>
+        <include refid="BusinessDeployCommon.where_base"/>
+        <include refid="BusinessDeployCommon.limit"/>
+    </select>
+
+    <!-- 列表查询（带条件） -->
+    <select id="querySingleBeanList" parameterType="hashMap" resultType="CorpContactor">
+        <include refid="basic_base_select"/>
+        <include refid="BusinessDeployCommon.where_base"/>
+        <include refid="BusinessDeployCommon.order_base"/>
+        <include refid="BusinessDeployCommon.limit"/>
+    </select>
+
+</mapper>

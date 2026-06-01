@@ -1,0 +1,331 @@
+# dingcrm-mcpapi MCP HTTP API 桥设计文档
+
+> 日期: 2026-05-09
+> 项目: ding-openapi-platform/dingcrm-mcpapi
+> 状态: 待用户审阅
+
+---
+
+## 1. 项目定位
+
+dingcrm-mcpapi 是一个**协议桥**项目，解决 MCP 服务(SpringBoot3/JDK21)无法直接调用 CRM 业务服务(SpringBoot2/JDK8)的兼容性问题。
+
+**调用链路**：
+
+```
+MCP服务(SB3/JDK21)
+  │  POST /api/module/action
+  │  Header: X-Corp-Id, X-User-Id, X-Token
+  │  Body: 业务参数JSON
+  │
+  ▼ HTTP (内网)
+dingcrm-mcpapi(SB2/JDK8)
+  │  拦截器提取Header → 构造CorpUserInfo → request.setAttribute
+  │  Controller @RequestAttribute取出 → @Autowired调用-complex Service Bean → 返回ApiResponse
+  │
+  ▼ Spring Bean直调 (同进程)
+-complex模块业务服务 (dingcrm-parents jar依赖)
+```
+
+**核心原则**：
+- dingcrm-mcpapi **不做业务逻辑**，只做参数接收 → Bean调用 → 结果返回
+- 主业务逻辑在 dingcrm-parents 的 -complex 模块中，通过 maven jar 依赖引入
+- 专属 MCP 的逻辑（如参数简化、AI友好封装）才在 dingcrm-mcpapi 中实现
+
+---
+
+## 2. URL 规范
+
+RPC 风格，统一格式：`POST /api/{module}/{action}`
+
+第一批实现模块（表单引擎）：
+
+| 模块 | 路径前缀 | 对应 Service | 核心能力 |
+|------|---------|-------------|---------|
+| 表单引擎 | `/api/form/engine/` | FormEngineProcessService | 字段列表、模板保存、关联对象 |
+| 表单数据 | `/api/form/data/` | FormEngineData4WebService | 复制校验、批量编辑 |
+| 数据联动 | `/api/form/linkage/` | FormEngineDataLinkageWebService | 数据联动查询 |
+| 关联对象 | `/api/form/refer/` | FormEngineReferService | 关联对象、下级对象数据 |
+| 列表视图 | `/api/form/listview/` | FormEngineListViewService | 视图分组、列表数据 |
+| 子表单 | `/api/form/subform/` | FormEngineSubFormService | 子表单筛选排序 |
+
+后续新增模块同理：`/api/customer/query`、`/api/approval/submit` 等。
+
+---
+
+## 3. 身份传递机制
+
+**双层设计**：Header 传递身份，Body 传递业务参数。
+
+### Header 层（身份）
+
+| Header | 说明 | 必填 |
+|--------|------|------|
+| X-Corp-Id | 企业ID | 是 |
+| X-User-Id | 用户ID | 是 |
+| X-Token | 钉钉 accessToken | 否（不传时由 mcpapi 内部通过 corpId 获取） |
+
+### Body 层（业务）
+
+纯业务参数 JSON，不含身份字段。
+
+### 传递方式：@RequestAttribute
+
+拦截器从 Header 构造 CorpUserInfo → `request.setAttribute("corpUserInfo", userInfo)`，Controller 用 Spring 内置 `@RequestAttribute` 注解取出。
+
+**选择理由**：
+- 零自定义代码（不需要 ArgumentResolver 类和注册）
+- Spring MVC 4.3+ 内置注解，SpringBoot 2.5.6 完全支持
+- 显式声明（参数来源清晰，代码可读性强）
+- 无内存泄漏风险（request 生命周期管理）
+- 单元测试友好（直接传 CorpUserInfo 即可）
+
+---
+
+## 4. 统一响应体
+
+```java
+public class ApiResponse<T> {
+    private int code;       // 0=成功, 非0=错误码
+    private String message; // 描述信息
+    private T data;         // 业务数据
+}
+```
+
+- 成功：`{"code":0, "message":"success", "data":{...}}`
+- 失败：`{"code":40001, "message":"企业不存在", "data":null}`
+
+静态工厂方法：
+
+```java
+public static <T> ApiResponse<T> success(T data) {
+    return new ApiResponse<>(0, "success", data);
+}
+
+public static <T> ApiResponse<T> error(int code, String message) {
+    return new ApiResponse<>(code, message, null);
+}
+```
+
+---
+
+## 5. 统一异常处理
+
+```java
+@RestControllerAdvice(basePackages = "com.raycloud.yc.eco.ding.mcp.api.controller")
+public class McpExceptionHandler {
+
+    @ExceptionHandler(ParameterException.class)
+    public ApiResponse<?> handleParameter(ParameterException e) {
+        return ApiResponse.error(40001, e.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ApiResponse<?> handleGeneral(Exception e) {
+        log.error("MCP API异常", e);
+        return ApiResponse.error(50000, "内部错误");
+    }
+}
+```
+
+错误码规范：
+
+| 范围 | 含义 |
+|------|------|
+| 0 | 成功 |
+| 40001-40099 | 参数/业务校验错误 |
+| 40101-40199 | 身份/权限错误 |
+| 50000-50099 | 系统内部错误 |
+
+---
+
+## 6. 拦截器实现
+
+```java
+@Component
+public class McpIdentityInterceptor implements HandlerInterceptor {
+
+    @Autowired
+    private DingTokenService dingTokenService;
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        String corpId = request.getHeader("X-Corp-Id");
+        String userId = request.getHeader("X-User-Id");
+        String token = request.getHeader("X-Token");
+
+        // corpId必填校验
+        if (StringUtils.isBlank(corpId)) {
+            response.setStatus(400);
+            return false;
+        }
+
+        // token为空时通过corpId获取
+        if (StringUtils.isBlank(token)) {
+            token = dingTokenService.getToken(corpId);
+        }
+
+        CorpUserInfo userInfo = buildCorpUserInfo(corpId, userId, token);
+        request.setAttribute("corpUserInfo", userInfo);
+        return true;
+    }
+}
+```
+
+注册拦截器：
+
+```java
+@Configuration
+public class McpWebConfig implements WebMvcConfigurer {
+
+    @Autowired
+    private McpIdentityInterceptor mcpIdentityInterceptor;
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(mcpIdentityInterceptor)
+                .addPathPatterns("/api/**");
+    }
+}
+```
+
+---
+
+## 7. Controller 示例
+
+```java
+@RestController
+@RequestMapping("/api/form/engine")
+public class FormEngineController {
+
+    @Autowired
+    private FormEngineProcessService formEngineProcessService;
+
+    @PostMapping("/field/list")
+    public ApiResponse<List<BusinessDeployFieldVWO>> fieldList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListParams params) {
+        return ApiResponse.success(formEngineProcessService.batchUpdFieldList(userInfo, params));
+    }
+
+    @PostMapping("/refer/object/list")
+    public ApiResponse<List<BusinessDeployVO>> referObjectList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody BusinessDeployListParams params) {
+        return ApiResponse.success(formEngineProcessService.referObjectDeployList(userInfo, params));
+    }
+}
+```
+
+---
+
+## 8. 项目包结构
+
+```
+com.raycloud.yc.eco.ding.mcp.api/
+├── App.java                              // 启动类（修正mainClass）
+├── config/                               // 基础设施配置（已有，保留）
+│   ├── DubboConfig.java
+│   ├── MyBatisConfiguration.java
+│   ├── OkHttpConfig.java
+│   ├── McpWebConfig.java                 // 新增：注册拦截器
+│   └── ...
+├── common/                               // MCP API公共层（新增）
+│   ├── ApiResponse.java                  // 统一响应体
+│   ├── McpIdentityInterceptor.java       // 身份拦截器
+│   └── McpExceptionHandler.java          // 统一异常处理
+├── controller/                           // MCP接口层（新增）
+│   ├── FormEngineController.java
+│   ├── FormEngineDataController.java
+│   ├── FormEngineLinkageController.java
+│   ├── FormEngineReferController.java
+│   ├── FormEngineListViewController.java
+│   └── FormEngineSubFormController.java
+└── service/                              // MCP专属逻辑（如有，新增）
+```
+
+---
+
+## 9. 需修复项
+
+| 项目 | 当前值 | 修正值 |
+|------|--------|--------|
+| pom.xml mainClass | `com.raycloud.yc.eco.ding.esign.App` | `com.raycloud.yc.eco.ding.mcp.api.App` |
+
+---
+
+## 10. 第一批接口清单（表单引擎）
+
+### FormEngineController (`/api/form/engine/`)
+
+| 接口 | 对应 Service 方法 | 说明 |
+|------|-------------------|------|
+| `/field/list` | batchUpdFieldList | 批量编辑字段列表 |
+| `/refer/object/list` | referObjectDeployList | 关联对象列表 |
+| `/subform/fields` | subFormfields | 子表单字段集合 |
+| `/file/fields` | fileFormfields | 文件字段集合 |
+| `/mobile/field/list` | mobileFieldList | 移动端字段列表 |
+| `/deploys/field/list` | deployFields | 多业务对象字段列表 |
+| `/selective/object` | selectiveObjects | 大列表筛选对象 |
+| `/detail/tab/list` | detailTabList | 详情页tab列表 |
+| `/inferior/obj/data/list` | inferiorObjDataList | 自定义tab数据列表 |
+| `/inferior/keepRecord/data/list` | inferiorKeepRecordDataList | 跟进记录tab数据列表 |
+
+### FormEngineDataController (`/api/form/data/`)
+
+| 接口 | 对应 Service 方法 | 说明 |
+|------|-------------------|------|
+| `/copy/check` | copyCheck | 复制校验 |
+| `/batch/upd` | batchUpd | 批量编辑 |
+| `/batch/upd/event` | batchUpdEvent | 批量编辑事件执行 |
+
+### FormEngineLinkageController (`/api/form/linkage/`)
+
+| 接口 | 对应 Service 方法 | 说明 |
+|------|-------------------|------|
+| `/rely/fields` | dataLinkageRelyFields | 依赖字段列表 |
+| `/main/form/datas` | mainFormLinkageData | 主表单联动数据 |
+| `/sub/form/datas` | subFormLinkageData | 子表单联动数据 |
+| `/field/list` | dataLinkageFields | 数据联动字段列表 |
+| `/object/list` | dataLinkageObjs | 数据联动对象列表 |
+
+### FormEngineReferController (`/api/form/refer/`)
+
+| 接口 | 对应 Service 方法 | 说明 |
+|------|-------------------|------|
+| `/custom/object/list` | customObjectList | 关联对象列表 |
+| `/inferior/obj/list` | inferiorObjectListForStatisticsField | 下级对象列表 |
+| `/obj/and/owner/field/list` | ownerAndReferObjFieldList | 本对象及关联对象字段列表 |
+| `/inferior/obj/data/list` | inferiorObjDataList | 下级对象数据列表 |
+| `/quick/add/init` | quickAddinit | 快捷新建初始化 |
+
+### FormEngineListViewController (`/api/form/listview/`)
+
+| 接口 | 对应 Service 方法 | 说明 |
+|------|-------------------|------|
+| `/edition` | listViewEdition | 视图权益 |
+| `/group/field/list` | listViewGroupFieldList | 视图分组字段列表 |
+| `/group/list` | listViewGroupList | 视图分组列表 |
+| `/group/data/count` | listViewGroupDataCount | 视图分组数据记录数 |
+| `/group/data/list` | listViewGroupDataList | 视图分组数据列表 |
+| `/target/group` | listViewTargetGroup | 目标分组 |
+
+### FormEngineSubFormController (`/api/form/subform/`)
+
+| 接口 | 对应 Service 方法 | 说明 |
+|------|-------------------|------|
+| `/data/filter/and/order/list` | dataFilterOrder | 子表单数据筛选排序 |
+
+---
+
+## 11. 扩展策略
+
+后续新增业务模块时，遵循相同模式：
+
+1. 在 pom.xml 添加对应 -complex 模块依赖
+2. 新建 Controller，`@RequestMapping("/api/{module}/")`
+3. `@Autowired` 注入对应 Service Bean
+4. 每个接口 `@RequestAttribute("corpUserInfo") CorpUserInfo userInfo` + `@RequestBody` 业务参数
+5. 调用 Service 方法，返回 `ApiResponse.success(result)`
+
+无需修改公共层代码（拦截器、响应体、异常处理均通用）。

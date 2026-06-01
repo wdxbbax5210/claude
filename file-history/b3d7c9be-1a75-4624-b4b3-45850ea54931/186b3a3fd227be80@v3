@@ -1,0 +1,145 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.service.impl;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.visit.sign.dao.CorpVisitSignRecordBasicDao;
+import com.raycloud.yc.eco.ding.app.visit.sign.pojo.CorpVisitSignRecord;
+import com.raycloud.yc.eco.ding.app.visit.sign.query.CorpVisitSignRecordBasicQuery;
+import com.raycloud.yc.eco.ding.app.visit.sign.service.CorpVisitSignRecordBasicService;
+import org.apache.commons.collections.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 拜访签到记录基础服务实现（MySQL）
+ * 提供标准CRUD操作，统一异常处理和日志记录
+ *
+ * 设计思路：
+ * - 异常捕获：所有DAO异常统一捕获，记录日志后返回默认值
+ * - 日志规范：错误日志包含corpId等上下文参数，便于问题定位
+ * - 返回值约定：失败返回-1/-1L/null/空列表，由调用方判断
+ *
+ * @author 管辉俊
+ */
+@Service("CorpVisitSignRecordBasicService")
+public class CorpVisitSignRecordBasicServiceImpl implements CorpVisitSignRecordBasicService {
+
+    private static Logger logger = LoggerFactory.getLogger(CorpVisitSignRecordBasicServiceImpl.class);
+
+    @Resource
+    private CorpVisitSignRecordBasicDao corpVisitSignRecordBasicDao;
+
+    @Override
+    public Long addCorpVisitSignRecord(String corpId, CorpVisitSignRecord record) {
+        try {
+            return corpVisitSignRecordBasicDao.addCorpVisitSignRecord(corpId, record);
+        } catch (Exception e) {
+            // 数据库操作异常时记录日志并返回失败标识
+            logger.warn("新增拜访签到记录失败: corpId={}, error={}", corpId, e.getMessage());
+        }
+        return -1L;
+    }
+
+    @Override
+    public CorpVisitSignRecord getCorpVisitSignRecordByKey(String corpId, Long id) {
+        try {
+            return corpVisitSignRecordBasicDao.getCorpVisitSignRecordByKey(corpId, id);
+        } catch (Exception e) {
+            // 查询异常时记录日志并返回null
+            logger.warn("查询拜访签到记录失败: corpId={}, id={}, error={}", corpId, id, e.getMessage());
+        }
+        return null;
+    }
+
+    @Override
+    public Integer deleteByKey(String corpId, Long id) {
+        try {
+            return corpVisitSignRecordBasicDao.deleteByKey(corpId, id);
+        } catch (Exception e) {
+            // 删除异常时记录日志并返回失败标识
+            logger.warn("删除拜访签到记录失败: corpId={}, id={}, error={}", corpId, id, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteByKeys(String corpId, List<Long> ids) {
+        // 空列表时直接返回失败
+        if (CollectionUtils.isEmpty(ids)) {
+            return -1;
+        }
+        try {
+            return corpVisitSignRecordBasicDao.deleteByKeys(corpId, ids);
+        } catch (Exception e) {
+            // 批量删除异常时记录日志并返回失败标识
+            logger.warn("批量删除拜访签到记录失败: corpId={}, ids={}, error={}", corpId, ids, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteByCorpId(String corpId) {
+        try {
+            return corpVisitSignRecordBasicDao.deleteByCorpId(corpId);
+        } catch (Exception e) {
+            // 企业删除异常时记录日志并返回失败标识
+            logger.warn("按企业删除拜访签到记录失败: corpId={}, error={}", corpId, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer updateCorpVisitSignRecordByKey(String corpId, CorpVisitSignRecord record) {
+        try {
+            return corpVisitSignRecordBasicDao.updateCorpVisitSignRecordByKey(corpId, record);
+        } catch (Exception e) {
+            // 更新异常时记录日志并返回失败标识
+            logger.warn("更新拜访签到记录失败: corpId={}, id={}, error={}", corpId, record.getId(), e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Result<CorpVisitSignRecord> getCorpVisitSignRecordListWithPage(CorpVisitSignRecordBasicQuery query) {
+        Result<CorpVisitSignRecord> rs = null;
+        try {
+            rs = corpVisitSignRecordBasicDao.getCorpVisitSignRecordListWithPage(query);
+            // 查询失败时记录错误日志
+            if (null == rs || !rs.isSuccess()) {
+                logger.warn("分页查询拜访签到记录失败: corpId={}, errorMsg={}",
+                        query.getCorpId(), null == rs ? "result is null" : rs.getErrorMsg());
+            }
+        } catch (SQLException e) {
+            // SQL异常时记录日志
+            logger.warn("分页查询拜访签到记录异常: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return rs;
+    }
+
+    @Override
+    public List<CorpVisitSignRecord> getCorpVisitSignRecordList(CorpVisitSignRecordBasicQuery query) {
+        try {
+            return corpVisitSignRecordBasicDao.getCorpVisitSignRecordList(query);
+        } catch (SQLException e) {
+            // 查询异常时记录日志并返回空列表
+            logger.warn("查询拜访签到记录列表失败: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Long getCorpVisitSignRecordListCount(CorpVisitSignRecordBasicQuery query) {
+        try {
+            return (long) corpVisitSignRecordBasicDao.getCorpVisitSignRecordListCount(query);
+        } catch (SQLException e) {
+            // 查询异常时记录日志并返回失败标识
+            logger.warn("查询拜访签到记录总数失败: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return -1L;
+    }
+}

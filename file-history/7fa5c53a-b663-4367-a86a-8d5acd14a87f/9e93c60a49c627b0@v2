@@ -1,0 +1,51 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.org;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.enums.OrgApiType;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.AbsApiHandler;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.ApiContext;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.req.UserDetailReq;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.rsp.UserDetailRsp;
+import org.springframework.stereotype.Component;
+
+import java.util.Map;
+
+/**
+ * 查询用户详情 Handler
+ * 根据 userId 查询用户详情
+ * <p>
+ * 设计思路：
+ * - 继承抽象基类：复用 Header 构建、URL 拼接、响应解析
+ * - 单一职责：只处理用户详情 API
+ * - 自动注册：通过 @Component 注解注册到 Factory
+ */
+@Component
+public class UserDetailHandler extends AbsApiHandler<ApiContext, UserDetailReq, UserDetailRsp> {
+
+    @Override
+    public OrgApiType api() {
+        return OrgApiType.USER_DETAIL;
+    }
+
+    @Override
+    public String apiUrl() {
+        return "/api/org/user/detail";
+    }
+
+    @Override
+    public Class<UserDetailReq> reqClass() {
+        return UserDetailReq.class;
+    }
+
+    @Override
+    public Class<UserDetailRsp> rspClass() {
+        return UserDetailRsp.class;
+    }
+
+    @Override
+    protected UserDetailRsp execute(ApiContext context, UserDetailReq req, Map<String, String> headers) {
+        // 构建完整 URL
+        String url = buildUrl();
+        // 发起 POST 请求
+        return httpUtils.post(url, req, headers, getDefaultTimeout(), UserDetailRsp.class);
+    }
+}

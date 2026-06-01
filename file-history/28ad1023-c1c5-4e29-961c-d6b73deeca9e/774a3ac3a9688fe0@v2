@@ -1,0 +1,65 @@
+package com.raycloud.yc.eco.ding.app.mcp.query;
+
+import com.raycloud.ding.commons.model.enums.SortDirection;
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.ding.commons.model.query.BaseQuery;
+
+import java.util.Map;
+
+/**
+ * MCP 企业开关查询类
+ */
+public class McpApiSwitchQuery extends BaseQuery {
+
+    private String corpId;
+
+    public String getCorpId() {
+        return corpId;
+    }
+
+    public McpApiSwitchQuery setCorpId(String corpId) {
+        this.corpId = corpId;
+        this.params.put("corpId", corpId);
+        return this;
+    }
+
+    private Integer status;
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public McpApiSwitchQuery setStatus(Integer status) {
+        this.status = status;
+        this.params.put("status", status);
+        return this;
+    }
+
+    public McpApiSwitchQuery orderbyId(boolean isAsc) {
+        orderFields.add(new OrderField("id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiSwitchQuery orderbyCorpId(boolean isAsc) {
+        orderFields.add(new OrderField("corp_id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiSwitchQuery orderbyStatus(boolean isAsc) {
+        orderFields.add(new OrderField("status", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    @Override
+    public Map<String, String> getFieldSet() {
+        super.getFieldSet();
+        fieldMap.put("id", "id");
+        fieldMap.put("corp_id", "corpId");
+        fieldMap.put("status", "status");
+        fieldMap.put("creator_id", "creatorId");
+        fieldMap.put("created", "created");
+        fieldMap.put("changer_id", "changerId");
+        fieldMap.put("modified", "modified");
+        return fieldMap;
+    }
+}

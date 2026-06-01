@@ -1,0 +1,232 @@
+package com.raycloud.yc.eco.ding.mcp.server.tool.org;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.enums.OrgApiType;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.AbsApiHandler;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.ApiContext;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.TraceLogger;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.req.DeptDetailReq;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.req.DeptListReq;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.req.UserDetailReq;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.req.UserListReq;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.rsp.DeptDetailRsp;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.rsp.DeptListRsp;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.rsp.UserDetailRsp;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.rsp.UserListRsp;
+import com.raycloud.yc.eco.ding.mcp.server.tool.base.AbsTool;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springaicommunity.mcp.annotation.McpTool;
+import org.springaicommunity.mcp.annotation.McpToolParam;
+import org.springaicommunity.mcp.context.McpSyncRequestContext;
+import org.springframework.stereotype.Service;
+
+/**
+ * 组织架构 MCP 工具
+ * 提供用户和部门查询能力，帮助 AI 了解企业的组织架构信息
+ *
+ * 设计思路：
+ * - Tool 层只做参数组装和结果格式化
+ * - 通过 HandlerFactory 获取 Handler，不直接依赖具体实现
+ * - 身份参数：corpId、userId 作为必填参数
+ * - McpSyncRequestContext 支持进度通知、日志记录等高级功能
+ * - TraceLogger 提供统一日志格式和追踪能力
+ */
+@Service
+@Tag(name = "组织架构工具", description = "查询企业的用户和部门信息")
+public class OrgTool extends AbsTool {
+
+    /**
+     * 查询企业下的用户列表
+     * 支持按部门、姓名、在职状态等条件筛选，返回用户的基础信息包括用户ID、姓名、头像、所属部门等
+     *
+     * @param context      MCP 请求上下文
+     * @param apiKey       API Key
+     * @param corpId       企业 ID
+     * @param userId       用户 ID
+     * @param deptId       部门 ID，可选，筛选指定部门的用户
+     * @param userName     用户名称，可选，模糊搜索
+     * @param staffStatus  是否在职，可选，true=在职，false=离职
+     * @param needSubDept  是否包含下属部门，可选，默认 false
+     * @return 格式化后的用户列表 JSON
+     */
+    @McpTool(name = "org.user_list", description = "查询企业下的用户列表，支持按部门、姓名、在职状态等条件筛选。返回用户的基础信息包括用户ID、姓名、头像、所属部门等。")
+    public String userList(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "API Key", required = false) String apiKey,
+            @McpToolParam(description = "企业 ID", required = false) String corpId,
+            @McpToolParam(description = "用户 ID", required = false) String userId,
+            @McpToolParam(description = "部门 ID，可选，筛选指定部门的用户", required = false) String deptId,
+            @McpToolParam(description = "用户名称，可选，模糊搜索", required = false) String userName,
+            @McpToolParam(description = "是否在职，可选，true=在职，false=离职", required = false) Boolean staffStatus,
+            @McpToolParam(description = "是否包含下属部门，可选，默认 false", required = false) Boolean needSubDept) {
+        // 生成唯一追踪 ID
+        String traceId = TraceLogger.generateTraceId();
+        // 定义工具名称
+        String toolName = "org.user_list";
+        // 记录开始时间戳
+        long startTime = System.currentTimeMillis();
+
+        // 记录工具调用开始日志
+        TraceLogger.logStart(traceId, toolName, new Object[]{deptId, userName, staffStatus, needSubDept});
+
+        // 获取用户列表查询 Handler
+        AbsApiHandler<ApiContext, UserListReq, UserListRsp> handler = handlerFactory.getHandler(OrgApiType.USER_LIST);
+        // 构建请求参数
+        UserListReq req = new UserListReq(deptId, userName, staffStatus, needSubDept);
+        // 构建身份上下文（传递所有参数，拦截器决定认证方式）
+        ApiContext apiContext = buildApiContext(traceId, toolName, apiKey, corpId, userId);
+        // 执行 API 调用
+        UserListRsp rsp = handler.doExecute(apiContext, req);
+
+        // 格式化响应结果
+        String result = handler.formatResponse(rsp);
+        // 记录工具调用结束日志
+        TraceLogger.logEnd(traceId, toolName, result, startTime);
+        // 返回格式化结果
+        return result;
+    }
+
+    /**
+     * 查询指定用户的详细信息
+     * 包括用户ID、姓名、头像、所属部门、主管部门等完整信息
+     *
+     * @param context      MCP 请求上下文
+     * @param apiKey       API Key
+     * @param corpId       企业 ID
+     * @param userId       用户 ID
+     * @param targetUserId 要查询的用户 ID，必填
+     * @return 格式化后的用户详情 JSON
+     */
+    @McpTool(name = "org.user_detail", description = "查询指定用户的详细信息，包括用户ID、姓名、头像、所属部门、主管部门等完整信息。")
+    public String userDetail(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "API Key", required = false) String apiKey,
+            @McpToolParam(description = "企业 ID", required = false) String corpId,
+            @McpToolParam(description = "用户 ID", required = false) String userId,
+            @McpToolParam(description = "要查询的用户 ID，必填") String targetUserId) {
+        // 生成唯一追踪 ID
+        String traceId = TraceLogger.generateTraceId();
+        // 定义工具名称
+        String toolName = "org.user_detail";
+        // 记录开始时间戳
+        long startTime = System.currentTimeMillis();
+
+        // 记录工具调用开始日志
+        TraceLogger.logStart(traceId, toolName, targetUserId);
+
+        // 获取用户详情查询 Handler
+        AbsApiHandler<ApiContext, UserDetailReq, UserDetailRsp> handler = handlerFactory.getHandler(OrgApiType.USER_DETAIL);
+        // 构建请求参数
+        UserDetailReq req = new UserDetailReq(targetUserId);
+        // 构建身份上下文（传递所有参数，拦截器决定认证方式）
+        ApiContext apiContext = buildApiContext(traceId, toolName, apiKey, corpId, userId);
+        // 执行 API 调用
+        UserDetailRsp rsp = handler.doExecute(apiContext, req);
+
+        // 格式化响应结果
+        String result = handler.formatResponse(rsp);
+        // 记录工具调用结束日志
+        TraceLogger.logEnd(traceId, toolName, result, startTime);
+        // 返回格式化结果
+        return result;
+    }
+
+    /**
+     * 查询企业下的部门列表
+     * 支持按父部门、部门名称等条件筛选，返回部门的基础信息包括部门ID、部门名称、父部门ID、员工数等
+     *
+     * @param context        MCP 请求上下文
+     * @param apiKey         API Key
+     * @param corpId         企业 ID
+     * @param userId         用户 ID
+     * @param deptParentId   父部门 ID，可选，查询指定父部门下的子部门
+     * @param deptName       部门名称，可选，模糊搜索
+     * @param needRoot       是否需要企业节点（根部门），可选，默认 false
+     * @param needUserCount  是否需要显示人数，可选，默认 false
+     * @param needSubDept    是否包含下属部门，可选，默认 false
+     * @param needManager    是否查询部门主管，可选，默认 false
+     * @return 格式化后的部门列表 JSON
+     */
+    @McpTool(name = "org.dept_list", description = "查询企业下的部门列表，支持按父部门、部门名称等条件筛选。返回部门的基础信息包括部门ID、部门名称、父部门ID、员工数等。")
+    public String deptList(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "API Key", required = false) String apiKey,
+            @McpToolParam(description = "企业 ID", required = false) String corpId,
+            @McpToolParam(description = "用户 ID", required = false) String userId,
+            @McpToolParam(description = "父部门 ID，可选，查询指定父部门下的子部门", required = false) String deptParentId,
+            @McpToolParam(description = "部门名称，可选，模糊搜索", required = false) String deptName,
+            @McpToolParam(description = "是否需要企业节点（根部门），可选，默认 false", required = false) Boolean needRoot,
+            @McpToolParam(description = "是否需要显示人数，可选，默认 false", required = false) Boolean needUserCount,
+            @McpToolParam(description = "是否包含下属部门，可选，默认 false", required = false) Boolean needSubDept,
+            @McpToolParam(description = "是否查询部门主管，可选，默认 false", required = false) Boolean needManager) {
+        // 生成唯一追踪 ID
+        String traceId = TraceLogger.generateTraceId();
+        // 定义工具名称
+        String toolName = "org.dept_list";
+        // 记录开始时间戳
+        long startTime = System.currentTimeMillis();
+
+        // 记录工具调用开始日志
+        TraceLogger.logStart(traceId, toolName, new Object[]{deptParentId, deptName, needRoot, needUserCount, needSubDept, needManager});
+
+        // 获取部门列表查询 Handler
+        AbsApiHandler<ApiContext, DeptListReq, DeptListRsp> handler = handlerFactory.getHandler(OrgApiType.DEPT_LIST);
+        // 构建请求参数
+        DeptListReq req = new DeptListReq(deptParentId, deptName, needRoot, needUserCount, needSubDept, needManager);
+        // 构建身份上下文（传递所有参数，拦截器决定认证方式）
+        ApiContext apiContext = buildApiContext(traceId, toolName, apiKey, corpId, userId);
+        // 执行 API 调用
+        DeptListRsp rsp = handler.doExecute(apiContext, req);
+
+        // 格式化响应结果
+        String result = handler.formatResponse(rsp);
+        // 记录工具调用结束日志
+        TraceLogger.logEnd(traceId, toolName, result, startTime);
+        // 返回格式化结果
+        return result;
+    }
+
+    /**
+     * 查询指定部门的详细信息
+     * 包括部门ID、部门名称、父部门ID、员工数、管理员列表等完整信息
+     *
+     * @param context       MCP 请求上下文
+     * @param apiKey        API Key
+     * @param corpId        企业 ID
+     * @param userId        用户 ID
+     * @param targetDeptId  要查询的部门 ID，必填
+     * @return 格式化后的部门详情 JSON
+     */
+    @McpTool(name = "org.dept_detail", description = "查询指定部门的详细信息，包括部门ID、部门名称、父部门ID、员工数、管理员列表等完整信息。")
+    public String deptDetail(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "API Key", required = false) String apiKey,
+            @McpToolParam(description = "企业 ID", required = false) String corpId,
+            @McpToolParam(description = "用户 ID", required = false) String userId,
+            @McpToolParam(description = "要查询的部门 ID，必填") String targetDeptId) {
+        // 生成唯一追踪 ID
+        String traceId = TraceLogger.generateTraceId();
+        // 定义工具名称
+        String toolName = "org.dept_detail";
+        // 记录开始时间戳
+        long startTime = System.currentTimeMillis();
+
+        // 记录工具调用开始日志
+        TraceLogger.logStart(traceId, toolName, targetDeptId);
+
+        // 获取部门详情查询 Handler
+        AbsApiHandler<ApiContext, DeptDetailReq, DeptDetailRsp> handler = handlerFactory.getHandler(OrgApiType.DEPT_DETAIL);
+        // 构建请求参数
+        DeptDetailReq req = new DeptDetailReq(targetDeptId);
+        // 构建身份上下文（传递所有参数，拦截器决定认证方式）
+        ApiContext apiContext = buildApiContext(traceId, toolName, apiKey, corpId, userId);
+        // 执行 API 调用
+        DeptDetailRsp rsp = handler.doExecute(apiContext, req);
+
+        // 格式化响应结果
+        String result = handler.formatResponse(rsp);
+        // 记录工具调用结束日志
+        TraceLogger.logEnd(traceId, toolName, result, startTime);
+        // 返回格式化结果
+        return result;
+    }
+}

@@ -1,0 +1,29 @@
+package com.raycloud.yc.eco.ding.app.sr.report.handler;
+
+import com.raycloud.yc.eco.ding.app.sr.report.vo.response.HomeStatisticsVO;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+
+/**
+ * 首页报表处理器接口
+ *
+ * 设计思路：
+ * - 策略模式：每个报表类型对应一个处理器实现
+ * - 工厂注册：通过reportId()返回值自动注册到工厂
+ * - 模板方法：抽象类实现通用逻辑，子类专注数据查询
+ */
+public interface HomeReportHandler {
+
+    /**
+     * 报表类型标识
+     *
+     * @return HomeIntelRptId 枚举值，用于工厂注册和匹配
+     */
+    HomeIntelRptId reportId();
+
+    /**
+     * 返回的 VO 类型
+     *
+     * @return VO 类，用于开关关闭时创建空对象
+     */
+    Class<? extends HomeStatisticsVO> voClass();
+}

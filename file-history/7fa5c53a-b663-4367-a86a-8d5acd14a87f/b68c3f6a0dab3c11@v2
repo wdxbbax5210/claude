@@ -1,0 +1,22 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.model.req;
+
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiReq;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serial;
+
+/**
+ * 业务对象列表查询请求参数
+ * 无参数请求，继承 ApiReq 作为空请求体
+ */
+@Data
+@NoArgsConstructor
+@Schema(description = "业务对象列表查询请求参数")
+public class DeployListReq extends ApiReq {
+
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+}

@@ -1,0 +1,413 @@
+# 实际回款客户SignStatus变更与回收时间重算测试文档
+
+> 日期: 2026-05-12
+> 分支: qlrr_ghj_20260511
+> 设计文档: docs/2026-05-09-real-payment-customer-signstatus-recycle-design.md
+
+---
+
+## 一、测试环境准备
+
+### 1.1 白名单企业配置
+
+确认白名单企业ID常量：
+```java
+DuplicateUtils.HZ_QLRR_CORP_ID  // 其乐融融企业ID
+```
+
+**测试企业准备**：
+| 企业类型 | 企业ID | 用途 |
+|---------|--------|------|
+| 白名单企业 | `DuplicateUtils.HZ_QLRR_CORP_ID` | 验证合同订单+实际回款合并计算逻辑 |
+| 普通企业 | 其他任意企业ID | 验证仅合同订单计算逻辑 |
+
+### 1.2 测试客户数据准备
+
+每个企业准备至少3个客户：
+- **客户A**: 无合同订单、无实际回款 → 预期SignStatus=UNSIGN（未签约）
+- **客户B**: 有1个审批通过的合同订单 → 预期SignStatus=SIGN（已签约）
+- **客户C**: 有2个审批通过的合同订单 → 预期SignStatus=REPEATEDLY_SIGN（多次签约）
+
+---
+
+## 二、SignStatus计算逻辑测试
+
+### 2.1 普通企业计算逻辑验证
+
+**计算规则**：仅查询客户下审批通过且未作废的合同订单数量
+
+| 场景 | 合同订单数 | 实际回款数 | 预期SignStatus |
+|------|-----------|-----------|----------------|
+| 无订单无回款 | 0 | 任意 | UNSIGN |
+| 1个审批通过订单 | 1 | 任意 | SIGN |
+| 2个审批通过订单 | 2 | 任意 | REPEATEDLY_SIGN |
+| 1个审批通过+1个作废订单 | 1（过滤作废） | 任意 | SIGN |
+| 1个审批通过+1个审批中订单 | 1（过滤审批中） | 任意 | SIGN |
+
+**验证SQL**：
+```sql
+-- 合同订单查询条件
+SELECT COUNT(*) FROM corp_sale_order_${tableId}
+WHERE corp_id = ?
+  AND customer_id = ?
+  AND invalid_status != 'INVALID'      -- 过滤作废
+  AND flow_status = 'PASS'             -- 仅审批通过
+```
+
+### 2.2 白名单企业计算逻辑验证
+
+**计算规则**：查询合同订单数量 + 实际回款数量，合计判断
+
+| 场景 | 合同订单数 | 实际回款数 | 合计 | 预期SignStatus |
+|------|-----------|-----------|------|----------------|
+| 无订单无回款 | 0 | 0 | 0 | UNSIGN |
+| 1个合同订单 | 1 | 0 | 1 | SIGN |
+| 1个实际回款 | 0 | 1 | 1 | SIGN |
+| 1合同+1回款 | 1 | 1 | 2 | REPEATEDLY_SIGN |
+| 2个合同订单 | 2 | 0 | 2 | REPEATEDLY_SIGN |
+| 2个实际回款 | 0 | 2 | 2 | REPEATEDLY_SIGN |
+| 1合同+1作废回款 | 1 | 0（过滤作废） | 1 | SIGN |
+| 1合同+1审批中回款 | 1 | 0（过滤审批中） | 1 | SIGN |
+
+**验证SQL**：
+```sql
+-- 实际回款查询条件
+SELECT COUNT(*) FROM corp_real_payment_${tableId}
+WHERE corp_id = ?
+  AND customer_id = ?
+  AND invalid_status != 'INVALID'      -- 过滤作废
+  AND flow_status = 'PASS'             -- 仅审批通过
+```
+
+---
+
+## 三、合同订单模块改造测试
+
+### 3.1 SaleOrderFlowPublisher.pass() - 审批通过
+
+**测试步骤**：
+1. 创建合同订单（审批状态=PROCESS）
+2. 执行审批通过操作
+3. 验证客户SignStatus变更
+
+**预期行为**：
+| 企业类型 | SignStatus计算 | 回收时间重算 | 触发条件 |
+|---------|---------------|-------------|---------|
+| 普通企业 | 仅查合同订单数 | 首次审批时触发 | recylce=true |
+| 白名单企业 | 合同订单+实际回款数 | 首次审批时触发 | recylce=true |
+
+**回收时间动作**：
+- RecycleAction: `SIGN`
+- RecycleTimeCalCuAction: `SALE_ORDER_PASS`
+
+**验证点**：
+- [ ] SignStatus正确变更
+- [ ] 首次审批时回收时间更新
+- [ ] 非首次审批时不更新回收时间
+- [ ] customer.modified更新
+
+### 3.2 SaleOrderFormOptDelHandler.deleteSaleOrderChangeCustomer() - 删除合同订单
+
+**测试步骤**：
+1. 删除审批通过的合同订单
+2. 删除审批中的合同订单
+3. 验证客户SignStatus变更
+
+**预期行为**：
+| 场景 | SignStatus计算 | 回收时间重算 | 排除当前订单 |
+|------|---------------|-------------|-------------|
+| 删除审批通过订单 | 排除被删除订单后计算 | 触发 | saleOrderId排除 |
+| 删除审批中订单 | 不影响SignStatus | 不触发 | saleOrderId排除 |
+
+**回收时间动作**：
+- RecycleAction: `REPEAT`
+- RecycleTimeCalCuAction: `SALE_ORDER_ADDDEL`
+
+**验证点**：
+- [ ] 删除审批通过订单后SignStatus正确变更
+- [ ] 删除审批中订单后SignStatus不变
+- [ ] flowPassTime!=null时触发回收时间重算
+- [ ] flowPassTime==null时不触发回收时间重算
+
+### 3.3 SaleOrderFormOptInvalidHandler.transactionProcessor() - 作废合同订单
+
+**测试步骤**：
+1. 作废审批通过的合同订单
+2. 作废审批中的合同订单（预期失败）
+
+**预期行为**：
+- 作废审批通过订单 → SignStatus重新计算（过滤作废订单）
+- 作废审批中订单 → 抛出异常（审批通过后不能作废）
+
+**验证点**：
+- [ ] 作废审批通过订单后SignStatus正确变更
+- [ ] **无回收时间重算**（作废不触发回收）
+- [ ] customer.modified更新
+- [ ] DB和Solr都更新（dbSave=true, solrSave=true）
+
+### 3.4 SaleOrderCustomerMergeServiceImpl.customerMergeRelevance() - 客户合并
+
+**测试步骤**：
+1. 合并客户A（有2个合同订单）到客户B（有1个合同订单）
+2. 验证目标客户SignStatus
+
+**预期行为**：
+| 企业类型 | SignStatus计算 | DB保存 | Solr保存 |
+|---------|---------------|--------|---------|
+| 普通企业 | 合并后合同订单数(3) | 不保存 | 不保存 |
+| 白名单企业 | 合并后合同订单+实际回款数 | 不保存 | 不保存 |
+
+**验证点**：
+- [ ] targetCustomer.SignStatus正确计算
+- [ ] **dbSave=false, solrSave=false**（由调用方统一保存）
+- [ ] lastTradedTime正确更新（needLastTradedTime=true时）
+
+---
+
+## 四、实际回款模块新增测试
+
+### 4.1 RealPaymentFlowPublisher.pass() - 审批通过（白名单企业）
+
+**前置条件**：企业ID必须在白名单内
+
+**测试步骤**：
+1. 创建实际回款（审批状态=PROCESS）
+2. 执行审批通过操作
+3. 验证客户SignStatus变更
+
+**预期行为**：
+| 企业类型 | SignStatus变更 | 回收时间重算 | 触发条件 |
+|---------|---------------|-------------|---------|
+| 白名单企业 | 合同订单+实际回款数计算 | 首次审批触发 | isFirstPass=true |
+| 普通企业 | 不触发 | 不触发 | 白名单校验跳过 |
+
+**回收时间动作**：
+- RecycleAction: `SIGN`
+- RecycleTimeCalCuAction: `REAL_PAYMENT_PASS`
+
+**验证点**：
+- [ ] 白名单企业SignStatus正确变更
+- [ ] 普通企业不触发SignStatus变更
+- [ ] 首次审批时回收时间更新
+- [ ] 非首次审批时不更新回收时间
+
+### 4.2 RealPaymentFormOptDelHandler.delTransactionalMainForm() - 删除实际回款
+
+**前置条件**：企业ID必须在白名单内
+
+**测试步骤**：
+1. 删除审批通过的实际回款
+2. 删除审批中的实际回款
+3. 验证客户SignStatus变更
+
+**预期行为**：
+| 场景 | SignStatus变更 | 回收时间重算 | 触发条件 |
+|------|---------------|-------------|---------|
+| 删除审批通过回款（白名单） | 重新计算 | 触发 | flowPassTime!=null |
+| 删除审批中回款（白名单） | 重新计算 | 不触发 | flowPassTime==null |
+| 删除回款（普通企业） | 不触发 | 不触发 | 白名单校验跳过 |
+
+**回收时间动作**：
+- RecycleAction: `REPEAT`
+- RecycleTimeCalCuAction: `REAL_PAYMENT_ADDDEL`
+
+**验证点**：
+- [ ] 白名单企业删除审批通过回款后SignStatus正确变更
+- [ ] 白名单企业删除审批中回款后SignStatus不变
+- [ ] 普通企业不触发任何变更
+
+### 4.3 RealPaymentCustomerMergeServiceImpl.customerMergeRelevance() - 客户合并
+
+**前置条件**：企业ID必须在白名单内
+
+**测试步骤**：
+1. 合并客户A（有2个实际回款）到客户B（有1个合同订单）
+2. 验证目标客户SignStatus
+
+**预期行为**：
+| 企业类型 | SignStatus计算 | 回收时间 |
+|---------|---------------|---------|
+| 白名单企业 | 合并后合同订单+实际回款数(3) | 不触发（由CustomerMergeEventServiceImpl统一处理） |
+| 普通企业 | 不触发 | 不触发 |
+
+**验证点**：
+- [ ] 白名单企业targetCustomer.SignStatus正确计算
+- [ ] 普通企业不触发SignStatus变更
+- [ ] **回收时间不在此处处理**
+
+---
+
+## 五、边界条件测试
+
+### 5.1 空值处理验证
+
+| 场景 | 验证点 |
+|------|--------|
+| customer=null | 内部查询customer，自动保存DB/Solr |
+| customer!=null | 使用传入customer，不保存（由调用方保存） |
+| saleOrderId=null | 不排除任何订单 |
+| saleOrderId!=null | 排除指定订单 |
+| realPaymentId=null | 不排除任何回款 |
+| realPaymentId!=null | 排除指定回款 |
+| enabledCorpIds=null | 全部企业生效（合同订单场景） |
+| enabledCorpIds=Set | 仅白名单内企业生效（实际回款场景） |
+
+### 5.2 数据库查询条件验证
+
+**合同订单查询验证**：
+```sql
+-- 验证过滤条件
+SELECT * FROM corp_sale_order_${tableId}
+WHERE corp_id = '${corpId}'
+  AND customer_id = ${customerId}
+  AND invalid_status != 'INVALID'      -- 必须过滤作废
+  AND flow_status = 'PASS'             -- 必须仅审批通过
+ORDER BY created DESC                  -- 排序取最新
+```
+
+**实际回款查询验证**：
+```sql
+-- 验证过滤条件
+SELECT * FROM corp_real_payment_${tableId}
+WHERE corp_id = '${corpId}'
+  AND customer_id = ${customerId}
+  AND invalid_status != 'INVALID'      -- 必须过滤作废
+  AND flow_status = 'PASS'             -- 必须仅审批通过
+ORDER BY created DESC                  -- 排序取最新
+```
+
+### 5.3 最近成交时间验证
+
+**lastTradedTime计算规则**：取所有订单/回款创建时间的最大值
+
+| 场景 | 订单创建时间 | 回款创建时间 | 预期lastTradedTime |
+|------|------------|------------|-------------------|
+| 仅合同订单 | T1, T2 | 无 | max(T1, T2) |
+| 仅实际回款 | 无 | T3, T4 | max(T3, T4) |
+| 合同+回款 | T1, T2 | T3, T4 | max(T1, T2, T3, T4) |
+| 排除指定订单 | T1(排除), T2 | 无 | T2 |
+| 排除指定回款 | T1 | T2(排除), T3 | max(T1, T3) |
+
+---
+
+## 六、回归测试
+
+### 6.1 合同订单原有功能回归
+
+验证合同订单模块改造后原有逻辑不变：
+
+| 功能 | 验证点 |
+|------|--------|
+| 审批通过 | SignStatus正确、回收时间正确 |
+| 删除订单 | SignStatus正确、回收时间正确 |
+| 作废订单 | SignStatus正确、无回收时间 |
+| 客户合并 | SignStatus正确、lastTradedTime正确 |
+
+### 6.2 非白名单企业回归
+
+验证普通企业不受实际回款影响：
+
+| 功能 | 验证点 |
+|------|--------|
+| 实际回款审批通过 | 不触发SignStatus变更 |
+| 实际回款删除 | 不触发SignStatus变更 |
+| 实际回款客户合并 | 不触发SignStatus变更 |
+| 合同订单操作 | 仅查合同订单数（不查实际回款） |
+
+---
+
+## 七、测试数据示例
+
+### 7.1 白名单企业测试数据
+
+**企业ID**: `DuplicateUtils.HZ_QLRR_CORP_ID`
+
+**客户数据**：
+| 客户ID | 合同订单数 | 实际回款数 | 预期SignStatus |
+|--------|-----------|-----------|----------------|
+| C001 | 0 | 0 | UNSIGN |
+| C002 | 1（审批通过） | 0 | SIGN |
+| C003 | 0 | 1（审批通过） | SIGN |
+| C004 | 1（审批通过） | 1（审批通过） | REPEATEDLY_SIGN |
+| C005 | 1（审批通过）+ 1（作废） | 0 | SIGN（过滤作废） |
+| C006 | 1（审批通过） | 1（审批中） | SIGN（过滤审批中） |
+
+### 7.2 普通企业测试数据
+
+**企业ID**: 其他任意企业ID
+
+**客户数据**：
+| 客户ID | 合同订单数 | 实际回款数 | 预期SignStatus |
+|--------|-----------|-----------|----------------|
+| C001 | 0 | 任意 | UNSIGN（忽略回款） |
+| C002 | 1（审批通过） | 任意 | SIGN（忽略回款） |
+| C003 | 2（审批通过） | 任意 | REPEATEDLY_SIGN（忽略回款） |
+
+---
+
+## 八、测试执行顺序建议
+
+### 8.1 第一轮：基础逻辑验证
+
+1. 普通企业合同订单审批通过 → SignStatus变更
+2. 普通企业合同订单删除 → SignStatus变更
+3. 普通企业合同订单作废 → SignStatus变更
+4. 白名单企业合同订单审批通过 → SignStatus变更（查合同+回款）
+5. 白名单企业实际回款审批通过 → SignStatus变更
+
+### 8.2 第二轮：组合场景验证
+
+1. 白名单企业：客户有1合同+0回款 → 审批通过1回款 → SignStatus变为REPEATEDLY_SIGN
+2. 白名单企业：客户有1合同+1回款 → 删除1回款 → SignStatus变为SIGN
+3. 白名单企业：客户合并 → 目标客户SignStatus正确
+
+### 8.3 第三轮：边界与回归验证
+
+1. 普通企业实际回款操作 → 不触发SignStatus变更
+2. 作废合同订单 → 无回收时间重算
+3. 非首次审批 → 无回收时间重算
+4. 空值处理 → customer=null自动查询
+
+---
+
+## 九、日志验证关键字
+
+**关键日志**：
+```
+recalcSignStatus: corpId={}, customerId={}, signStatus={}, isWhiteList={}
+recalcMergeSignStatus: corpId={}, targetCustomerId={}, signStatus={}, isWhiteList={}
+recalcCustomerRecycleTime: corpId={}, customerId={}, recycleAction={}, enabledCorpIds={}
+```
+
+**通过日志验证**：
+- [ ] SignStatus计算是否触发
+- [ ] isWhiteList判断是否正确
+- [ ] 回收时间重算是否触发
+- [ ] enabledCorpIds白名单校验是否生效
+
+---
+
+## 十、验收标准
+
+| 模块 | 测试场景 | 预期结果 | 实际结果 |
+|------|---------|---------|---------|
+| 合同订单审批 | 普通企业 | 仅查合同订单数 | ✓ |
+| 合同订单审批 | 白名单企业 | 查合同订单+实际回款数 | ✓ |
+| 合同订单删除 | 审批通过订单 | SignStatus+回收时间变更 | ✓ |
+| 合同订单删除 | 审批中订单 | 仅SignStatus变更 | ✓ |
+| 合同订单作废 | 审批通过订单 | 仅SignStatus变更（无回收时间） | ✓ |
+| 合同订单合并 | 所有企业 | SignStatus正确计算 | ✓ |
+| 实际回款审批 | 白名单企业 | SignStatus+回收时间变更 | ✓ |
+| 实际回款审批 | 普通企业 | 不触发 | ✓ |
+| 实际回款删除 | 白名单企业 | SignStatus+回收时间变更 | ✓ |
+| 实际回款删除 | 普通企业 | 不触发 | ✓ |
+| 实际回款合并 | 白名单企业 | SignStatus正确计算 | ✓ |
+| 实际回款合并 | 普通企业 | 不触发 | ✓ |
+
+---
+
+**测试负责人**: _____________
+
+**测试日期**: _____________
+
+**测试结论**: _____________

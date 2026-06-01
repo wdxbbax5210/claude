@@ -1,0 +1,173 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.base;
+
+import com.alibaba.fastjson.JSON;
+import com.raycloud.yc.eco.ding.mcp.server.api.enums.McpApiType;
+import com.raycloud.yc.eco.ding.mcp.server.http.HttpUtils;
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiReq;
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiRsp;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * MCP API Handler 抽象基类
+ * 封装公共逻辑：Header 构建、URL 拼接、超时配置、响应解析
+ * <p>
+ * 设计思路：
+ * - 抽象基类：统一处理身份 Header、响应解析、错误处理
+ * - 配置注入：从 yml 配置读取 MCPAPI 服务地址
+ * - 格式化返回：成功返回 data JSON，失败返回 "code:message"
+ * - 复用 HttpUtils：使用项目已有的 WebClient 配置和请求方法
+ * <p>
+ * 配置示例：
+ * mcpapi.base-url: http://localhost:8080
+ */
+public abstract class AbsApiHandler<C extends ApiContext, T extends ApiReq, R extends ApiRsp<?>> {
+
+    protected final Logger logger = LoggerFactory.getLogger(getClass());
+
+    @Value("${mcpapi.base-url}")
+    protected String baseUrl;
+
+    @Autowired
+    protected HttpUtils httpUtils;
+
+    protected static final int DEFAULT_TIMEOUT_SECONDS = 30;
+
+    /**
+     * API 类型标识（由子类返回具体模块枚举）
+     *
+     * @return API 类型枚举
+     */
+    public abstract McpApiType api();
+
+    /**
+     * API 路径（如 /api/form/engine/field/list）
+     *
+     * @return API 路径
+     */
+    public abstract String apiUrl();
+
+    /**
+     * 请求类类型
+     *
+     * @return 请求类 Class
+     */
+    public abstract Class<T> reqClass();
+
+    /**
+     * 响应类类型
+     *
+     * @return 响应类 Class
+     */
+    public abstract Class<R> rspClass();
+
+    /**
+     * 执行 API 调用
+     *
+     * @param req     请求参数
+     * @param context 上下文
+     * @return 响应结果
+     */
+    public R doExecute(C context, T req) {
+        String traceId = context.getTraceId();
+        String toolName = context.getToolName();
+        long startTime = System.currentTimeMillis();
+
+        try {
+            TraceLogger.logApiCall(traceId, toolName, buildUrl(), req);
+            Map<String, String> headers = buildHeaders(context.getCorpId(), context.getUserId(), traceId);
+            R rsp = execute(context, req, headers);
+
+            String code = rsp != null ? rsp.getCode() : "null";
+            String message = rsp != null ? rsp.getMessage() : "null";
+            boolean success = rsp != null && rsp.isSuccess();
+            TraceLogger.logApiRsp(traceId, toolName, success, code, message, startTime);
+
+            return rsp;
+        } catch (Exception e) {
+            TraceLogger.logError(traceId, toolName, "API调用异常", e);
+            throw e;
+        }
+    }
+
+    /**
+     * 执行 API 调用
+     *
+     * @param req     请求参数
+     * @param headers 请求头（包含身份信息）
+     * @return 响应结果
+     */
+    protected abstract R execute(C context, T req, Map<String, String> headers);
+
+    /**
+     * 构建 Header（corpId、userId 身份信息，traceId 追踪信息）
+     *
+     * @param corpId  企业 ID
+     * @param userId  用户 ID
+     * @param traceId 追踪 ID
+     * @return Header Map，包含身份信息和追踪 ID
+     */
+    protected Map<String, String> buildHeaders(String corpId, String userId, String traceId) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("X-Corp-Id", corpId);
+        headers.put("X-User-Id", userId);
+        headers.put("X-Trace-Id", traceId);
+        return headers;
+    }
+
+    /**
+     * 构建完整请求 URL
+     * 将路径拼接到 baseUrl
+     *
+     * @return 完整 URL
+     */
+    protected String buildUrl() {
+        // 拼接 baseUrl 和 apiUrl
+        return baseUrl + apiUrl();
+    }
+
+    /**
+     * 获取默认超时时间
+     *
+     * @return 默认超时时间 Duration
+     */
+    protected Duration getDefaultTimeout() {
+        // 返回默认超时时间
+        return Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS);
+    }
+
+    /**
+     * 格式化响应结果
+     * 成功返回 data JSON，失败返回 "code:message"
+     *
+     * @param rsp 响应对象
+     * @return 格式化后的字符串
+     */
+    public String formatResponse(R rsp) {
+        // 响应为空时返回错误提示
+        if (null == rsp) {
+            // 记录警告日志
+            logger.warn("HTTP 响应为空");
+            // 返回错误格式
+            return "50000:响应为空";
+        }
+        // 成功时返回 data 的 JSON 字符串
+        if (rsp.isSuccess()) {
+            // data 为空时返回空数组
+            if (null == rsp.getData()) {
+                // 返回空数组 JSON
+                return "[]";
+            }
+            // 使用 fastjson 将 data 转为 JSON 字符串
+            return JSON.toJSONString(rsp.getData());
+        }
+        // 失败时返回 "code:message" 格式
+        return rsp.getCode() + ":" + rsp.getMessage();
+    }
+}

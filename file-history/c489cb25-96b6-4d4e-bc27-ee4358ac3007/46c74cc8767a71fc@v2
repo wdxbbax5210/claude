@@ -1,0 +1,604 @@
+package com.raycloud.ding.form.engine.module.field.service.impl;
+
+import com.raycloud.ding.commons.model.constants.CommonConstants;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.utils.CastUtils;
+import com.raycloud.ding.commons.model.utils.ListUtils;
+import com.raycloud.ding.form.engine.module.common.constants.BusinessDeployConstants;
+import com.raycloud.ding.form.engine.module.field.enums.BusinessDeployCodeRoleRecalcType;
+import com.raycloud.ding.form.engine.module.field.enums.BusunessDeployCodeFieldRecalcType;
+import com.raycloud.ding.form.engine.module.field.enums.DomType;
+import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+import com.raycloud.ding.form.engine.module.field.model.CodeRole;
+import com.raycloud.ding.form.engine.module.field.model.po.AutoNumberSinglePO;
+import com.raycloud.ding.form.engine.module.field.pojo.BusinessDeployAutoNumber;
+import com.raycloud.ding.form.engine.module.field.query.BusinessDeployAutoNumberQuery;
+import com.raycloud.ding.form.engine.module.field.service.AutoNumberGenerateService;
+import com.raycloud.ding.form.engine.module.field.service.BusinessDeployAutoNumberService;
+import com.raycloud.ding.form.engine.module.field.utils.AutoNumberGenerateUtils;
+import com.raycloud.ding.form.engine.module.field.utils.BusinessDeployLayoutFieldUtils;
+import com.raycloud.yc.eco.ding.app.com.common.cache.CacheService;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CacheConstants;
+import com.raycloud.yc.eco.ding.app.com.common.utils.LockUtil;
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nSysItemHolder;
+import com.raycloud.ding.form.engine.module.common.constants.MessageCode;
+
+
+@Service("AutoNumberGenerateService")
+public class AutoNumberGenerateServiceImpl implements AutoNumberGenerateService {
+
+    private static Logger logger = LoggerFactory.getLogger(AutoNumberGenerateServiceImpl.class);
+
+    @Autowired
+    private BusinessDeployAutoNumberService businessDeployAutoNumberService;
+
+    @Autowired
+    private CacheService cacheService;
+
+    @Override
+    public BusinessDeployAutoNumber findAutoNumber(String corpId, String deployId, String fieldName, String prefix, String postfix, Integer minLength, Integer startNumber, String fieldValues) throws ParameterException {
+        // 取得列表
+        List<BusinessDeployAutoNumber> numbers = queryAutoNumberList(corpId, deployId, fieldName, prefix, postfix, minLength, startNumber, null, null, fieldValues);
+        // 异常判断
+        if (CollectionUtils.isEmpty(numbers)) {
+            // 中断流程
+            return null;
+        }
+        // 取得第一条数据
+        return numbers.get(0);
+    }
+
+    @Override
+    public List<BusinessDeployAutoNumber> queryAutoNumberList(String corpId, String deployId, String fieldName, String prefix, String postfix, Integer minLength, Integer startNumber, String recalcType, Integer numberValue, String fieldValues) throws ParameterException {
+        // 查询对象
+        BusinessDeployAutoNumberQuery query = new BusinessDeployAutoNumberQuery();
+        // 企业ID
+        query.setCorpId(corpId);
+        // 对象ID
+        query.setDeployId(deployId);
+        // 字段名称
+        query.setFieldName(fieldName);
+        // 前缀
+        query.setPrefix(prefix);
+        // 后缀
+        query.setPostfix(postfix);
+        // 编号位数
+        query.setMinLength(minLength);
+        // 起始数字
+        query.setStartNumber(startNumber);
+        // 重算规则
+        query.setRecalcType(recalcType);
+        // 编号值
+        query.setNumberValue(numberValue);
+        // 插入字段值
+        query.setFieldValues(fieldValues);
+        // 倒序
+        query.orderbyNumberValue(false);
+        // 查询列表
+        return businessDeployAutoNumberService.getBusinessDeployAutoNumberList(query);
+    }
+
+    @Override
+    public BusinessDeployAutoNumber generateBusinessDeployAutoNumber(String corpId, String deployId, String fieldName, String prefix, String postfix, Integer minLength, Integer startNumber, String recalcType, Integer numberValue, String numberFormatValue, String fieldValues, Date created, Date modified) {
+        // 查询对象
+        BusinessDeployAutoNumber number = new BusinessDeployAutoNumber();
+        // 企业ID
+        number.setCorpId(corpId);
+        // 对象ID
+        number.setDeployId(deployId);
+        // 字段名称
+        number.setFieldName(fieldName);
+        // 前缀
+        number.setPrefix(prefix);
+        // 后缀
+        number.setPostfix(postfix);
+        // 编号位数
+        number.setMinLength(minLength);
+        // 起始数字
+        number.setStartNumber(startNumber);
+        // 重算规则
+        number.setRecalcType(recalcType);
+        // 编号值
+        number.setNumberValue(numberValue);
+        // 编号格式化值
+        number.setNumberFormatValue(numberFormatValue);
+        // 前后缀插入字段值
+        number.setFieldValues(fieldValues);
+        // 创建时间
+        number.setCreated(created);
+        // 更新时间
+        number.setModified(modified);
+        // 返回对象
+        return number;
+    }
+
+    @Override
+    public void makeAutoNumberBusinessDeploySingle(String corpId, Boolean idIsNull, List<BusinessDeployFieldVWO> fieldList, Map<String, Object> data) throws ParameterException {
+        // 异常判断
+        if (CollectionUtils.isEmpty(fieldList)) {
+            // 中断流程
+            return;
+        }
+        // 字段集合
+        Map<String, BusinessDeployFieldVWO> fields = BusinessDeployLayoutFieldUtils.makeViewBusinessDeployFields(fieldList, false);
+        // 循环处理
+        for (BusinessDeployFieldVWO field : fieldList) {
+            // 生成自动编号
+            makeAutoNumberBusinessDeployFieldSingle(corpId, idIsNull, field, data, fields);
+        }
+    }
+
+    /**
+     * 单条数据自动编号
+     *
+     * @param corpId
+     * @param field
+     * @param data
+     * @throws ParameterException
+     */
+    private void makeAutoNumberBusinessDeployFieldSingle(String corpId, Boolean idIsNull, BusinessDeployFieldVWO field, Map<String, Object> data, Map<String, BusinessDeployFieldVWO> fields) throws ParameterException {
+        // Dom类型
+        DomType domType = DomType.find(field.getFieldDomType());
+        // 异常判断
+        if (null == domType) {
+            // 中断流程
+            return;
+        }
+        // 如果不是自动编号
+        if (!DomType.AUTO_NUMBER.equals(domType)) {
+            // 中断流程
+            return;
+        }
+        // 自动编码规则
+        CodeRole codeRole = field.getCodeRoleJson();
+        // 异常判断
+        if (null == codeRole) {
+            // 中断流程
+            return;
+        }
+        // ID为空校验
+        if (null != idIsNull && idIsNull) {
+            // 取得ID
+            Long id = CastUtils.castToLong(CastUtils.mapStringValue(data, BusinessDeployConstants.ID_FIELD));
+            // id为空是新增的数据
+            if (null != id) {
+                // 中断流程
+                return;
+            }
+        }
+        // 生成单个字段单条数据的自动编号
+        makeAutoNumberBusinessDeployFieldSingle(AutoNumberSinglePO.builder().corpId(corpId).deployId(field.getDeployId()).fieldName(field.getFieldName()).fieldTitle(field.getFieldTitle()).codeRole(field.getCodeRoleJson()).data(data).fields(fields).build());
+    }
+
+    @Override
+    public String makeAutoNumberBusinessDeployFieldSingle(AutoNumberSinglePO singlePO) throws ParameterException {
+        // 企业ID
+        String corpId = singlePO.getCorpId();
+        // 对象ID
+        String deployId = singlePO.getDeployId();
+        // 字段名称
+        String fieldName = singlePO.getFieldName();
+        // 字段标题
+        String fieldTitle = singlePO.getFieldTitle();
+        // 编码规则
+        CodeRole codeRole = singlePO.getCodeRole();
+        // 数据集
+        Map<String, Object> data = singlePO.getData();
+        // 字段集合
+        Map<String, BusinessDeployFieldVWO> fields = singlePO.getFields();
+        // 异常判断
+        if (null == codeRole) {
+            // 中断流程
+            return null;
+        }
+        // 当前时间
+        Date now = new Date();
+        // 前缀
+        String prefix = StringUtils.isNotBlank(codeRole.getPrefix()) ? codeRole.getPrefix() : CommonConstants.STR_BLANK;
+        // 后缀
+        String postfix = StringUtils.isNotBlank(codeRole.getPostfix()) ? codeRole.getPostfix() : CommonConstants.STR_BLANK;
+        // 位数
+        Integer minLength = null == codeRole.getMinLength() ? CommonConstants.NUMBER_ONE : codeRole.getMinLength();
+        // 起始数
+        Integer startNumber = null == codeRole.getStartNumber() ? CommonConstants.NUMBER_ONE : codeRole.getStartNumber();
+        // 前后缀插入的字段列表
+        Map<String, String> fieldNames = codeRole.getFieldsMap();
+        // 当前值=默认起始值
+        int currNumber = startNumber;
+        // 重新编号规则
+        BusinessDeployCodeRoleRecalcType recalcType = null == codeRole.getRecalcType() ? BusinessDeployCodeRoleRecalcType.UN_CALC : codeRole.getRecalcType();
+        // 字段重算规则
+        BusunessDeployCodeFieldRecalcType fieldRecalcType = null == codeRole.getFieldRecalcType() ? BusunessDeployCodeFieldRecalcType.UN_FIELD_CALC : codeRole.getFieldRecalcType();
+        // 格式化后的前缀
+        String formatPrefix = prefix;
+        // 格式化后的后缀
+        String formatPostfix = postfix;
+        // 如果有指定字段名称
+        if (fieldNames != null) {
+            // 格式化前缀
+            formatPrefix = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberFormatFix(prefix, data, fieldNames, fields);
+            // 格式化后缀
+            formatPostfix = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberFormatFix(postfix, data, fieldNames, fields);
+        }
+        // 自动编号的缓存KEY
+        String cacheKey = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberCacheKey(corpId, deployId, fieldName, formatPrefix, formatPostfix, minLength, recalcType, now, startNumber);
+        // 锁的缓存KEY
+        String lockKey = "L" + cacheKey;
+        // 判断是否有锁
+        if (!LockUtil.lock(cacheService, lockKey, 2)) {
+            // 中断流程
+            throw new ParameterException(String.format(I18nSysItemHolder.getSysMessage(MessageCode.EXCEPTION_AUTO_NUMBER_FREQUENT, "自动编号生成频繁，请稍后，key:{%s}"), cacheKey));
+        }
+        try {
+            // 取得字段编号的唯一计数(缓存)
+            String cache = findBusinessDeployAutoNumberCache(cacheKey);
+            // 组装feildValues
+            String fieldValues = AutoNumberGenerateUtils.makeBusinessDeployAutoFieldValues(data, fieldNames, fields);
+            // 取得DB内计数的最大的编号
+            BusinessDeployAutoNumber autoNumber = findAutoNumber(corpId, deployId, fieldName, prefix, postfix, minLength, startNumber, fieldValues);
+            // 不同字段值不重新计算
+            if (BusunessDeployCodeFieldRecalcType.UN_FIELD_CALC.equals(fieldRecalcType)) {
+                // 如果是配置为字段变化不重新计算，字段编号初始值取 所有字段格式配置相同的数据中最大的编号
+                // 计算重算起始时间
+                Date recalcStart = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberRecalcStartDate(recalcType, now);
+                // SQL层查询最大编号记录
+                BusinessDeployAutoNumber autoNumberMax = businessDeployAutoNumberService.findBusinessDeployAutoNumberMax(corpId, deployId, fieldName, prefix, postfix, minLength, startNumber, recalcStart);
+                // 如果有最大值
+                if (autoNumberMax != null) {
+                    // 如果有当前字段的记录
+                    if (autoNumber != null) {
+                        // 设定最大编号
+                        autoNumber.setNumberValue(autoNumberMax.getNumberValue());
+                        // 如果字段变化不重新生成，取最新的更新时间
+                        autoNumber.setModified(autoNumberMax.getModified());
+                    }
+                    // 当前编号=最大值+1
+                    currNumber = autoNumberMax.getNumberValue() + CommonConstants.NUMBER_ONE;
+                    // 防止更改字段重算方式时，缓存未失效 重算->不重算
+                    if (StringUtils.isNotBlank(cache) && Integer.parseInt(cache) + 1 < currNumber) {
+                        // 清空缓存
+                        cleanBusinessDeployAutoNumberCache(cacheKey);
+                        // 清空缓存
+                        cache = null;
+                    }
+                }
+            }
+            // 如果缓存中没有
+            if (StringUtils.isBlank(cache) && null != autoNumber) {
+                // 取得DB里的最大值+1为起始值
+                currNumber = autoNumber.getNumberValue() + CommonConstants.NUMBER_ONE;
+            }
+            // 上次生成时间
+            Date lastDate = null == autoNumber ? null : autoNumber.getModified();
+            // 如果需要重算
+            if (AutoNumberGenerateUtils.judgeBusinessDeployAutoNumberNeedRecalc(now, lastDate, recalcType)) {
+                // 当前值=默认起始值
+                currNumber = startNumber;
+            }
+            // 生成字段编号的唯一计数(缓存)
+            Integer incr = makeBusinessDeployAutoNumberIncrNumber(cacheKey, currNumber, fieldTitle);
+            // 自动编号格式化值
+            String formatValue = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberFormatValue(now, formatPrefix, formatPostfix, minLength, incr);
+            // 设定编号值
+            data.put(fieldName, formatValue);
+            // 如果还没有记录,说明DB内也是第一次计数
+            if (null == autoNumber) {
+                // 实例化自动编号记录
+                autoNumber = generateBusinessDeployAutoNumber(corpId, deployId, fieldName, prefix, postfix, minLength, startNumber, recalcType.getKey(), incr, formatValue, fieldValues, now, now);
+                // 添加数据
+                businessDeployAutoNumberService.addUpdBusinessDeployAutoNumber(corpId, autoNumber);
+                // 中断流程
+                return formatValue;
+            }
+            // 设定编号值
+            autoNumber.setNumberValue(incr);
+            // 设定编号格式化值
+            autoNumber.setNumberFormatValue(formatValue);
+            // 更新时间
+            autoNumber.setModified(now);
+            // 更新数据(覆盖最大数值)
+            businessDeployAutoNumberService.updateBusinessDeployAutoNumberByKey(corpId, autoNumber);
+            // 返回结果
+            return formatValue;
+        } finally {
+            // 释放缓存锁
+            LockUtil.releaseLock(cacheService, lockKey);
+        }
+    }
+
+    @Override
+    public void makeAutoNumberBusinessDeployBatchList(String corpId, Boolean idIsNull, List<BusinessDeployFieldVWO> fieldList, List<Map<String, Object>> dataList) throws ParameterException {
+        // 异常判断
+        if (CollectionUtils.isEmpty(fieldList) || CollectionUtils.isEmpty(dataList)) {
+            // 中断流程
+            return;
+        }
+        // 字段集合
+        Map<String, BusinessDeployFieldVWO> fields = BusinessDeployLayoutFieldUtils.makeViewBusinessDeployFields(fieldList, false);
+        // 循环处理
+        for (BusinessDeployFieldVWO field : fieldList) {
+            // 生成自动编号
+            makeAutoNumberBusinessDeployFieldBatchList(corpId, idIsNull, field, fields, dataList);
+        }
+    }
+
+    @Override
+    public void makeAutoNumberBusinessDeployBatchList(String corpId, Boolean idIsNull, List<String> deployIds, Map<String, List<BusinessDeployFieldVWO>> fields, Map<String, List<Map<String, Object>>> datas) throws ParameterException {
+        // 异常判断
+        if (CollectionUtils.isEmpty(deployIds)) {
+            // 中断流程
+            return;
+        }
+        // 循环处理
+        for (String deployId : deployIds) {
+            // 取得当前子表单的字段列表
+            List<BusinessDeployFieldVWO> fieldList = null == fields ? null : fields.get(deployId);
+            // 取得当前子表单的数据
+            List<Map<String, Object>> dataList = null == datas ? null : datas.get(deployId);
+            // 批量数据自动编号
+            makeAutoNumberBusinessDeployBatchList(corpId, idIsNull, fieldList, dataList);
+        }
+    }
+
+    @Override
+    public void makeAutoNumberBusinessDeployFieldBatchList(String corpId, Boolean idIsNull, BusinessDeployFieldVWO field, Map<String, BusinessDeployFieldVWO> fields, List<Map<String, Object>> dataList) throws ParameterException {
+        // Dom类型
+        DomType domType = DomType.find(field.getFieldDomType());
+        // 异常判断
+        if (null == domType) {
+            // 中断流程
+            return;
+        }
+        // 如果不是自动编号
+        if (!DomType.AUTO_NUMBER.equals(domType)) {
+            // 中断流程
+            return;
+        }
+        // 自动编码规则
+        CodeRole codeRole = field.getCodeRoleJson();
+        // 异常判断
+        if (null == codeRole) {
+            // 中断流程
+            return;
+        }
+        // 前后缀插入的字段列表
+        Map<String, String> fieldNames = codeRole.getFieldsMap();
+        // 还原原逻辑
+        if (MapUtils.isEmpty(fieldNames)) {
+            // 自动编码
+            makeAutoNumberBusinessDeployFieldGroupList(corpId, idIsNull, field, fields, dataList);
+            // 中断流程
+            return;
+        }
+        // 按字段值KEY分组
+        Map<String, List<Map<String, Object>>> groupDatas = ListUtils.stream(dataList).collect(Collectors.groupingBy(data -> AutoNumberGenerateUtils.makeBusinessDeployAutoFieldValues(data, fieldNames, fields)));
+        // 循环处理
+        for (List<Map<String, Object>> itemList : groupDatas.values()) {
+            // 自动编码
+            makeAutoNumberBusinessDeployFieldGroupList(corpId, idIsNull, field, fields, itemList);
+        }
+    }
+
+    /**
+     * 自动编码
+     *
+     * @param corpId
+     * @param idIsNull
+     * @param field
+     * @param fields
+     * @param dataList
+     * @throws ParameterException
+     */
+    private void makeAutoNumberBusinessDeployFieldGroupList(String corpId, Boolean idIsNull, BusinessDeployFieldVWO field, Map<String, BusinessDeployFieldVWO> fields, List<Map<String, Object>> dataList) throws ParameterException {
+        // 异常判断
+        if (CollectionUtils.isEmpty(dataList)) {
+            // 中断流程
+            return;
+        }
+        // 当前时间
+        Date now = new Date();
+        // 业务对象ID
+        String deployId = field.getDeployId();
+        // 字段名称
+        String fieldName = field.getFieldName();
+        // 自动编码规则
+        CodeRole codeRole = field.getCodeRoleJson();
+        // 前缀
+        String prefix = StringUtils.isNotBlank(codeRole.getPrefix()) ? codeRole.getPrefix() : CommonConstants.STR_BLANK;
+        // 后缀
+        String postfix = StringUtils.isNotBlank(codeRole.getPostfix()) ? codeRole.getPostfix() : CommonConstants.STR_BLANK;
+        // 位数
+        Integer minLength = null == codeRole.getMinLength() ? CommonConstants.NUMBER_ONE : codeRole.getMinLength();
+        // 起始数
+        Integer startNumber = null == codeRole.getStartNumber() ? CommonConstants.NUMBER_ONE : codeRole.getStartNumber();
+        // 当前值=默认起始值
+        Integer currNumber = startNumber;
+        // 重新编号规则
+        BusinessDeployCodeRoleRecalcType recalcType = null == codeRole.getRecalcType() ? BusinessDeployCodeRoleRecalcType.UN_CALC : codeRole.getRecalcType();
+        // 前后缀插入的字段列表
+        Map<String, String> fieldNames = codeRole.getFieldsMap();
+        // 字段重算规则
+        BusunessDeployCodeFieldRecalcType fieldRecalcType = null == codeRole.getFieldRecalcType() ? BusunessDeployCodeFieldRecalcType.UN_FIELD_CALC : codeRole.getFieldRecalcType();
+        // 格式化后的前缀
+        String formatPrefix = prefix;
+        // 格式化后的后缀
+        String formatPostfix = postfix;
+        // 如果有指定字段名称
+        if (fieldNames != null) {
+            // 格式化前缀
+            formatPrefix = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberFormatFix(prefix, dataList.get(0), fieldNames, fields);
+            // 格式化后缀
+            formatPostfix = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberFormatFix(postfix, dataList.get(0), fieldNames, fields);
+        }
+        // 自动编号的缓存KEY
+        String cacheKey = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberCacheKey(corpId, deployId, fieldName, formatPrefix, formatPostfix, minLength, recalcType, now, startNumber);
+        // 锁的缓存KEY
+        String lockKey = "L" + cacheKey;
+        // 判断是否有锁
+        if (!LockUtil.lock(cacheService, lockKey, 2)) {
+            // 中断流程
+            throw new ParameterException(String.format(I18nSysItemHolder.getSysMessage(MessageCode.EXCEPTION_AUTO_NUMBER_FREQUENT, "自动编号生成频繁，请稍后，key:{%s}"), cacheKey));
+        }
+        try {
+            // 取得字段编号的唯一计数(缓存)
+            String cache = findBusinessDeployAutoNumberCache(cacheKey);
+            // 组装feildValues
+            String fieldValues = AutoNumberGenerateUtils.makeBusinessDeployAutoFieldValues(dataList.get(0), fieldNames, fields);
+            // 取得DB内计数的最大的编号
+            BusinessDeployAutoNumber autoNumber = findAutoNumber(corpId, deployId, fieldName, prefix, postfix, minLength, startNumber, fieldValues);
+            // 不同字段值不重新计算
+            if (BusunessDeployCodeFieldRecalcType.UN_FIELD_CALC.equals(fieldRecalcType)) {
+                // 如果是配置为字段变化不重新计算，字段编号初始值取 所有字段格式配置相同的数据中最大的编号
+                // 计算重算起始时间
+                Date recalcStart = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberRecalcStartDate(recalcType, now);
+                // SQL层查询最大编号记录
+                BusinessDeployAutoNumber autoNumberMax = businessDeployAutoNumberService.findBusinessDeployAutoNumberMax(
+                        corpId, deployId, fieldName, prefix, postfix, minLength, startNumber, recalcStart);
+                // 如果有最大值
+                if (autoNumberMax != null) {
+                    // 如果有当前字段的记录
+                    if (autoNumber != null) {
+                        // 设定最大编号
+                        autoNumber.setNumberValue(autoNumberMax.getNumberValue());
+                        // 如果字段变化不重新生成，取最新的更新时间
+                        autoNumber.setModified(autoNumberMax.getModified());
+                    }
+                    // 当前编号=最大值+1
+                    currNumber = autoNumberMax.getNumberValue() + CommonConstants.NUMBER_ONE;
+                    // 防止更改字段重算方式时，缓存未失效 重算->不重算
+                    if (StringUtils.isNotBlank(cache) && Integer.parseInt(cache) + 1 < currNumber) {
+                        // 清空缓存
+                        cleanBusinessDeployAutoNumberCache(cacheKey);
+                        // 清空缓存
+                        cache = null;
+                    }
+                }
+            }
+            // 如果缓存中没有
+            if (StringUtils.isBlank(cache) && null != autoNumber) {
+                // 取得DB里的最大值+1为起始值
+                currNumber = autoNumber.getNumberValue() + CommonConstants.NUMBER_ONE;
+            }
+            // 上次生成时间
+            Date lastDate = null == autoNumber ? null : autoNumber.getModified();
+            // 如果需要重算
+            if (AutoNumberGenerateUtils.judgeBusinessDeployAutoNumberNeedRecalc(now, lastDate, recalcType)) {
+                // 当前值=默认起始值
+                currNumber = startNumber;
+            }
+            // 生成字段编号的唯一计数(缓存)
+            Integer incr = null;
+            // 自动编号格式化值
+            String formatValue = null;
+            // 循环处理
+            for (Map<String, Object> data : dataList) {
+                // 无需ID为空校验
+                if (null == idIsNull || !idIsNull) {
+                    // 生成字段编号的唯一计数(缓存)
+                    incr = makeBusinessDeployAutoNumberIncrNumber(cacheKey, currNumber, field.getFieldTitle());
+                    // 自动编号格式化值
+                    formatValue = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberFormatValue(now, formatPrefix, formatPostfix, minLength, incr);
+                    // 设定编号值
+                    data.put(fieldName, formatValue);
+                } else {
+                    // 取得ID
+                    Long id = CastUtils.castToLong(CastUtils.mapStringValue(data, BusinessDeployConstants.ID_FIELD));
+                    // id为空是新增的数据
+                    if (null == id) {
+                        // 生成字段编号的唯一计数(缓存)
+                        incr = makeBusinessDeployAutoNumberIncrNumber(cacheKey, currNumber, field.getFieldTitle());
+                        // 自动编号格式化值
+                        formatValue = AutoNumberGenerateUtils.makeBusinessDeployAutoNumberFormatValue(now, formatPrefix, formatPostfix, minLength, incr);
+                        // 设定编号值
+                        data.put(fieldName, formatValue);
+                    }
+                }
+            }
+            if (StringUtils.isBlank(formatValue)) {
+                return;
+            }
+            // 如果还没有记录,说明DB内也是第一次计数
+            if (null == autoNumber) {
+                // 实例化自动编号记录
+                autoNumber = generateBusinessDeployAutoNumber(corpId, deployId, fieldName, prefix, postfix, minLength, startNumber, recalcType.getKey(), incr, formatValue, fieldValues, now, now);
+                // 添加数据
+                businessDeployAutoNumberService.addUpdBusinessDeployAutoNumber(corpId, autoNumber);
+                // 中断流程
+                return;
+            }
+            // 设定编号值
+            autoNumber.setNumberValue(incr);
+            // 设定编号格式化值
+            autoNumber.setNumberFormatValue(formatValue);
+            // 更新时间
+            autoNumber.setModified(now);
+            // 更新数据(覆盖最大数值)
+            businessDeployAutoNumberService.updateBusinessDeployAutoNumberByKey(corpId, autoNumber);
+        } finally {
+            // 释放缓存锁
+            LockUtil.releaseLock(cacheService, lockKey);
+        }
+    }
+
+    @Override
+    public String findBusinessDeployAutoNumberCache(String cacheKey) {
+        try {
+            // 取得计数
+            Object cache = cacheService.get(cacheKey);
+            // 异常判断
+            if (null == cache) {
+                // 中断流程
+                return null;
+            }
+            // 格式化字符串
+            return cache.toString();
+        } catch (Exception e) {
+            logger.error("自动编号缓存获取失败", e);
+        }
+        // 中断流程
+        return null;
+    }
+
+    @Override
+    public boolean cleanBusinessDeployAutoNumberCache(String cacheKey) {
+        try {
+            // 删除缓存
+            return cacheService.delete(cacheKey);
+        } catch (Exception e) {
+            logger.error("自动编号缓存删除失败", e);
+        }
+        return false;
+    }
+
+    @Override
+    public Integer makeBusinessDeployAutoNumberIncrNumber(String cacheKey, Integer startNumber, String fieldTitle) throws ParameterException {
+        try {
+            // 取得计数
+            Long incr = cacheService.incrNumber(cacheKey, 1L, startNumber, CacheConstants.DEFAULT_EXPIRE_TIME_DAY);
+            // 异常判断
+            if (null == incr) {
+                // 中断流程
+                throw new ParameterException(I18nSysItemHolder.getSysMessage(MessageCode.EXCEPTION_AUTONUMBERING_FAILED_FOR_PLEASE_REGENERATE, "[{0}]的自动编号成失败,请重新生成!", fieldTitle));
+            }
+            // 返回值
+            return incr.intValue();
+        } catch (Exception e) {
+            // 中断流程
+            throw new ParameterException(I18nSysItemHolder.getSysMessage(MessageCode.EXCEPTION_AUTONUMBERING_FAILED_FOR_PLEASE_REGENERATE, "[{0}]的自动编号成失败,请重新生成!", fieldTitle));
+        }
+    }
+}

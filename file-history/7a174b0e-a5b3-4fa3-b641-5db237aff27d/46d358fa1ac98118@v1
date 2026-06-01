@@ -1,0 +1,1164 @@
+package com.raycloud.yc.eco.ding.app.sale.order.service.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.ttl.threadpool.TtlExecutors;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.util.concurrent.*;
+import com.raycloud.ding.commons.model.enums.Comparison;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.exception.ServiceException;
+import com.raycloud.ding.commons.model.model.Condition;
+import com.raycloud.ding.commons.model.utils.CastUtils;
+import com.raycloud.ding.commons.model.utils.ListUtils;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeployBasePojo;
+import com.raycloud.ding.form.engine.module.dic.sys.FlowStatus;
+import com.raycloud.ding.form.engine.module.dic.sys.InvalidStatus;
+import com.raycloud.ding.form.engine.module.dic.sys.ProductStatus;
+import com.raycloud.ding.form.engine.module.dic.sys.ReceiptBusinessTypes;
+import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+import com.raycloud.ding.form.engine.module.field.utils.BusinessDeployUtils;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncEvent;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncHelper;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncOperation;
+import com.raycloud.yc.eco.ding.app.com.adb.async.event.AdbAsyncPublisher;
+import com.raycloud.yc.eco.ding.app.com.common.enums.Userbehavior;
+import com.raycloud.yc.eco.ding.app.com.common.model.response.Response;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpSetup;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.common.service.ons.OnsHelperService;
+import com.raycloud.yc.eco.ding.app.com.common.utils.ConditionUtils;
+import com.raycloud.yc.eco.ding.app.com.common.utils.ExceptionUtils;
+import com.raycloud.yc.eco.ding.app.com.common.utils.NumericUtils;
+import com.raycloud.yc.eco.ding.app.com.connector.enums.ConnectorAction;
+import com.raycloud.yc.eco.ding.app.com.connector.enums.ConnectorModel;
+import com.raycloud.yc.eco.ding.app.com.connector.model.dto.ConnectorOnsDTO;
+import com.raycloud.yc.eco.ding.app.com.connector.service.ConnectorService;
+import com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.enums.RecycleTimeCalCuAction;
+import com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.model.DeployBatchDeleteParams;
+import com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.model.DeployDeleteParams;
+import com.raycloud.yc.eco.ding.app.com.deploy.collaborator.pojo.CorpCollaborator;
+import com.raycloud.yc.eco.ding.app.com.deploy.collaborator.service.CollaboratorCommonService;
+import com.raycloud.yc.eco.ding.app.com.deploy.collaborator.service.CollaboratorDataService;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.AppConstants;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.LogConstants;
+import com.raycloud.yc.eco.ding.app.com.deploy.event.center.model.vo.EventRelation;
+import com.raycloud.yc.eco.ding.app.com.deploy.log.event.enums.LogModuleEnums;
+import com.raycloud.yc.eco.ding.app.com.deploy.log.event.enums.LogOperationEnums;
+import com.raycloud.yc.eco.ding.app.com.deploy.log.event.handler.LogEventHandler;
+import com.raycloud.yc.eco.ding.app.com.deploy.log.event.model.LogAddEvent;
+import com.raycloud.yc.eco.ding.app.com.deploy.log.event.utils.LogEventUtils;
+import com.raycloud.yc.eco.ding.app.com.deploy.ons.enums.ParticularSynPurchaseDemandAction;
+import com.raycloud.yc.eco.ding.app.com.deploy.summary.service.BusinessDeployRelationCheckService;
+import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nSysItemHolder;
+import com.raycloud.yc.eco.ding.app.contract.constants.SaleOrderConstants;
+import com.raycloud.yc.eco.ding.app.contract.pojo.CorpContract;
+import com.raycloud.yc.eco.ding.app.customer.enums.CustomerRecycleAction;
+import com.raycloud.yc.eco.ding.app.customer.event.handler.CustomerEventHandler;
+import com.raycloud.yc.eco.ding.app.customer.event.po.CustomerRecycleAutoPO;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomer;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomerSO;
+import com.raycloud.yc.eco.ding.app.customer.service.CorpCustomerService;
+import com.raycloud.yc.eco.ding.app.customer.service.CustomerRecycleAutoEventService;
+import com.raycloud.yc.eco.ding.app.customer.service.CustomerSolrService;
+import com.raycloud.yc.eco.ding.app.finance.service.FinanceVoucherDataService;
+import com.raycloud.yc.eco.ding.app.keep.record.service.KeepRecordDataService;
+import com.raycloud.yc.eco.ding.app.payment.pojo.CorpPlanPayment;
+import com.raycloud.yc.eco.ding.app.payment.pojo.CorpRealPayment;
+import com.raycloud.yc.eco.ding.app.payment.pojo.CorpSaleOrderPaymentDetailSO;
+import com.raycloud.yc.eco.ding.app.payment.query.CorpPlanPaymentQuery;
+import com.raycloud.yc.eco.ding.app.payment.query.CorpRealPaymentQuery;
+import com.raycloud.yc.eco.ding.app.payment.service.*;
+import com.raycloud.yc.eco.ding.app.payment.utils.PaymentUtils;
+import com.raycloud.yc.eco.ding.app.product.pojo.CorpProductConfig;
+import com.raycloud.yc.eco.ding.app.product.pojo.CorpProductParticular;
+import com.raycloud.yc.eco.ding.app.product.service.ProductConfigService;
+import com.raycloud.yc.eco.ding.app.product.service.ProductParticularDataService;
+import com.raycloud.yc.eco.ding.app.product.service.ProductParticularSolrService;
+import com.raycloud.yc.eco.ding.app.quotation.pojo.CorpQuotation;
+import com.raycloud.yc.eco.ding.app.sale.order.event.handler.SaleOrderEventHandler;
+import com.raycloud.yc.eco.ding.app.sale.order.event.utils.SaleOrderEventUtils;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrder;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrderProductParticular;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrderProductParticularSO;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrderSO;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.dto.CustomerSignStatusCalcDTO;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.dto.CustomerRecycleCalcDTO;
+import com.raycloud.yc.eco.ding.app.sale.order.query.CorpSaleOrderProductParticularQuery;
+import com.raycloud.yc.eco.ding.app.sale.order.service.*;
+import com.raycloud.yc.eco.ding.app.sale.order.service.SaleOrderCustomerRecycleService;
+import com.raycloud.yc.eco.ding.app.sale.order.utils.SaleOrderProductParticularInitUtils;
+import com.raycloud.yc.eco.ding.app.sr.flow.model.FlowStartDTO;
+import com.raycloud.yc.eco.ding.app.sr.flow.service.FlowStartService;
+import com.raycloud.yc.eco.ding.form.engine.opt.refer.aync.ReferAyncDataHandler;
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.stream.Collectors;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.MessageCode;
+
+import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nParameterException;
+
+@Service("SaleOrderOtherProcessService")
+public class SaleOrderOtherProcessServiceImpl implements SaleOrderOtherProcessService {
+
+    private static Logger logger = LoggerFactory.getLogger(SaleOrderOtherProcessServiceImpl.class);
+
+    @Autowired
+    private CorpSaleOrderService corpSaleOrderService;
+
+    @Autowired
+    private SaleOrderDataService saleOrderDataService;
+
+    @Autowired
+    private CorpSaleOrderProductParticularService corpSaleOrderProductParticularService;
+
+    @Autowired
+    private SaleOrderProductParticularDataService saleOrderProductParticularDataService;
+
+    @Autowired
+    private SaleOrderProductParticularSolrService saleOrderProductParticularSolrService;
+
+    @Autowired
+    private CorpCustomerService corpCustomerService;
+
+    @Autowired
+    private CustomerSolrService customerSolrService;
+
+    @Autowired
+    private FlowStartService flowStartService;
+
+    @Autowired
+    private PlanPaymentDataService planPaymentDataService;
+
+    @Autowired
+    private RealPaymentDataService realPaymentDataService;
+
+    @Autowired
+    private CorpPlanPaymentService corpPlanPaymentService;
+
+    @Autowired
+    private CorpRealPaymentService corpRealPaymentService;
+
+    @Autowired
+    private CollaboratorDataService collaboratorDataService;
+
+    @Resource
+    private CollaboratorCommonService collaboratorCommonService;
+
+    @Autowired
+    private KeepRecordDataService keepRecordDataService;
+
+    @Autowired
+    private SaleOrderEventHandler saleOrderEventHandler;
+
+    @Autowired
+    private SaleOrderSolrService saleOrderSolrService;
+
+    @Autowired
+    private PlanPaymentSolrService planPaymentSolrService;
+
+    @Autowired
+    private RealPaymentSolrService realPaymentSolrService;
+
+    @Autowired
+    private LogEventHandler logEventHandler;
+
+    @Autowired
+    private CustomerEventHandler customerEventHandler;
+
+    @Autowired
+    private CustomerRecycleAutoEventService customerRecycleAutoEventService;
+
+    @Autowired
+    private ProductConfigService productConfigService;
+
+    @Autowired
+    private ProductParticularDataService productParticularDataService;
+
+    @Autowired
+    private ProductParticularSolrService productParticularSolrService;
+
+    @Autowired
+    private SaleOrderProductParticularService saleOrderProductParticularService;
+
+    @Autowired
+    private FinanceVoucherDataService financeVoucherDataService;
+
+    @Autowired
+    private CorpSaleOrderDuePaymentService corpSaleOrderDuePaymentService;
+
+    @Autowired
+    private RealPaymentDetailDataService realPaymentDetailDataService;
+
+    @Autowired
+    private CorpSaleOrderPaymentDetailService corpSaleOrderPaymentDetailService;
+
+    @Autowired
+    private AdbAsyncPublisher adbAsyncPublisher;
+
+    @Autowired
+    private SaleOrderSignStatusCalcService saleOrderSignStatusCalcService;
+
+    @Autowired
+    private SaleOrderCustomerRecycleService saleOrderCustomerRecycleService;
+
+    @Autowired
+    private BusinessDeployRelationCheckService businessDeployRelationCheckService;
+
+    @Autowired
+    private ConnectorService connectorService;
+
+    @Autowired
+    private ReferAyncDataHandler referAyncDataHandler;
+
+    @Autowired
+    private OnsHelperService onsHelperService;
+
+//    @Autowired
+//    private PushService pushService;
+
+    private static final ExecutorService threadPool = TtlExecutors.getTtlExecutorService(new ThreadPoolExecutor(10, 10, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), new ThreadFactoryBuilder().setNameFormat("合同订单信息批量删除-task-%d").build()));
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saleOrderAddTransactional(CorpUserInfo userInfo, Date now, CorpSaleOrderSO saleOrder, CorpCustomer customer, CorpContract contract, CorpQuotation quotation, Map<String, Object> datas, Boolean needSubmit, CorpSetup setup, List<BusinessDeployFieldVWO> vwoList, List<BusinessDeployFieldVWO> relationVwoList, List<CorpSaleOrderProductParticularSO> relationList) throws ParameterException, ServiceException {
+//        // 企业ID
+//        String corpId = userInfo.getCorpId();
+//        // 用户ID
+//        String userId = userInfo.getUserId();
+//        // 新增数据并取得ID
+//        Long saleOrderId = corpSaleOrderService.addCorpSaleOrder(corpId, saleOrder);
+//        // 异常判断
+//        CommonCheckUtils.AddSuccessCheck(saleOrderId, null, I18nSysItemHolder.getSysMessage(MessageCode.DINGCRM_CHECK_MSG_BUSINESS_0405, "新增合同订单对象失败!"));
+//        logger.info("==saleOrderAddTransactional==新增合同订单表成功, corpId:{}, saleOrderId:{}", corpId, saleOrderId);
+//        // 全部数据
+//        Map<String, Object> fullData = BusinessDeployUtils.parseFullData(saleOrder, saleOrder.getExtendJson());
+//        // 填充数据
+//        relationList = SaleOrderProductParticularInitUtils.parseSaleOrderProductParticularList(relationList, corpId, customer.getId(), saleOrderId, saleOrder.getOrderNumber(), userId, now, userId, now);
+//        // 填充数据
+//        relationList = saleOrderProductParticularService.fillSaleOrderProductParticularDetailList(corpId, relationList);
+//        // 日志事件列表
+//        List<LogAddEvent> events = Lists.newArrayList();
+//        // 合同订单产品批量新增
+//        events.addAll(saleOrderProductParticularBatchAdd(corpId, userId, now, customer.getId(), saleOrderId, saleOrder.getOrderNumber(), setup, relationVwoList, relationList));
+//        // 合同订单审批逻辑处理
+//        FlowStartDTO start = saleOrderFlowStart(userInfo, saleOrderId, saleOrder, fullData, needSubmit, false, BusinessDeployUtils.parseFullDataList(relationList));
+//        // 如果流程启动 更新主表数据
+//        if (null != start) {
+//            corpSaleOrderService.updateCorpSaleOrderByKey(corpId, saleOrder);
+//        }
+//        // 添加协作人到DB
+//        collaboratorDataService.addCollaborators(corpId, DeployObject.SALE_ORDER.getKey(), saleOrderId, saleOrder.getChargerId(), saleOrder.getCollaboratorId(), true);
+//        logger.info("==saleOrderAddTransactional==新增合同订单协作人表成功, corpId:{}, saleOrderId:{}, collaboratorId:{} ", corpId, saleOrderId, saleOrder.getCollaboratorId());
+//        // 如果有合同
+//        if (null != contract) {
+//            // 生成合同订单关联对象
+//            CorpContractSaleOrder contractSaleOrder = contractSaleOrderDataService.generateContractSaleOrder(corpId, customer.getId(), contract.getId(), saleOrderId, now, now);
+//            // 新增数据
+//            corpContractSaleOrderService.addCorpContractSaleOrder(corpId, contractSaleOrder);
+//        }
+//        // 修改报价单转换状态
+//        if (quotation != null) {
+//            quotationDataService.quotationConverOrder(corpId, quotation.getId(), quotation);
+//        }
+//        // 新增合同订单文档
+//        saleOrderSolrService.addSaleOrderDocument(saleOrder, fullData, corpId, saleOrderId);
+//        operationRecordService.addOperationRecord(corpId, OperationType.SALE_ORDER_CREATED,now);
+//        // 合同订单新增事件
+//        events.add(LogEventUtils.LogAddEvent(corpId, userId, LogModuleEnums.SALE_ORDER, LogOperationEnums.ADD, now, new EventRelation(saleOrderId, saleOrder.getOrderNumber()), Lists.newArrayList(NumericUtils.long2String(saleOrderId)), null, fullData, null, vwoList));
+//        // 日志存入
+//        logEventHandler.logAddEvents(events);
+//        // 返回结果集合
+//        Map<String, Object> result = Maps.newHashMap();
+//        result.putAll(fullData);
+//        // 设定审批结果
+//        result.put(AppConstants.FLOW_START_RESULT, start);
+//        // 设置合同订单ID
+//        result.put(AppConstants.ID_FIELD, saleOrderId);
+//        // todo-adb-async-addCorpSaleOrder
+//        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(userInfo, DeployObject.SALE_ORDER, saleOrder.getId(), AdbAsyncOperation.INSERT);
+//        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+//        // 返回合同订单数据
+//        return result;
+        return null;
+    }
+//
+//    /**
+//     * 合同订单产品批量新增
+//     *
+//     * @param corpId
+//     * @param userId
+//     * @param now
+//     * @param customerId
+//     * @param saleOrderId
+//     * @throws ParameterException
+//     */
+//    private List<LogAddEvent> saleOrderProductParticularBatchAdd(String corpId, String userId, Date now, Long customerId, Long saleOrderId, String orderNumber, CorpSetup setup, List<BusinessDeployFieldVWO> relationVwoList, List<CorpSaleOrderProductParticularSO> productParticulars) throws ParameterException {
+//        // 日志事件列表
+//        List<LogAddEvent> events = Lists.newArrayList();
+//        // 隐藏flag
+//        boolean offFlag = businessDeployLayoutFieldCheckService.checkBusinessDeployRelationSwitchOff(setup);
+//        // 隐藏产品明细
+//        if (offFlag) {
+//            return events;
+//        }
+//        // 异常判断
+//        if (CollectionUtils.isEmpty(productParticulars)) {
+//            // 中断流程
+//            return events;
+//        }
+//        // 填充产品明细关联字段
+//        productParticularDataService.fillProductParticularRelationDatas(corpId, productParticulars, CorpSaleOrderProductParticularSO::getProductParticularId, (corpSaleOrderProductParticularSO, corpProductParticular) -> {
+//            // 规格型号
+//            corpSaleOrderProductParticularSO.setSpecificationModel(corpProductParticular.getSpecificationModel());
+//            // 条形码
+//            corpSaleOrderProductParticularSO.setProductBarCode(corpProductParticular.getProductBarCode());
+//            // 产品简介
+//            corpSaleOrderProductParticularSO.setProductBrief(corpProductParticular.getProductBrief());
+//            // 产品类型
+//            corpSaleOrderProductParticularSO.setProductTypes(corpProductParticular.getProductTypes());
+//            // 产品明细名称
+//            corpSaleOrderProductParticularSO.setProductParticularName(corpProductParticular.getProductParticularName());
+//            // 系统编码
+//            corpSaleOrderProductParticularSO.setProductNumber(corpProductParticular.getProductNumber());
+//        });
+//        // 批量新增关联对象
+//        corpSaleOrderProductParticularService.batchInsertCorpSaleOrderProductParticular(corpId, productParticulars);
+//        // 批量新增关联对象
+////        corpSaleOrderProductParticularPGService.batchInsertCorpSaleOrderProductParticular(corpId, productParticulars);
+//        // 批量新增关联对象的全部数据
+//        saleOrderProductParticularSolrService.batchAddSaleOrderProductParticularDocument(corpId, productParticulars);
+//        // 循环处理
+//        ListUtils.stream(productParticulars).forEach(productParticular -> {
+//            // 合同订单产品明细ID
+//            Long saleOrderProductParticularId = productParticular.getId();
+//            // 合同订单产品明细名称
+//            String saleOrderProductParticularDetail = SaleOrderProductParticularInitUtils.makeSaleOrderProductParticularName(productParticular);
+//            Map infoMap = Maps.newHashMap();
+//            infoMap.put(SaleOrderConstants.PRODUCT_PARTICULAR_DETAIL, saleOrderProductParticularDetail);
+//            // 生成全部数据
+//            Map<String, Object> particularFullData = BusinessDeployUtils.parseFullData(productParticular, productParticular.getExtendJson());
+//            // 添加事件列表
+//            events.add(LogEventUtils.LogAddEvent(corpId, userId, LogModuleEnums.SALE_ORDER_PRODUCT_PARTICULAR, LogOperationEnums.ADD, now, new EventRelation(saleOrderId, orderNumber), Lists.newArrayList(NumericUtils.long2String(saleOrderProductParticularId)), infoMap, particularFullData, null, relationVwoList));
+//        });
+//        // 根据下架配置批量更新产品下架状态
+//        updateProductParticularsBatchPutOffShelves(corpId, userId, productParticulars);
+//        // todo-adb-async-batchInsertCorpSaleOrderProductParticular
+//        List<Long> saleOrderProductParticularIdList = productParticulars.stream().map(BusinessDeployBasePojo::getId).collect(Collectors.toList());
+//        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, userId), DeployObject.SALE_ORDER_PRODUCT_PARTICULAR, saleOrderProductParticularIdList, AdbAsyncOperation.INSERT);
+//        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+//        // 返回事件
+//        return events;
+//    }
+
+    /**
+     * 根据下架配置批量更新产品下架状态
+     *
+     * @param corpId
+     * @param userId
+     * @param productParticulars
+     */
+    private void updateProductParticularsBatchPutOffShelves(String corpId, String userId, List<CorpSaleOrderProductParticularSO> productParticulars) throws ParameterException {
+        // 异常处理
+        if (CollectionUtils.isEmpty(productParticulars)) {
+            // 中断流程
+            return;
+        }
+        // 产品下架配置
+        CorpProductConfig productConfig = productConfigService.productConfigDetail(corpId);
+        // 产品下架配置是否开启
+        if (null == productConfig || !productConfig.getAutoPutOff()) {
+            // 中断流程
+            return;
+        }
+        // 下架操作前查询企业下架产品
+        List<CorpProductParticular> putOffShelvesProducts = findPutOffShelvesProductParticularList(corpId);
+        // 产品明细ID列表
+        List<Long> productParticularIds = ListUtils.stream(productParticulars).map(CorpSaleOrderProductParticular::getProductParticularId).collect(Collectors.toList());
+        // 产品批量下架
+        productParticularDataService.updateProductParticularsBatchShelves(corpId, userId, productParticularIds, ProductStatus.PULL_OFF_SHELVES);
+        // 产品solr更新
+        productParticularSolrService.updateProductsBatchShelves(corpId, userId, productParticularIds, ProductStatus.PULL_OFF_SHELVES);
+        // 下架产品ID对应产品
+        Map<Long, CorpProductParticular> productIdProducts = ListUtils.stream(putOffShelvesProducts).collect(Collectors.toMap(CorpProductParticular::getId, item -> item, (item1, item2) -> item2));
+        // 遍历
+        for (CorpSaleOrderProductParticularSO productParticular : productParticulars) {
+            // 产品明细ID
+            Long productParticularId = productParticular.getProductParticularId();
+            // 产品明细名称
+            String productParticularName = productParticular.getProductParticularName();
+            // 下架日志添加标记(产品ID存在、产品名称不为空、非下架产品)
+            boolean logAdd = productParticularId != null && !productIdProducts.containsKey(productParticularId) && StringUtils.isNotBlank(productParticularName);
+            // 异常处理
+            if (logAdd) {
+                // 日志存入
+                logEventHandler.logAddEvent(LogEventUtils.LogAddEvent(corpId, LogConstants.ADMIN, LogModuleEnums.PRODUCT_PARTICULAR, LogOperationEnums.PULL_OFF_SHELVES, new Date(), new EventRelation(productParticularId, productParticularName), Lists.newArrayList(NumericUtils.long2String(productParticularId)), null, null, null));
+            }
+        }
+    }
+
+    /**
+     * 查询企业下架产品列表
+     *
+     * @param corpId
+     * @return
+     */
+    private List<CorpProductParticular> findPutOffShelvesProductParticularList(String corpId) throws ParameterException {
+        // 查询产品明细列表
+        return productParticularDataService.queryProductParticularList(corpId, null, null, null, null, null, null, ProductStatus.PULL_OFF_SHELVES.getKey(), InvalidStatus.NORMAL, true);
+    }
+
+    @Override
+    public FlowStartDTO saleOrderFlowStart(CorpUserInfo userInfo, Long saleOrderId, CorpSaleOrder saleOrder, Map<String, Object> fullDatas, Boolean needSubmit, boolean restart, List<Map<String, Object>> particularDetailList) throws ParameterException, ServiceException {
+        // 无需提交审批
+        if (null == needSubmit || !needSubmit) {
+            // 等待提交
+            saleOrder.setFlowStatus(FlowStatus.WAIT_SUBMIT.getKey());
+            //同步需求池
+            saleOrderDataService.synPurchaseDemand(userInfo.getCorpId(), saleOrderId, ParticularSynPurchaseDemandAction.DEL_SYN);
+            // 中断流程
+            return null;
+        }
+        Map<String, Object> newFullDatas = Maps.newHashMap();
+        newFullDatas.putAll(fullDatas);
+        // 流程启动环节，增加合同订单关联商品列表数据的传入
+        Map<String, Object> subMap = Maps.newHashMap();
+        if (CollectionUtils.isNotEmpty(particularDetailList)) {
+            subMap.put(SaleOrderConstants.PRODUCT_PARTICULAR_DEPLOY_DETAIL_PAGE_KEY, particularDetailList);
+        } else {
+            subMap.put(SaleOrderConstants.PRODUCT_PARTICULAR_DEPLOY_DETAIL_PAGE_KEY, saleOrderProductParticularService.saleOrderProductParticularDetailList(userInfo.getCorpId(), saleOrderId, true, null, null, false));
+        }
+        // 启动流程 TODO 流程需要整改后在加
+        FlowStartDTO start = restart ? flowStartService.reStart(DeployObject.SALE_ORDER, true, saleOrderId, userInfo, null, newFullDatas, Userbehavior.UPD, subMap, null, null) : flowStartService.start(DeployObject.SALE_ORDER, true, saleOrderId, userInfo, null, newFullDatas, Userbehavior.ADD, subMap, null, null);
+        // 修改审批状态
+        saleOrder.setFlowStatus(null != start ? start.getFlowStatus() : FlowStatus.PASS.getKey());
+        // 返回对象
+        return start;
+    }
+//
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saleOrderUpdTransactional(CorpUserInfo userInfo, Date now, CorpSaleOrderSO saleOrder, CorpCustomer customer, Map<String, Object> dbDatas, Boolean needSubmit, CorpSetup setup, List<BusinessDeployFieldVWO> vwoList, List<BusinessDeployFieldVWO> relationVwoList, List<CorpSaleOrderProductParticularSO> particularDBList, List<CorpSaleOrderProductParticularSO> relationList) throws ParameterException, ServiceException {
+//        // 企业ID
+//        String corpId = userInfo.getCorpId();
+//        // 用户ID
+//        String userId = userInfo.getUserId();
+//        // 合同订单ID
+//        Long saleOrderId = saleOrder.getId();
+//        // 合同订单更新solr
+//        Map<String, Object> fullData = BusinessDeployUtils.parseFullData(saleOrder, saleOrder.getExtendJson());
+//
+//        // 更新主表数据
+//        corpSaleOrderService.updateCorpSaleOrderByKey(corpId, saleOrder);
+//        // 日志事件列表
+//        List<LogAddEvent> events = Lists.newArrayList();
+//        // 合同订单产品批量更新
+//        events.addAll(saleOrderProductParticularBatchUpd(corpId, userId, now, customer.getId(), saleOrderId, saleOrder.getOrderNumber(), setup, relationVwoList, particularDBList, relationList));
+//        // 审批更新
+//        String flowStatus = flowStartService.updateOnProcess(DeployObject.SALE_ORDER, saleOrderId, corpId, userId, fullData);
+//        // 修改状态
+//        saleOrder.setFlowStatus(FlowStatus.PASS.getKey().equals(flowStatus) ? FlowStatus.WAIT_SUBMIT.getKey() : flowStatus);
+//        // 取得返回数据
+//        Map<String, Object> result = Maps.newHashMap();
+//        // 再次提交审批逻辑处理
+//        FlowStartDTO start = saleOrderFlowStart(userInfo, saleOrderId, saleOrder, fullData, needSubmit, true, null);
+//        // 设定审批结果
+//        result.put(AppConstants.FLOW_START_RESULT, start);
+//        // 更新主表数据---不知道为什么给移到上面去了，先临时处理下在下面再更新一下，主要更新一下审批状态
+//        corpSaleOrderService.updateCorpSaleOrderByKey(corpId, saleOrder);
+//        // 更新合同订单文档
+//        fullData = saleOrderSolrService.refreshSaleOrder(corpId, saleOrderId);
+//        //更新引用字段值
+//        referAyncDataHandler.referAync(userInfo.getCorpId(), DeployObject.SALE_ORDER.getKey(), dbDatas, fullData);
+//        // 如果未走过审批流程, 或者走过审批流程后审批状态不为通过
+//        if ((null == start || !start.isFlowExists()) || (start.isFlowExists() && !FlowStatus.PASS.getKey().equals(saleOrder.getFlowStatus()))) {
+//            // 批量更新回款的Solr的合同订单信息
+//            planPaymentSolrService.batchUpdatePlanPaymentSaleOrder(corpId, saleOrder.getCustomerId(), saleOrderId, saleOrder);
+//            // 批量更新实际回款的Solr的合同订单信息
+//            realPaymentSolrService.batchUpdateRealPaymentSaleOrder(corpId, saleOrder.getCustomerId(), saleOrderId, saleOrder);
+//            // 更新开票的合同订单信息
+//            updateInvoiceSaleOrder(corpId, saleOrder.getCustomerId(), saleOrderId, dbDatas, saleOrder);
+//
+//            // todo-adb-async-updatePlanPaymentSaleOrderBySaleOrder
+//            CorpPlanPaymentQuery query = new CorpPlanPaymentQuery();
+//            query.setFields(AppConstants.ID_FIELD);
+//            query.setCorpId(corpId);
+//            List<Condition> conditionList = Lists.newArrayList(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL), ConditionUtils.generateCondition(AppConstants.CUSTOMER_ID_FIELD, saleOrder.getCustomerId(), Comparison.EQUAL), ConditionUtils.generateCondition(AppConstants.SALE_ORDER_ID, saleOrderId, Comparison.EQUAL));
+//            query.setAreas(ConditionUtils.makeConditionAreas(conditionList));
+//            List<Long> planPaymentIdList = corpPlanPaymentService.getPlanPaymentList(query).stream().map(BusinessDeployBasePojo::getId).collect(Collectors.toList());
+//            AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(userInfo, DeployObject.PLAN_PAYMENT, planPaymentIdList, AdbAsyncOperation.UPDATE);
+//            adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+//
+//            // todo-adb-async-updateRealPaymentSaleOrderBySaleOrder
+//            CorpRealPaymentQuery query2 = new CorpRealPaymentQuery();
+//            query2.setFields(AppConstants.ID_FIELD);
+//            query2.setCorpId(corpId);
+//            List<Condition> conditionList2 = Lists.newArrayList(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL), ConditionUtils.generateCondition(AppConstants.CUSTOMER_ID_FIELD, saleOrder.getCustomerId(), Comparison.EQUAL), ConditionUtils.generateCondition(AppConstants.SALE_ORDER_ID, saleOrderId, Comparison.EQUAL));
+//            query2.setAreas(ConditionUtils.makeConditionAreas(conditionList2));
+//            List<Long> realPaymentIdList = corpRealPaymentService.getRealPaymentList(query2).stream().map(BusinessDeployBasePojo::getId).collect(Collectors.toList());
+//            AdbAsyncEvent adbAsyncEvent2 = AdbAsyncHelper.getInstance(userInfo, DeployObject.REAL_PAYMENT, realPaymentIdList, AdbAsyncOperation.UPDATE);
+//            adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent2);
+//        }
+//        operationRecordService.addOperationRecord(corpId,OperationType.SALE_ORDER_MODIFIED,now);
+//        // 添加合同订单更新记录
+//        events.add(LogEventUtils.LogAddEvent(corpId, userInfo.getUserId(), LogModuleEnums.SALE_ORDER, LogOperationEnums.UPDATE, now, new EventRelation(saleOrderId, saleOrder.getOrderNumber()), Lists.newArrayList(NumericUtils.long2String(saleOrderId)), null, fullData, null, vwoList));
+//        // 日志存入
+//        logEventHandler.logAddEvents(events);
+//        // 更新事件
+//        saleOrderEventHandler.updateEvent(SaleOrderEventUtils.updateEvent(corpId, userInfo.getUserId(), userInfo.getUserName(), saleOrder.getModified(), new EventRelation(saleOrderId, saleOrder.getOrderNumber()), dbDatas, fullData));
+//        // todo-adb-async-updateCorpSaleOrderSOByKey
+//        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(userInfo, DeployObject.SALE_ORDER, saleOrder.getId(), AdbAsyncOperation.UPDATE);
+//        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+//        // 返回结果
+//        return result;
+        return null;
+    }
+
+//    /**
+//     * 更新开票的合同订单信息
+//     *
+//     * @param corpId
+//     * @param customerId
+//     * @param saleOrderId
+//     * @param dbDatas
+//     * @param saleOrder
+//     * @throws ParameterException
+//     */
+//    private void updateInvoiceSaleOrder(String corpId, Long customerId, Long saleOrderId, Map<String, Object> dbDatas, CorpSaleOrderSO saleOrder) throws ParameterException {
+//        invoiceParticularSolrService.batchUpdateInvoiceParticularSaleOrder(corpId, customerId, saleOrderId, saleOrder.getOrderNumber());
+//        invoiceDataService.updateInvoiceSaleOrder(corpId, customerId, saleOrderId);
+//    }
+//
+//    /**
+//     * 合同订单产品批量更新
+//     *
+//     * @param corpId
+//     * @param userId
+//     * @param now
+//     * @param customerId
+//     * @param saleOrderId
+//     * @param relationVwoList
+//     * @param relationList
+//     * @throws ParameterException
+//     */
+//    private List<LogAddEvent> saleOrderProductParticularBatchUpd(String corpId, String userId, Date now, Long customerId, Long saleOrderId, String orderNumber, CorpSetup setup, List<BusinessDeployFieldVWO> relationVwoList, List<CorpSaleOrderProductParticularSO> particularDBList, List<CorpSaleOrderProductParticularSO> relationList) throws ParameterException {
+//        // 日志事件列表
+//        List<LogAddEvent> events = Lists.newArrayList();
+//        // 隐藏flag
+//        boolean offFlag = businessDeployLayoutFieldCheckService.checkBusinessDeployRelationSwitchOff(setup);
+//        // 隐藏产品明细
+//        if (offFlag) {
+//            return events;
+//        }
+//        // 解析对象列表(包含扩展字段)
+//        List<CorpSaleOrderProductParticularSO> productParticulars = SaleOrderProductParticularInitUtils.parseUpdSaleOrderProductParticularList(relationList, corpId, userId, customerId, saleOrderId, orderNumber, userId, now, userId, now, saleOrderProductParticularDataService);
+//        // 新增合同订单产品明细列表
+//        List<CorpSaleOrderProductParticularSO> addParticulars = Lists.newArrayList();
+//        // 更新合同订单产品明细列表
+//        List<CorpSaleOrderProductParticularSO> updParticulars = Lists.newArrayList();
+//        // 循环处理
+//        ListUtils.stream(productParticulars).forEach(productParticular -> {
+//            // 如果没有给对应的数据ID
+//            if (null == productParticular.getId()) {
+//                // 新增合同订单产品明细
+//                addParticulars.add(productParticular);
+//            } else {
+//                // 更新合同订单产品明细
+//                updParticulars.add(productParticular);
+//            }
+//        });
+//        // 更新中的ID数据
+//        List<Long> updParticularIds = ListUtils.stream(updParticulars).map(CorpSaleOrderProductParticular::getId).collect(Collectors.toList());
+//        // 删除合同订单产品明细列表(差集ID列表(更新记录中不存在的ID))
+//        List<CorpSaleOrderProductParticular> delParticulars = ListUtils.stream(particularDBList).filter(dbParticular -> !updParticularIds.contains(dbParticular.getId())).collect(Collectors.toList());
+//        // 删除合同订单产品明细ID列表
+//        List<Long> delParticularIds = ListUtils.stream(delParticulars).map(CorpSaleOrderProductParticular::getId).collect(Collectors.toList());
+//
+//        // 填充产品明细关联字段
+//        productParticularDataService.fillProductParticularRelationDatas(corpId, addParticulars, CorpSaleOrderProductParticularSO::getProductParticularId, (corpSaleOrderProductParticularSO, corpProductParticular) -> {
+//            // 规格型号
+//            corpSaleOrderProductParticularSO.setSpecificationModel(corpProductParticular.getSpecificationModel());
+//            // 条形码
+//            corpSaleOrderProductParticularSO.setProductBarCode(corpProductParticular.getProductBarCode());
+//            // 产品简介
+//            corpSaleOrderProductParticularSO.setProductBrief(corpProductParticular.getProductBrief());
+//            // 产品类型
+//            corpSaleOrderProductParticularSO.setProductTypes(corpProductParticular.getProductTypes());
+//            // 产品明细名称
+//            corpSaleOrderProductParticularSO.setProductParticularName(corpProductParticular.getProductParticularName());
+//            // 系统编码
+//            corpSaleOrderProductParticularSO.setProductNumber(corpProductParticular.getProductNumber());
+//        });
+//
+//        // 批量新增关联对象
+//        corpSaleOrderProductParticularService.batchInsertCorpSaleOrderProductParticular(corpId, addParticulars);
+//        // 循环处理
+//        for (CorpSaleOrderProductParticularSO updParticular : updParticulars) {
+//            // 批量更新
+//            corpSaleOrderProductParticularService.updateCorpSaleOrderProductParticularByKey(corpId, updParticular);
+//            // todo-adb-async-updateCorpSaleOrderProductParticularByKey
+//            AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, userId), DeployObject.SALE_ORDER_PRODUCT_PARTICULAR, updParticular.getId(), AdbAsyncOperation.UPDATE);
+//            adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+//        }
+//        // 如果有要删除的ID
+//        if (CollectionUtils.isNotEmpty(delParticularIds)) {
+//            // 删除ID相关数据
+//            corpSaleOrderProductParticularService.deleteByKeys(corpId, delParticularIds);
+//            // todo-adb-async-deleteByKeys
+//            AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, userId), DeployObject.SALE_ORDER_PRODUCT_PARTICULAR, delParticularIds, AdbAsyncOperation.DELETE);
+//            adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+//        }
+//        // 批量新增关联对象的全部数据
+//        saleOrderProductParticularSolrService.batchAddSaleOrderProductParticularDocument(corpId, addParticulars);
+//        // 批量更新关联对象的全部数据
+//        saleOrderProductParticularSolrService.batchUpdSaleOrderProductParticularDocument(corpId, updParticulars);
+//        // 如果有要删除的ID
+//        if (CollectionUtils.isNotEmpty(delParticularIds)) {
+//            // 批量删除关联对象的全部数据
+//            saleOrderProductParticularSolrService.delete(corpId, delParticularIds);
+//        }
+//
+//        // 循环处理
+//        ListUtils.stream(addParticulars).forEach(productParticular -> {
+//            // 合同订单产品明细ID
+//            Long saleOrderProductParticularId = productParticular.getId();
+//            // 合同订单产品明细名称
+//            String saleOrderProductParticularName = SaleOrderProductParticularInitUtils.makeSaleOrderProductParticularName(productParticular);
+//            Map infoMap = Maps.newHashMap();
+//            infoMap.put(SaleOrderConstants.PRODUCT_PARTICULAR_DETAIL, saleOrderProductParticularName);
+//            // 生成全部数据
+//            Map<String, Object> particularFullData = BusinessDeployUtils.parseFullData(productParticular, productParticular.getExtendJson());
+//            // 添加事件列表
+//            events.add(LogEventUtils.LogAddEvent(corpId, userId, LogModuleEnums.SALE_ORDER_PRODUCT_PARTICULAR, LogOperationEnums.ADD, now, new EventRelation(saleOrderId, orderNumber), Lists.newArrayList(NumericUtils.long2String(saleOrderProductParticularId)), infoMap, particularFullData, null, relationVwoList));
+//        });
+//        // 循环处理
+//        ListUtils.stream(updParticulars).forEach(productParticular -> {
+//            // 合同订单产品明细ID
+//            Long saleOrderProductParticularId = productParticular.getId();
+//            // 合同订单产品明细名称
+//            String saleOrderProductParticularName = SaleOrderProductParticularInitUtils.makeSaleOrderProductParticularName(productParticular);
+//            Map infoMap = Maps.newHashMap();
+//            infoMap.put(SaleOrderConstants.PRODUCT_PARTICULAR_DETAIL, saleOrderProductParticularName);
+//            // 生成全部数据
+//            Map<String, Object> particularFullData = BusinessDeployUtils.parseFullData(productParticular, productParticular.getExtendJson());
+//            // 添加事件列表
+//            events.add(LogEventUtils.LogAddEvent(corpId, userId, LogModuleEnums.SALE_ORDER_PRODUCT_PARTICULAR, LogOperationEnums.UPDATE, now, new EventRelation(saleOrderId, orderNumber), Lists.newArrayList(NumericUtils.long2String(saleOrderProductParticularId)), infoMap, particularFullData, null, relationVwoList));
+//        });
+//        // 循环处理
+//        ListUtils.stream(delParticulars).forEach(productParticular -> {
+//            // 合同订单产品明细ID
+//            Long saleOrderProductParticularId = productParticular.getId();
+//            // 合同订单产品明细名称
+//            String saleOrderProductParticularName = SaleOrderProductParticularInitUtils.makeSaleOrderProductParticularName(productParticular);
+//            Map infoMap = Maps.newHashMap();
+//            infoMap.put(SaleOrderConstants.PRODUCT_PARTICULAR_DETAIL, saleOrderProductParticularName);
+//            // 添加事件列表
+//            events.add(LogEventUtils.LogAddEvent(corpId, userId, LogModuleEnums.SALE_ORDER_PRODUCT_PARTICULAR, LogOperationEnums.DELETE_COMPULSION, now, new EventRelation(saleOrderId, orderNumber), Lists.newArrayList(NumericUtils.long2String(saleOrderProductParticularId)), infoMap, null, null));
+//        });
+//        // 添加新增记录
+//        updParticulars.addAll(addParticulars);
+//        // 根据下架配置批量更新产品下架状态
+//        updateProductParticularsBatchPutOffShelves(corpId, userId, updParticulars);
+//        // todo-adb-async-batchInsertCorpSaleOrderProductParticular
+//        List<Long> saleOrderProductParticularIdList = addParticulars.stream().map(BusinessDeployBasePojo::getId).collect(Collectors.toList());
+//        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, userId), DeployObject.SALE_ORDER_PRODUCT_PARTICULAR, saleOrderProductParticularIdList, AdbAsyncOperation.INSERT);
+//        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+//        // 返回事件
+//        return events;
+//    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Response compulsionDelete(CorpUserInfo userInfo, DeployDeleteParams params) throws ParameterException {
+        // 企业ID
+        String corpId = userInfo.getCorpId();
+        // 用户ID
+        String userId = userInfo.getUserId();
+        // 合同订单ID
+        Long saleOrderId = params.getRelationId();
+        // 查询获得合同订单实例对象
+        CorpSaleOrder saleOrder = corpSaleOrderService.getSaleOrderByKey(corpId, saleOrderId);
+        // 异常处理
+        if (null == saleOrder) {
+            // 中断流程
+            throw new I18nParameterException(MessageCode.APP_SALE_ORDER_ORDER_ERROR3, "合同订单不存在");
+        }
+        // 取得协作人列表
+        List<CorpCollaborator> collaboratorList = collaboratorDataService.findCollaborators(userInfo.getCorpId(), DeployObject.SALE_ORDER.getKey(), saleOrderId, null);
+        // 取得协作人ID列表
+        List<String> collaboratorIds = ListUtils.stream(collaboratorList).map(CorpCollaborator::getCollaboratorId).collect(Collectors.toList());
+        // 删除单条合同订单信息
+        deleteSingleSaleOrder(corpId, userId, saleOrder);
+        // 强制删除事件
+        saleOrderEventHandler.deleteCompulsionEvent(SaleOrderEventUtils.deleteCompulsionEvent(userInfo.getCorpId(), userInfo.getUserId(), userInfo.getUserName(), new Date(), new EventRelation(saleOrder.getId(), saleOrder.getOrderNumber()), null, Lists.newArrayList(saleOrder.getChargerId()), collaboratorIds));
+        // 日志
+        logEventHandler.logAddEvent(LogEventUtils.LogAddEvent(userInfo.getCorpId(), userInfo.getUserId(), LogModuleEnums.SALE_ORDER, LogOperationEnums.DELETE_COMPULSION, new Date(), new EventRelation(saleOrder.getId(), saleOrder.getOrderNumber()), Lists.newArrayList(NumericUtils.long2String(saleOrder.getId())), null, null, null));
+        // 中断流程
+        return Response.successDailog(I18nSysItemHolder.getSysMessage(MessageCode.APPCOM_COMMON_DELETION_SUCCESSFUL, "删除成功!"));
+    }
+
+    @Override
+    public Response batchCompulsionDelete(CorpUserInfo userInfo, DeployBatchDeleteParams params) throws ParameterException {
+        // 合同订单ID列表
+        List<Long> saleOrderIds = params.getRelationIds();
+        // 异常判断
+        if (CollectionUtils.isEmpty(saleOrderIds)) {
+            // 中断流程
+            throw new I18nParameterException(MessageCode.APP_SALE_ORDER_ORDER_DELETE, "请选择要删除的合同订单");
+        }
+        // 企业ID
+        final String corpId = userInfo.getCorpId();
+        // 员工ID
+        final String userId = userInfo.getUserId();
+        // 合同订单列表
+        List<CorpSaleOrder> saleOrderList = saleOrderDataService.querySaleOrderList(corpId, saleOrderIds, null, null, null, null, null, null);
+        // DB中的合同订单ID列表
+        List<Long> dbIds = ListUtils.stream(saleOrderList).map(CorpSaleOrder::getId).collect(Collectors.toList());
+        // 差集合同订单ID列表(DB中不存在的)
+        List<Long> reduceIds = ListUtils.stream(saleOrderIds).filter(saleOrderId -> !dbIds.contains(saleOrderId)).collect(Collectors.toList());
+        // 错误消息集合
+        Map<String, List<String>> handler = Maps.newHashMap();
+        // 错误信息
+        ExceptionUtils.BatchOperateErrorHandler(handler, I18nSysItemHolder.getSysMessage(MessageCode.DINGCRM_CHECK_MSG_DATA_0169, "合同订单数据不存在"), reduceIds, null);
+        // 负责人列表
+        final List<String> chargerIds = Lists.newArrayListWithCapacity(saleOrderIds.size());
+        // 协作人列表
+        final List<String> collaboratorIds = Lists.newArrayListWithCapacity(saleOrderIds.size());
+        // 使用guava提供的MoreExecutors工具类包装原始的线程池
+        ListeningExecutorService listeningExecutor = MoreExecutors.listeningDecorator(threadPool);
+        // 待处理线程列表
+        List<ListenableFuture<EventRelation>> futures = Lists.newArrayListWithCapacity(saleOrderIds.size());
+        // 循环处理
+        for (final CorpSaleOrder saleOrder : saleOrderList) {
+            // 向线程池中提交一个任务后，将会返回一个可监听的Future，该Future由Guava框架提供
+            ListenableFuture<EventRelation> lf = listeningExecutor.submit(new Callable<EventRelation>() {
+                @Override
+                public EventRelation call() throws Exception {
+                    // 合同订单ID
+                    Long saleOrderId = saleOrder.getId();
+                    // 合同订单编号
+                    String orderNumber = saleOrder.getOrderNumber();
+                    try {
+                        // 取得协作人列表
+                        List<CorpCollaborator> collaborators = collaboratorDataService.findCollaborators(corpId, DeployObject.SALE_ORDER.getKey(), saleOrderId, null);
+                        // 取得协作人ID列表
+                        List<String> ids = ListUtils.stream(collaborators).map(CorpCollaborator::getCollaboratorId).collect(Collectors.toList());
+                        // 添加负责人id
+                        chargerIds.add(saleOrder.getChargerId());
+                        // 添加所有协作人ID
+                        collaboratorIds.addAll(ids);
+                        // 删除合同订单
+                        deleteSingleSaleOrder(corpId, userId, saleOrder);
+                        // 日志
+                        logEventHandler.logAddEvent(LogEventUtils.LogAddEvent(userInfo.getCorpId(), userInfo.getUserId(), LogModuleEnums.SALE_ORDER, LogOperationEnums.DELETE_COMPULSION, new Date(), new EventRelation(saleOrder.getId(), saleOrder.getOrderNumber()), Lists.newArrayList(NumericUtils.long2String(saleOrder.getId())), null, null, null));
+                        // 返回成功结果
+                        return new EventRelation(saleOrderId, orderNumber);
+                    } catch (Exception e) {
+                        // 日志
+                        logger.error("batchCompulsionDelete,corpId:{}|contractId:{}|合同订单删除失败|message:{}", corpId, saleOrderId, e.getMessage());
+                        // 返回失败结果
+                        ExceptionUtils.BatchOperateErrorHandler(handler, e, saleOrderId, orderNumber);
+                        // 返回失败结果
+                        return null;
+                    }
+                }
+            });
+            // 添加线程事件
+            futures.add(lf);
+        }
+        try {
+            // 获取结果
+            List<EventRelation> relations = Futures.successfulAsList(futures).get();
+            // 排除空对象
+            relations = ListUtils.stream(relations).filter(Objects::nonNull).collect(Collectors.toList());
+            logger.info("batchCompulsionDelete, corpId:{}|saleOrderIds:{}|eventRelations:{}", corpId, CastUtils.castJsonString(saleOrderIds), CastUtils.castJsonString(relations));
+            // 发送批量删除事件
+            saleOrderEventHandler.deleteCompulsionBatchEvent(SaleOrderEventUtils.deleteCompulsionBatchEvent(corpId, userId, userInfo.getUserName(), new Date(), relations, chargerIds, collaboratorIds));
+            // 成功数
+            int success = relations.size();
+            // 失败数
+            int faild = saleOrderIds.size() - success;
+            // 异常判断
+            if (faild > 0) {
+                // 中断流程
+                return Response.warningDailog(I18nSysItemHolder.getSysMessage(MessageCode.APPCOM_COMMON_DATA_DELETE_SUMMARY, "成功删除{0}条数据, 失败{1}条数据!", success,faild), handler);
+            }
+        } catch (Exception e) {
+            logger.error("异步强制删除合同订单失败", e);
+        }
+        // 成功返回
+        return Response.successDailog(I18nSysItemHolder.getSysMessage(MessageCode.APPCOM_COMMON_DELETION_SUCCESSFUL, "删除成功!"));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSaleOrder(String corpId, String userId, CorpSaleOrder saleOrder) throws ParameterException {
+        // 删除单条合同订单信息
+        deleteSingleSaleOrder(corpId, userId, saleOrder);
+    }
+
+    /**
+     * 删除单条合同订单信息
+     *
+     * @param corpId
+     * @param userId
+     * @param saleOrder
+     * @throws ParameterException
+     */
+    private void deleteSingleSaleOrder(String corpId, String userId, CorpSaleOrder saleOrder) throws ParameterException {
+        // 订单删除校验
+        businessDeployRelationCheckService.deleteCheck(corpId, DeployObject.SALE_ORDER.getKey(), saleOrder.getId(), null);
+        // 合同订单ID
+        Long saleOrderId = saleOrder.getId();
+        // 客户ID
+        Long customerId = saleOrder.getCustomerId();
+        // 日志列表
+        List<LogAddEvent> events = Lists.newArrayList();
+        // 删除合同订单下的计划回款信息
+        events.addAll(deleteSaleOrderPlanPayment(corpId, userId, saleOrder));
+        // 删除合同订单下的实际回款信息
+        events.addAll(deleteSaleOrderRealPayment(corpId, userId, saleOrder));
+        // 删除合同订单的产品信息
+        events.addAll(deleteSaleOrderProductParticular(corpId, userId, customerId, saleOrderId));
+        // 删除跟进记录
+        keepRecordDataService.deleteKeepRecord(corpId, saleOrderId, DeployObject.SALE_ORDER);
+        // 删除合同订单
+        corpSaleOrderService.deleteByKey(corpId, saleOrderId);
+        // 更改客户信息
+        deleteSaleOrderChangeCustomer(corpId, customerId, saleOrderId, saleOrder.getFlowPassTime());
+        // 删除合同订单solr
+        saleOrderSolrService.delete(corpId, saleOrderId);
+        //更新引用字段值
+        Map<String, Object> dbDatas = BusinessDeployUtils.parseFullData(saleOrder, saleOrder.getExtendJson());
+        referAyncDataHandler.referAync(corpId, DeployObject.SALE_ORDER.getKey(), dbDatas, Maps.newHashMap());
+        // 删除合同订单相关的操作记录 + 任务
+        flowStartService.flowDelete(DeployObject.SALE_ORDER, corpId, saleOrderId);
+        // 事务结束后发送LTS消息
+        logEventHandler.logAddEvents(events);
+        // adb-async-deleteByKey
+        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, userId), DeployObject.SALE_ORDER, saleOrder.getId(), AdbAsyncOperation.DELETE);
+        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+
+        // 推送数据到钉钉连接器
+        connectorService.sendOnsMessageAfterTransactionCommit(new ConnectorOnsDTO(corpId, ConnectorModel.SALE_ORDER, ConnectorAction.DELETE, saleOrder.getId() + ""));
+        //同步需求池
+        saleOrderDataService.synPurchaseDemand(corpId, saleOrderId, ParticularSynPurchaseDemandAction.DEL_SYN);
+    }
+//
+//    /**
+//     * 合同订单相关的开票
+//     *
+//     * @param corpId
+//     * @param userId
+//     * @throws ParameterException
+//     */
+//    private void relationSaleOrderInvoice(String corpId, String userId, List<CorpSaleOrder> saleOrders) throws ParameterException {
+//
+//        List<Long> ids = ListUtils.stream(saleOrders).map(CorpSaleOrder::getId).collect(Collectors.toList());
+//        //查询存在开票的合同订单
+//        Set<String> saleOrderIdSet = Sets.newHashSet();
+//        List<InvoiceSO> relatedInvoices = invoiceDataService.queryInvoiceListRelatedSaleOrder(corpId, ids);
+//
+//        for (InvoiceSO invoice : relatedInvoices) {
+//            saleOrderIdSet.addAll(Lists.newArrayList(invoice.getSaleOrderId()));
+//        }
+//        List<Long> saleOrderIds = ListUtils.stream(saleOrderIdSet).map(Long::parseLong).collect(Collectors.toList());
+//        //取交集
+//        saleOrderIds.retainAll(ids);
+//
+//        if (saleOrderIds != null && saleOrderIds.size() > 0 && ids.size() == 1) {
+//            throw new ParameterException("该合同订单下有关联的开票申请，请删除合同订单关联的开票申请");
+//        }
+//    }
+
+    /**
+     * 删除合同订单的产品信息
+     *
+     * @param corpId
+     * @param userId
+     * @param customerId
+     * @param saleOrderId
+     * @return
+     * @throws ParameterException
+     */
+    private List<LogAddEvent> deleteSaleOrderProductParticular(String corpId, String userId, Long customerId, Long saleOrderId) throws ParameterException {
+        // 事件列表
+        List<LogAddEvent> events = Lists.newArrayList();
+        // 合同订单产品列表
+        List<CorpSaleOrderProductParticular> productParticulars = saleOrderProductParticularDataService.querySaleOrderProductParticularList(corpId, customerId, saleOrderId, null, null, null);
+        // 异常判断
+        if (CollectionUtils.isEmpty(productParticulars)) {
+            // 中断流程
+            return events;
+        }
+        // 查询要删除合同订单产品 id 的集合
+        CorpSaleOrderProductParticularQuery query = new CorpSaleOrderProductParticularQuery();
+        query.setFields(AppConstants.ID_FIELD);
+        query.setCorpId(corpId);
+        List<Condition> conditionList = Lists.newArrayList(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL), ConditionUtils.generateCondition(AppConstants.CUSTOMER_ID_FIELD, customerId, Comparison.EQUAL), ConditionUtils.generateCondition(AppConstants.SALE_ORDER_ID, saleOrderId, Comparison.EQUAL));
+        query.setAreas(ConditionUtils.makeConditionAreas(conditionList));
+        List<Long> saleOrderProductParticularIdList = corpSaleOrderProductParticularService.getSaleOrderProductParticularList(query).stream().map(BusinessDeployBasePojo::getId).collect(Collectors.toList());
+        // 删除合同订单下的产品数据
+        corpSaleOrderProductParticularService.deleteBySaleOrder(corpId, customerId, saleOrderId);
+        // 删除合同订单下的产品Solr数据
+        saleOrderProductParticularSolrService.delete(corpId, customerId, saleOrderId);
+        // 当前时间
+        Date now = new Date();
+        // 循环处理
+        ListUtils.stream(productParticulars).forEach(productParticular -> {
+            // 合同订单产品明细ID
+            Long saleOrderProductParticularId = productParticular.getId();
+            // 合同订单产品明细名称
+            String saleOrderProductParticularName = SaleOrderProductParticularInitUtils.makeSaleOrderProductParticularName(productParticular);
+            // 添加事件列表
+            events.add(LogEventUtils.LogAddEvent(corpId, userId, LogModuleEnums.SALE_ORDER_PRODUCT_PARTICULAR, LogOperationEnums.DELETE_COMPULSION, now, new EventRelation(saleOrderProductParticularId, saleOrderProductParticularName), Lists.newArrayList(NumericUtils.long2String(saleOrderProductParticularId)), null, null, null));
+        });
+        // todo-adb-async-deleteBySaleOrder
+        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, userId), DeployObject.SALE_ORDER_PRODUCT_PARTICULAR, saleOrderProductParticularIdList, AdbAsyncOperation.DELETE);
+        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+        // 返回事件
+        return events;
+    }
+
+    /**
+     * 更改客户信息
+     *
+     * @param customerId
+     * @param corpId
+     * @throws ParameterException
+     */
+    private void deleteSaleOrderChangeCustomer(String corpId, Long customerId, Long saleOrderId, Date flowPassTime) throws ParameterException {
+        // 取得客户数据,判断是否只有当前合同订单,如果是,则修改成未签约
+        CorpCustomerSO customer = corpCustomerService.getCorpCustomerByKey(customerId, corpId);
+        // 异常判断
+        if (null == customer) {
+            // 中断流程
+            return;
+        }
+        // 当合同订单删除 需重新更新「最近成交时间」，
+        setLastTradedTime(corpId, customerId, saleOrderId, customer);
+        // 计算并更新客户SignStatus（使用公共服务）
+        CustomerSignStatusCalcDTO signStatusDTO = CustomerSignStatusCalcDTO.builder()
+            // 企业ID
+            .corpId(corpId)
+            // 客户ID
+            .customerId(customerId)
+            // 白名单为null（全部生效）
+            .enabledCorpIds(null)
+            // 构建对象
+            .build();
+        // 调用SignStatus公共服务
+        saleOrderSignStatusCalcService.calcAndUpdateSignStatus(signStatusDTO);
+        // 删除有效审批的合同订单时重算回收时间
+        if (null != flowPassTime) {
+            // 当前时间
+            Date now = new Date();
+            // 重算回收时间（使用公共服务）
+            CustomerRecycleCalcDTO recycleDTO = CustomerRecycleCalcDTO.builder()
+                // 企业ID
+                .corpId(corpId)
+                // 客户ID
+                .customerId(customerId)
+                // 回收动作为重复
+                .recycleAction(CustomerRecycleAction.REPEAT)
+                // 计算动作为合同订单新增删除
+                .calCuAction(RecycleTimeCalCuAction.SALE_ORDER_ADDDEL)
+                // 计算动作时间
+                .calCuActionTime(now)
+                // 白名单为null（全部生效）
+                .enabledCorpIds(null)
+                // 构建对象
+                .build();
+            // 调用回收时间公共服务
+            saleOrderCustomerRecycleService.recalcCustomerRecycleTime(recycleDTO);
+        }
+        // todo-adb-async-updateCorpCustomerByKey
+        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, customer.getChangerId()), DeployObject.CUSTOMER, customer.getId(), AdbAsyncOperation.UPDATE);
+        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+    }
+
+    /**
+     * 删除时更新最近成交时间
+     *
+     * @param corpId
+     * @param customerId
+     * @param saleOrderId
+     * @param customer
+     * @throws ParameterException
+     */
+    private void setLastTradedTime(String corpId, Long customerId, Long saleOrderId, CorpCustomer customer) throws ParameterException {
+        List<CorpSaleOrder> corpSaleOrders = corpSaleOrderService.getSaleOrderListByCustomerId(corpId, customerId);
+        // 过滤掉非审批通过状态数据以及当前的合同
+        List<CorpSaleOrder> corpSaleOrder = ListUtils.stream(corpSaleOrders).filter(saleOrder -> FlowStatus.PASS.getKey().equals(saleOrder.getFlowStatus())).filter(saleOrder -> !saleOrder.getId().equals(saleOrderId)).collect(Collectors.toList());
+        logger.info("过滤合同数据-->" + JSON.toJSONString(corpSaleOrder));
+        customer.setLastTradedTime(null);
+        if (Objects.nonNull(corpSaleOrder) && corpSaleOrder.size() > 0) {
+            // 排序,取最新一条合同订单数据的创建时间，如无则时间更新为空(审批状态是审核通过)
+            Collections.sort(corpSaleOrder, Comparator.comparing(CorpSaleOrder::getCreated, (t1, t2) -> t2.compareTo(t1)));
+            customer.setLastTradedTime(Objects.nonNull(corpSaleOrder.get(0).getCreated()) ? corpSaleOrder.get(0).getCreated() : null);
+        }
+        // 更新客户数据（仅更新最近成交时间）
+        corpCustomerService.updateCorpCustomerByKey(corpId, customer);
+        // 更新客户Solr（仅更新最近成交时间）
+        customerSolrService.updateCustomerSolrData(corpId, customer);
+        // 计算并更新客户SignStatus（使用公共服务）
+        CustomerSignStatusCalcDTO signStatusDTO = CustomerSignStatusCalcDTO.builder()
+            // 企业ID
+            .corpId(corpId)
+            // 客户ID
+            .customerId(customerId)
+            // 白名单为null（全部生效）
+            .enabledCorpIds(null)
+            // 构建对象
+            .build();
+        // 调用SignStatus公共服务
+        saleOrderSignStatusCalcService.calcAndUpdateSignStatus(signStatusDTO);
+        // todo-adb-async-updateCorpCustomerByKey
+        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, customer.getChangerId()), DeployObject.CUSTOMER, customer.getId(), AdbAsyncOperation.UPDATE);
+        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+    }
+
+    /**
+     * 删除合同订单下的计划回款信息
+     *
+     * @param corpId
+     * @param userId
+     * @param saleOrder
+     * @return
+     * @throws ParameterException
+     */
+    private List<LogAddEvent> deleteSaleOrderPlanPayment(String corpId, String userId, CorpSaleOrder saleOrder) throws ParameterException {
+        // 合同订单ID
+        Long saleOrderId = saleOrder.getId();
+        // 事件列表
+        List<LogAddEvent> events = Lists.newArrayList();
+        // 查询计划回款列表
+        List<CorpPlanPayment> planPaymentList = planPaymentDataService.queryPlanPaymentList(corpId, saleOrder.getCustomerId(), saleOrderId, null);
+        // 异常判断
+        if (CollectionUtils.isEmpty(planPaymentList)) {
+            // 中断流程
+            return events;
+        }
+        // 循环处理
+        for (CorpPlanPayment planPayment : planPaymentList) {
+            // 计划回款名称
+            String planPaymentName = PaymentUtils.makePlanPaymentName(planPayment.getPeriod());
+            // 日志事件对象
+            LogAddEvent planEvent = LogEventUtils.LogAddEvent(corpId, userId, LogModuleEnums.PLAN_PAYMENT, LogOperationEnums.DELETE_COMPULSION, new Date(), new EventRelation(planPayment.getId(), planPaymentName), Lists.newArrayList(NumericUtils.long2String(planPayment.getId())), null, null, null);
+            // 事件队列
+            events.add(planEvent);
+        }
+        // 删除计划回款信息
+        corpPlanPaymentService.deleteBySaleOrder(corpId, saleOrderId);
+        // 删除回款solr
+        planPaymentSolrService.deleteBySaleOrder(corpId, saleOrderId);
+        // todo-adb-async-deleteBySaleOrder
+        CorpPlanPaymentQuery query = new CorpPlanPaymentQuery();
+        query.setCorpId(corpId);
+        List<Condition> conditionList = Lists.newArrayList(ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL), ConditionUtils.generateCondition(AppConstants.SALE_ORDER_ID, saleOrderId, Comparison.EQUAL));
+        query.setAreas(ConditionUtils.makeConditionAreas(conditionList));
+        List<CorpPlanPayment> planPayments = corpPlanPaymentService.getPlanPaymentList(query);
+        List<Long> planPaymentIdList = ListUtils.stream(planPayments).map(BusinessDeployBasePojo::getId).collect(Collectors.toList());
+        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, userId), DeployObject.PLAN_PAYMENT, planPaymentIdList, AdbAsyncOperation.DELETE);
+        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+        //引用字段更新
+        referAync(corpId, planPayments);
+        // 返回数据
+        return events;
+    }
+
+    private void referAync(String corpId, List<CorpPlanPayment> planPayments) {
+        try {
+            for (CorpPlanPayment planPayment : planPayments) {
+                //更新引用字段值
+                Map<String, Object> dbDatas = BusinessDeployUtils.parseFullData(planPayment, planPayment.getExtendJson());
+                referAyncDataHandler.referAync(corpId, DeployObject.PLAN_PAYMENT.getKey(), dbDatas, Maps.newHashMap());
+            }
+        } catch (Exception e) {
+            logger.error("引用字段更新异常：", e);
+        }
+    }
+
+    /**
+     * 删除合同订单下的实际回款记录
+     *
+     * @param corpId
+     * @param userId
+     * @param saleOrder
+     * @return
+     * @throws ParameterException
+     */
+    private List<LogAddEvent> deleteSaleOrderRealPayment(String corpId, String userId, CorpSaleOrder saleOrder) throws ParameterException {
+        // 合同订单ID
+        Long saleOrderId = saleOrder.getId();
+        // 事件列表
+        List<LogAddEvent> events = Lists.newArrayList();
+        // 查询实际回款列表
+        List<CorpRealPayment> realPaymentList = realPaymentDataService.queryRealPaymentList(corpId, saleOrder.getCustomerId(), saleOrderId, null, null, null);
+        // 异常判断
+        if (CollectionUtils.isEmpty(realPaymentList)) {
+            // 中断流程
+            return events;
+        }
+        //若其中有关联凭证且凭证开关打开数据则不允许修改
+        financeVoucherDataService.isAllowChange(corpId, DeployObject.REAL_PAYMENT.getKey(), realPaymentList);
+        // 循环处理
+        for (CorpRealPayment realPayment : realPaymentList) {
+            // 验证单据下实际回款被关联
+            List<CorpSaleOrderPaymentDetailSO> detailList = corpSaleOrderPaymentDetailService.getSaleOrderPaymentDetailList(corpId, null, ReceiptBusinessTypes.REAL_PAYMENT.getKey(), realPayment.getId(), null);
+            if (CollectionUtils.isNotEmpty(detailList)) {
+                throw new I18nParameterException(MessageCode.APP_SALE_ORDER_ACTUAL_PAYMENT_REFERENCED_CANNOT_DELETE, "该单据下实际回款[{0}]已被其他实际回款单引用，无法删除", realPayment.getRealOrderNumber());
+            }
+            // 回款ID
+            Long realPaymentId = realPayment.getId();
+            // 实际回款名称
+            String realPaymentName = PaymentUtils.makeRealPaymentName(realPayment.getRealPaymentAmount(), realPayment.getRealPaymentUnit());
+            // 删除事件
+            LogAddEvent realEvent = LogEventUtils.LogAddEvent(corpId, userId, LogModuleEnums.REAL_PAYMENT, LogOperationEnums.DELETE_COMPULSION, new Date(), new EventRelation(realPaymentId, realPaymentName), Lists.newArrayList(NumericUtils.long2String(realPaymentId)), null, null, null);
+            // 流程回款实例删除
+            flowStartService.flowDelete(DeployObject.REAL_PAYMENT, corpId, realPaymentId);
+            // 事件队列
+            events.add(realEvent);
+        }
+        // 查询要删除实际回款 id 的集合
+        CorpRealPaymentQuery query = new CorpRealPaymentQuery();
+        query.setFields(AppConstants.ID_FIELD);
+        query.setCorpId(corpId);
+        List<Condition> conditionList = Lists.newArrayList(
+                ConditionUtils.generateCondition(AppConstants.CORP_ID_FIELD, corpId, Comparison.EQUAL),
+                ConditionUtils.generateCondition(AppConstants.SALE_ORDER_ID, saleOrderId, Comparison.EQUAL));
+        query.setAreas(ConditionUtils.makeConditionAreas(conditionList));
+        List<Long> realPaymentIdList = corpRealPaymentService.getRealPaymentList(query).stream().map(BusinessDeployBasePojo::getId).collect(Collectors.toList());
+        // 删除实际回款信息
+        corpRealPaymentService.deleteBySaleOrder(corpId, saleOrderId);
+        // 删除订单下实际回款生成的应收款明细
+        corpSaleOrderDuePaymentService.deleteBySourceOrderAssociatedSaleOrderId(corpId, saleOrderId, ReceiptBusinessTypes.REAL_PAYMENT);
+        // 删除实际回款Solr信息
+        realPaymentSolrService.deleteBySaleOrder(corpId, saleOrderId);
+        // 回填应收款明细金额
+        for (CorpRealPayment realPayment : realPaymentList) {
+            // 回填回款明细数据
+            realPaymentDetailDataService.makePaymentDetail4Due(corpId, realPayment.getId());
+            // 删除实际回款明细
+            corpSaleOrderPaymentDetailService.deleteByPaymentId(corpId, realPayment.getId());
+            //更新引用字段值
+            Map<String, Object> dbDatas = BusinessDeployUtils.parseFullData(realPayment, realPayment.getExtendJson());
+            referAyncDataHandler.referAync(corpId, DeployObject.REAL_PAYMENT.getKey(), dbDatas, Maps.newHashMap());
+        }
+        // todo-adb-async-deleteBySaleOrder
+        AdbAsyncEvent adbAsyncEvent = AdbAsyncHelper.getInstance(new CorpUserInfo(corpId, userId), DeployObject.REAL_PAYMENT, realPaymentIdList, AdbAsyncOperation.DELETE);
+        adbAsyncPublisher.publishAfterTransactionCommit(adbAsyncEvent);
+        // 返回列表
+        return events;
+    }
+}

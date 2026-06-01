@@ -1,0 +1,68 @@
+package com.raycloud.yc.eco.ding.app.sale.order.service.impl;
+
+import com.google.common.collect.Maps;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.exception.ServiceException;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+import com.raycloud.ding.form.engine.module.dic.sys.FlowStatus;
+import com.raycloud.yc.eco.ding.app.com.common.enums.Userbehavior;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.ons.enums.ParticularSynPurchaseDemandAction;
+import com.raycloud.yc.eco.ding.app.contract.constants.SaleOrderConstants;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.CorpSaleOrder;
+import com.raycloud.yc.eco.ding.app.sale.order.service.SaleOrderDataService;
+import com.raycloud.yc.eco.ding.app.sale.order.service.SaleOrderOtherProcessService;
+import com.raycloud.yc.eco.ding.app.sale.order.service.SaleOrderProductParticularService;
+import com.raycloud.yc.eco.ding.app.sr.flow.model.FlowStartDTO;
+import com.raycloud.yc.eco.ding.app.sr.flow.service.FlowStartService;
+import org.apache.commons.collections.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+
+@Service("SaleOrderOtherProcessService")
+public class SaleOrderOtherProcessServiceImpl implements SaleOrderOtherProcessService {
+
+    private static Logger logger = LoggerFactory.getLogger(SaleOrderOtherProcessServiceImpl.class);
+
+    @Autowired
+    private SaleOrderDataService saleOrderDataService;
+
+    @Autowired
+    private FlowStartService flowStartService;
+
+    @Autowired
+    private SaleOrderProductParticularService saleOrderProductParticularService;
+
+    @Override
+    public FlowStartDTO saleOrderFlowStart(CorpUserInfo userInfo, Long saleOrderId, CorpSaleOrder saleOrder, Map<String, Object> fullDatas, Boolean needSubmit, boolean restart, List<Map<String, Object>> particularDetailList) throws ParameterException, ServiceException {
+        // 无需提交审批
+        if (null == needSubmit || !needSubmit) {
+            // 等待提交
+            saleOrder.setFlowStatus(FlowStatus.WAIT_SUBMIT.getKey());
+            //同步需求池
+            saleOrderDataService.synPurchaseDemand(userInfo.getCorpId(), saleOrderId, ParticularSynPurchaseDemandAction.DEL_SYN);
+            // 中断流程
+            return null;
+        }
+        Map<String, Object> newFullDatas = Maps.newHashMap();
+        newFullDatas.putAll(fullDatas);
+        // 流程启动环节，增加合同订单关联商品列表数据的传入
+        Map<String, Object> subMap = Maps.newHashMap();
+        if (CollectionUtils.isNotEmpty(particularDetailList)) {
+            subMap.put(SaleOrderConstants.PRODUCT_PARTICULAR_DEPLOY_DETAIL_PAGE_KEY, particularDetailList);
+        } else {
+            subMap.put(SaleOrderConstants.PRODUCT_PARTICULAR_DEPLOY_DETAIL_PAGE_KEY, saleOrderProductParticularService.saleOrderProductParticularDetailList(userInfo.getCorpId(), saleOrderId, true, null, null, false));
+        }
+        // 启动流程 TODO 流程需要整改后在加
+        FlowStartDTO start = restart ? flowStartService.reStart(DeployObject.SALE_ORDER, true, saleOrderId, userInfo, null, newFullDatas, Userbehavior.UPD, subMap, null, null) : flowStartService.start(DeployObject.SALE_ORDER, true, saleOrderId, userInfo, null, newFullDatas, Userbehavior.ADD, subMap, null, null);
+        // 修改审批状态
+        saleOrder.setFlowStatus(null != start ? start.getFlowStatus() : FlowStatus.PASS.getKey());
+        // 返回对象
+        return start;
+    }
+}

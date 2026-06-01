@@ -1,0 +1,110 @@
+package com.raycloud.yc.eco.ding.app.sale.order.service.impl;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.yc.eco.ding.app.com.deploy.business.deploy.enums.RecycleTimeCalCuAction;
+import com.raycloud.yc.eco.ding.app.customer.enums.CustomerRecycleAction;
+import com.raycloud.yc.eco.ding.app.customer.event.handler.CustomerEventHandler;
+import com.raycloud.yc.eco.ding.app.customer.event.model.CustomerRecycleAutoEvent;
+import com.raycloud.yc.eco.ding.app.customer.event.po.CustomerRecycleAutoPO;
+import com.raycloud.yc.eco.ding.app.customer.pojo.CorpCustomerSO;
+import com.raycloud.yc.eco.ding.app.customer.service.CorpCustomerService;
+import com.raycloud.yc.eco.ding.app.customer.service.CustomerRecycleAutoEventService;
+import com.raycloud.yc.eco.ding.app.sale.order.pojo.dto.CustomerRecycleCalcDTO;
+import com.raycloud.yc.eco.ding.app.sale.order.service.SaleOrderCustomerRecycleService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.Set;
+
+/**
+ * 客户回收时间重算公共服务实现
+ * 支持合同订单和实际回款两种触发源
+ * <p>
+ * 设计思路：
+ * - 统一入口：合同订单和实际回款共用同一服务
+ * - 白名单控制：实际回款场景仅白名单内企业生效
+ * - 事件驱动：通过CustomerRecycleAutoEvent触发回收时间重算
+ * - 智能处理：customer为null时自动查询并发送事件；非null时只计算返回
+ * <p>
+ * 配置示例：
+ * enabledCorpIds = SaleOrderSignStatusCalcServiceImpl.getRealPaymentEnabledCorpIds();
+ */
+@Service("SaleOrderCustomerRecycleService")
+public class SaleOrderCustomerRecycleServiceImpl implements SaleOrderCustomerRecycleService {
+
+    private static final Logger logger = LoggerFactory.getLogger(SaleOrderCustomerRecycleServiceImpl.class);
+
+    @Autowired
+    private CorpCustomerService corpCustomerService;
+
+    @Autowired
+    private CustomerRecycleAutoEventService customerRecycleAutoEventService;
+
+    @Autowired
+    private CustomerEventHandler customerEventHandler;
+
+    @Override
+    public CorpCustomerSO recalcCustomerRecycleTime(CustomerRecycleCalcDTO dto, CorpCustomerSO customer, boolean dbSave, boolean solrSave) throws ParameterException {
+        // 获取企业ID
+        String corpId = dto.getCorpId();
+        // 获取客户ID
+        Long customerId = dto.getCustomerId();
+        // 获取白名单配置
+        Set<String> enabledCorpIds = dto.getEnabledCorpIds();
+        // 白名单校验：不在白名单内则跳过
+        if (null != enabledCorpIds && !enabledCorpIds.contains(corpId)) {
+            // 记录跳过日志
+            logger.info("recalcCustomerRecycleTime: 企业不在白名单内，跳过, corpId={}, customerId={}", corpId, customerId);
+            // 返回customer（不做处理）
+            return customer;
+        }
+        // customer为null时，内部查询
+        if (null == customer) {
+            // 查询客户数据
+            customer = corpCustomerService.getCorpCustomerByKey(customerId, corpId);
+            // 客户不存在时记录警告并返回null
+            if (null == customer) {
+                // 记录警告日志
+                logger.warn("recalcCustomerRecycleTime: 客户不存在, corpId={}, customerId={}", corpId, customerId);
+                // 返回null
+                return null;
+            }
+        }
+        // 获取回收动作
+        CustomerRecycleAction recycleAction = dto.getRecycleAction();
+        // 获取计算动作
+        RecycleTimeCalCuAction calCuAction = dto.getCalCuAction();
+        // 获取计算动作时间
+        Date calCuActionTime = dto.getCalCuActionTime();
+        // 构建回收时间计算参数
+        CustomerRecycleAutoPO recycleAutoPO = CustomerRecycleAutoPO.builder()
+                // 设置计算动作
+                .calCuAction(calCuAction)
+                // 设置计算动作时间
+                .calCuActionTime(calCuActionTime)
+                // 构建对象
+                .build();
+        // 重算回收时间（makeRecycleAutoEvents内部会更新customer的回收时间字段）
+        CustomerRecycleAutoEvent event = customerRecycleAutoEventService.makeRecycleAutoEvents(
+                // 传入客户数据
+                customer,
+                // 传入回收动作
+                recycleAction,
+                // 更新Solr
+                solrSave,
+                // 更新DB
+                dbSave,
+                // 传入计算参数
+                recycleAutoPO
+        );
+        // 发送回收事件
+        customerEventHandler.recycleAutoEvent(event);
+        // 记录处理日志
+        logger.info("recalcCustomerRecycleTime: corpId={}, customerId={}, recycleAction={}, calCuAction={}", corpId, customerId, recycleAction, calCuAction);
+        // 返回更新后的customer
+        return customer;
+    }
+}

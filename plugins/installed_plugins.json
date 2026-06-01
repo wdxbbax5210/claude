@@ -1,0 +1,96 @@
+{
+  "version": 2,
+  "plugins": {
+    "claude-api@anthropic-agent-skills": [
+      {
+        "scope": "user",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/anthropic-agent-skills/claude-api/b0cbd3df1533",
+        "version": "b0cbd3df1533",
+        "installedAt": "2026-03-26T01:43:26.394Z",
+        "lastUpdated": "2026-05-27T03:11:23.911Z",
+        "gitCommitSha": "b0cbd3df1533b396d281a6886d5132f623393a9c"
+      }
+    ],
+    "superpowers-chrome@superpowers-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/superpowers-marketplace/superpowers-chrome/1.12.0",
+        "version": "1.12.0",
+        "installedAt": "2026-04-16T03:16:25.514Z",
+        "lastUpdated": "2026-05-27T03:11:23.911Z",
+        "gitCommitSha": "81bc7b05c870253455985679d6276ffb709c2a7f"
+      }
+    ],
+    "superpowers-lab@superpowers-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/superpowers-marketplace/superpowers-lab/0.4.0",
+        "version": "0.4.0",
+        "installedAt": "2026-04-16T03:16:34.190Z",
+        "lastUpdated": "2026-05-27T03:11:23.911Z",
+        "gitCommitSha": "59389b1506e2d476980ee05c7c98c2f5e211fcb1"
+      }
+    ],
+    "superpowers-developing-for-claude-code@superpowers-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/superpowers-marketplace/superpowers-developing-for-claude-code/0.3.1",
+        "version": "0.3.1",
+        "installedAt": "2026-04-16T03:16:47.771Z",
+        "lastUpdated": "2026-05-27T03:11:23.911Z",
+        "gitCommitSha": "74afe935da49efe782907e837a27ce618498099a"
+      }
+    ],
+    "superpowers@superpowers-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7",
+        "version": "5.0.7",
+        "installedAt": "2026-04-22T02:08:16.077Z",
+        "lastUpdated": "2026-05-27T03:11:23.911Z",
+        "gitCommitSha": "b55764852ac78870e65c6565fb585b6cd8b3c5c9"
+      }
+    ],
+    "context7@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/claude-plugins-official/context7/0d82eac145a5",
+        "version": "0d82eac145a5",
+        "installedAt": "2026-04-22T02:11:44.837Z",
+        "lastUpdated": "2026-06-01T05:41:02.742Z",
+        "gitCommitSha": "cf62a6c02dc03db88da8eb7c61bdb9fd88da6326"
+      }
+    ],
+    "claude-mem@thedotmack": [
+      {
+        "scope": "local",
+        "projectPath": "/Users/guanhuijun",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/thedotmack/claude-mem/13.0.1",
+        "version": "13.0.1",
+        "installedAt": "2026-05-11T01:01:45.848Z",
+        "lastUpdated": "2026-05-27T03:10:17.976Z",
+        "gitCommitSha": "a10d1b342f2e979d590364ed1b5847a6bd60e00f"
+      }
+    ],
+    "mcp-server-dev@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/claude-plugins-official/mcp-server-dev/0d82eac145a5",
+        "version": "0d82eac145a5",
+        "installedAt": "2026-05-15T08:51:38.508Z",
+        "lastUpdated": "2026-06-01T05:41:02.745Z",
+        "gitCommitSha": "1a2f18b05cf5652fd25403e8d229fc884fb84103"
+      }
+    ],
+    "claude-code-setup@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/guanhuijun/.claude/plugins/cache/claude-plugins-official/claude-code-setup/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-05-27T03:10:30.858Z",
+        "lastUpdated": "2026-05-27T03:10:30.858Z",
+        "gitCommitSha": "a8f5f1b3c940d98694ac74032d7de55439c8394b"
+      }
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+package com.raycloud.yc.eco.ding.mcp.common.request;
+
+import java.io.Serializable;
+import java.util.List;
+
+import com.raycloud.ding.commons.model.model.ConditionGroup;
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.yc.eco.ding.app.com.common.model.SelectConditionGroup;
+
+/**
+ * MCP API 请求参数基类
+ * 包含所有公共参数，不依赖外部 jar 包类
+ *
+ * 设计思路：
+ * - traceId：请求追踪 ID，由拦截器设置，支持 setter
+ * - apiName/apiSource：API 来源信息
+ * - page/pageSize/conditionConfig/orderFields：公共分页和查询参数
+ *
+ * 继承关系：
+ * - FieldListRequest, OrgUserListRequest, OrgDeptListRequest, FormDataListRequest 等继承此类
+ */
+public class BaseRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 请求追踪 ID
+     * 由拦截器从 Header 提取或自动生成，用于日志追踪
+     */
+    private String traceId;
+
+    /**
+     * API 名称（内部使用）
+     */
+    private String apiName;
+
+    /**
+     * API 来源
+     */
+    private String apiSource;
+
+    /**
+     * 当前页码，默认第 1 页
+     */
+    private Integer page = 1;
+
+    /**
+     * 每页显示条数，默认 20 条
+     */
+    private Integer pageSize = 20;
+
+    /**
+     * 条件列表（已废弃）
+     */
+    private List<ConditionGroup> groups;
+
+    /**
+     * 界面条件列表
+     */
+    private List<SelectConditionGroup> conditionConfig;
+
+    /**
+     * 子对象条件列表
+     */
+    private List<SelectConditionGroup> subConditionConfig;
+
+    /**
+     * 排序字段
+     */
+    private List<OrderField> orderFields;
+
+    /**
+     * 搜索关键字（未启用）
+     */
+    private List<String> searchKeyword;
+
+    public String getTraceId() {
+        return traceId;
+    }
+
+    public void setTraceId(String traceId) {
+        this.traceId = traceId;
+    }
+
+    public String getApiName() {
+        return apiName;
+    }
+
+    public void setApiName(String apiName) {
+        this.apiName = apiName;
+    }
+
+    public String getApiSource() {
+        return apiSource;
+    }
+
+    public void setApiSource(String apiSource) {
+        this.apiSource = apiSource;
+    }
+
+    public Integer getPage() {
+        return page;
+    }
+
+    public void setPage(Integer page) {
+        this.page = page;
+    }
+
+    public Integer getPageSize() {
+        return pageSize;
+    }
+
+    public void setPageSize(Integer pageSize) {
+        // 限制最大 5000
+        if (pageSize != null && pageSize > 5000) {
+            pageSize = 5000;
+        }
+        this.pageSize = pageSize;
+    }
+
+    public List<ConditionGroup> getGroups() {
+        return groups;
+    }
+
+    public void setGroups(List<ConditionGroup> groups) {
+        this.groups = groups;
+    }
+
+    public List<SelectConditionGroup> getConditionConfig() {
+        return conditionConfig;
+    }
+
+    public void setConditionConfig(List<SelectConditionGroup> conditionConfig) {
+        this.conditionConfig = conditionConfig;
+    }
+
+    public List<SelectConditionGroup> getSubConditionConfig() {
+        return subConditionConfig;
+    }
+
+    public void setSubConditionConfig(List<SelectConditionGroup> subConditionConfig) {
+        this.subConditionConfig = subConditionConfig;
+    }
+
+    public List<OrderField> getOrderFields() {
+        return orderFields;
+    }
+
+    public void setOrderFields(List<OrderField> orderFields) {
+        this.orderFields = orderFields;
+    }
+
+    public List<String> getSearchKeyword() {
+        return searchKeyword;
+    }
+
+    public void setSearchKeyword(List<String> searchKeyword) {
+        this.searchKeyword = searchKeyword;
+    }
+}

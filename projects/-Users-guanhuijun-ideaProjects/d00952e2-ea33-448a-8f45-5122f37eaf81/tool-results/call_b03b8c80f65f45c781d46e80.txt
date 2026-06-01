@@ -1,0 +1,252 @@
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-35-import java.util.stream.Collectors;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-36-import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nSysItemHolder;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-37-import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.MessageCode;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-38-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-39-@Service("OpportunityProductParticularSolrService")
+dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java:40:public class OpportunityProductParticularSolrServiceImpl implements OpportunityProductParticularSolrService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-41-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-42-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-43-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-44-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularSolrServiceImpl.java-45-    private SolrProcessService solrProcessService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-25-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-26-import java.util.Date;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-27-import java.util.List;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-28-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-29-@Service("OpportunityProductParticularDataService")
+dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java:30:public class OpportunityProductParticularDataServiceImpl implements OpportunityProductParticularDataService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-31-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-32-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-33-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-34-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/opportunity/service/impl/OpportunityProductParticularDataServiceImpl.java-35-    private CorpOpportunityProductParticularService corpOpportunityProductParticularService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-35- * @author：lty
+dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-36- * @desctiption:
+dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-37- * @createtime: 2020-05-07
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-38- **/
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-39-@Service("QuotationProductParticularSolrService")
+dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java:40:public class QuotationProductParticularSolrServiceImpl implements QuotationProductParticularSolrService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-41-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-42-    private static Logger logger = LoggerFactory.getLogger(QuotationProductParticularSolrServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-43-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-44-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularSolrServiceImpl.java-45-    private SolrProcessService solrProcessService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-47-import java.util.concurrent.atomic.AtomicReference;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-48-import java.util.stream.Collectors;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-49-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-50-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-51-@Service("QuotationProductParticularDataService")
+dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java:52:public class QuotationProductParticularDataServiceImpl implements QuotationProductParticularDataService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-53-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-54-    private static Logger logger = LoggerFactory.getLogger(QuotationProductParticularDataServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-55-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-56-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-opportunity-data/src/main/java/com/raycloud/yc/eco/ding/app/quotation/service/impl/QuotationProductParticularDataServiceImpl.java-57-    private CorpQuotationProductParticularService corpQuotationProductParticularService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-23- * @author jia ting shuai
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-24- * @email xunmu.jts@raycloud.com
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-25- * @date: 2020/12/29
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-26- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-27-@Service
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java:28:public class CorpAssemblingProductParticularServiceImpl implements CorpAssemblingProductParticularService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-29-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-30-    private static final Logger logger = LoggerFactory.getLogger(CorpAssemblingProductParticularServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-31-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-32-    @Resource
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularServiceImpl.java-33-    private CorpAssemblingProductParticularDao corpAssemblingProductParticularDao;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-19- * @author jia ting shuai
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-20- * @email xunmu.jts@raycloud.com
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-21- * @date: 2020/12/30
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-22- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-23-@Service
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java:24:public class CorpBomProductParticularPGServiceImpl implements CorpBomProductParticularPGService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-25-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-26-    private final Logger logger = LoggerFactory.getLogger(CorpBomProductParticularPGServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-27-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-28-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularPGServiceImpl.java-29-    private CorpBomProductParticularPGDao corpBomProductParticularPGDao;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-18- * @author jia ting shuai
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-19- * @email xunmu.jts@raycloud.com
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-20- * @date: 2020/12/30
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-21- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-22-@Service
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java:23:public class CorpAssemblingProductParticularPGServiceImpl implements CorpAssemblingProductParticularPGService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-24-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-25-    private final Logger logger = LoggerFactory.getLogger(CorpAssemblingProductParticularPGServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-26-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-27-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpAssemblingProductParticularPGServiceImpl.java-28-    private CorpAssemblingProductParticularPGDao corpAssemblingProductParticularPGDao;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-33-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-34-import java.util.*;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-35-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-36-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-37-@Service("ProductParticularEventMessageService")
+dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java:38:public class ProductParticularEventMessageServiceImpl implements ProductParticularEventMessageService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-39-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-40-    private static Logger logger = LoggerFactory.getLogger("EVENT_CENTER");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-41-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-42-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventMessageServiceImpl.java-43-    private CommonProcessService commonProcessService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-17- * @author sanleng.mh
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-18- * @date 2020-08-12
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-19- * <p>description:</p>
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-20- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-21-@Service("CorpRequisitionProductParticularPGServiceImpl")
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java:22:public class CorpRequisitionProductParticularPGServiceImpl implements CorpRequisitionProductParticularPGService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-23-    private static Logger logger = LoggerFactory.getLogger(CorpRequisitionProductParticularPGServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-24-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-25-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-26-    private CorpRequisitionProductParticularPGDao corpRequisitionProductParticularPGDao;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularPGServiceImpl.java-27-
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-19-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-20-import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-21-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-22-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-23-@Service("ProductParticularEventService")
+dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java:24:public class ProductParticularEventServiceImpl implements ProductParticularEventService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-25-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-26-    private static Logger logger = LoggerFactory.getLogger("EVENT_CENTER");
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-27-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-28-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/event/service/impl/ProductParticularEventServiceImpl.java-29-    private ProductParticularEventMessageService productParticularEventMessageService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-26- * @author hutao.hhs
+dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-27- * @since 2021/6/10 10:06
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-28- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-29-@Slf4j
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-30-@Service
+dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java:31:public class ProductParticularUnityDataPermissionCheckStrategyService extends AbsUnifyDataPermissionCheckStrategyService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-32-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-33-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-34-    private CorpProductParticularService corpProductParticularService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-35-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/permission/ProductParticularUnityDataPermissionCheckStrategyService.java-36-    @Override
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-20- * @author sanleng.mh
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-21- * @date 2020-08-10
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-22- * <p>description:</p>
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-23- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-24-@Service("CorpRequisitionProductParticularService")
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java:25:public class CorpRequisitionProductParticularServiceImpl implements CorpRequisitionProductParticularService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-26-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-27-    private static Logger logger = LoggerFactory.getLogger(CorpRequisitionProductParticularServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-28-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-29-    @Resource
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpRequisitionProductParticularServiceImpl.java-30-    private CorpRequisitionProductParticularDao corpRequisitionProductParticularDao;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-72-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-73-/**
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-74- * @author 干海杰
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-75- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-76-@Service("ProductParticularExportService")
+dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java:77:public class ProductParticularExportServiceImpl implements ProductParticularExportService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-78-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-79-    private static Logger logger = LoggerFactory.getLogger(ProductParticularExportServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-80-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-81-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularExportServiceImpl.java-82-    private BusinessDeployLayoutExcelService businessDeployLayoutExcelService;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-23- * @author jia ting shuai
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-24- * @email xunmu.jts@raycloud.com
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-25- * @date: 2020/12/29
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-26- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-27-@Service
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java:28:public class CorpBomProductParticularServiceImpl implements CorpBomProductParticularService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-29-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-30-    private static final Logger logger = LoggerFactory.getLogger(CorpBomProductParticularServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-31-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-32-    @Resource
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/service/impl/CorpBomProductParticularServiceImpl.java-33-    private CorpBomProductParticularDao corpBomProductParticularDao;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-24-import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.MessageCode;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-25-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-26-import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-27-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-28-@Service("ProductParticularCheckService")
+dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java:29:public class ProductParticularCheckServiceImpl implements ProductParticularCheckService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-30-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-31-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-32-    private StockRecordDataService stockRecordDataService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-33-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularCheckServiceImpl.java-34-    @Autowired
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-123-/**
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-124- * @author 干海杰
+dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-125- * @create 2019-10-24 下午3:21
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-126- */
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-127-@Service("ProductParticularProcessService")
+dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java:128:public class ProductParticularProcessServiceImpl implements ProductParticularProcessService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-129-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-130-    private static Logger logger = LoggerFactory.getLogger(ProductParticularProcessServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-131-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-132-    @Value("${web.env}")
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-complex/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/ProductParticularProcessServiceImpl.java-133-    private String webEvn;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-17-import java.util.Date;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-18-import java.util.List;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-19-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-20-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-21-@Service("CorpProductParticularService")
+dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java:22:public class CorpProductParticularServiceImpl implements CorpProductParticularService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-23-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-24-    private static Logger logger = LoggerFactory.getLogger(CorpProductParticularServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-25-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-26-    @Resource
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularServiceImpl.java-27-    private CorpProductParticularDao corpProductParticularDao;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-13-import java.sql.SQLException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-14-import java.util.List;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-15-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-16-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-17-@Service("CorpProductParticularPGService")
+dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java:18:public class CorpProductParticularPGServiceImpl implements CorpProductParticularPGService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-19-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-20-    private static Logger logger = LoggerFactory.getLogger(CorpProductParticularPGServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-21-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-22-    @Resource
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-product-service/src/main/java/com/raycloud/yc/eco/ding/app/product/service/impl/CorpProductParticularPGServiceImpl.java-23-    private CorpProductParticularPGDao corpProductParticularPGDao;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-35-import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.MessageCode;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-36-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-37-import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nParameterException;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-38-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-39-@Service
+dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java:40:public class RequisitionProductParticularPassCheckService extends AbsDeployObjectPassCheckService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-41-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-42-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-43-    private RequisitionProductParticularDataService requisitionProductParticularDataService;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-44-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-data/src/main/java/com/raycloud/yc/eco/ding/app/warehouse/check/impl/RequisitionProductParticularPassCheckService.java-45-    @Autowired
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-12-import org.springframework.stereotype.Service;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-13-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-14-import java.util.List;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-15-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-16-@Service("CorpPurchaseReturnOrderProductParticularPGService")
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java:17:public class CorpPurchaseReturnOrderProductParticularPGServiceImpl implements CorpPurchaseReturnOrderProductParticularPGService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-18-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-19-    private static Logger logger = LoggerFactory.getLogger(CorpPurchaseReturnOrderProductParticularPGServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-20-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-21-    @Autowired
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/purchasereturnorder/service/impl/CorpPurchaseReturnOrderProductParticularPGServiceImpl.java-22-    private CorpPurchaseReturnOrderProductParticularPGDao corpPurchaseReturnOrderProductParticularPGDao;
+--
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-18-import java.util.List;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-19-import java.util.Map;
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-20-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-21-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-22-@Service("CorpSupplierProductParticularService")
+dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java:23:public class CorpSupplierProductParticularServiceImpl implements CorpSupplierProductParticularService {
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-24-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-25-    private static Logger logger = LoggerFactory.getLogger(CorpSupplierProductParticularServiceImpl.class);
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-26-
+/Users/guanhuijun/ideaProjects/dingcrm-parents/app-warehouse-service/src/main/java/com/raycloud/yc/eco/ding/app/supplier/service/impl/CorpSupplierProductParticularServiceImpl.java-27-    @Resource
+
+[Showing results with pagination = limit: 250]

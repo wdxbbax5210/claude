@@ -1,0 +1,39 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.SaleFunnelData;
+import io.swagger.annotations.ApiModel;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 销售漏斗
+ *
+ * @author jia ting shuai
+ * @email xunmu.jts@raycloud.com
+ * @date: 2020/7/22
+ */
+@Setter
+@Getter
+@ApiModel("销售漏斗统计")
+public class SaleFunnelStatisticsVO extends HomeStatisticsVO {
+
+    /** 各个阶段数据汇总列表 */
+    private List<SaleFunnelData> saleOpportunityList;
+
+    /** 到期机会数 */
+    private Integer expiredOpportunityCount;
+
+    /** 到期机会金额 */
+    private BigDecimal expiredOpportunityAmount;
+
+    /** 赢单转化率 */
+    private BigDecimal winConversionRate;
+
+    @Override
+    public String toString() {
+        return "SaleFunnelStatisticsVO{" + "saleOpportunityList=" + saleOpportunityList + ", expiredOpportunityCount=" + expiredOpportunityCount + ", expiredOpportunityAmount=" + expiredOpportunityAmount + ", winConversionRate=" + winConversionRate + '}';
+    }
+}

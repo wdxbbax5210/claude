@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpAccountingDimension">
+
+    <resultMap id="corpAccountingDimension" type="CorpAccountingDimension"
+               extends="BusinessDeployBase.businessDeployBasePojo">
+        <result property="dimensionName" column="dimension_name"/>
+        <result property="initStatus" column="init_status"/>
+        <result property="receivableInitStatus" column="receivable_init_status"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="permissionType" column="permission_type"/>
+        <result property="permissionUserId" column="permission_user_id"/>
+        <result property="permissionDeptId" column="permission_dept_id"/>
+        <result property="accountsReceivable" column="accounts_receivable"/>
+    </resultMap>
+
+    <resultMap id="corpAccountingDimensionSO" type="CorpAccountingDimensionSO" extends="corpAccountingDimension">
+        <result property="warehouseName" column="warehouse_name"/>
+    </resultMap>
+
+    <sql id="table_name">corp_accounting_dimension_${tableId}</sql>
+
+    <sql id="base_col">
+        <include refid="BusinessDeployBase.common_col"/>,
+        dimension_name,init_status,receivable_init_status,warehouse_id,
+        permission_type,permission_user_id,permission_dept_id,accounts_receivable
+    </sql>
+
+    <sql id="base_select">
+        SELECT
+        <include refid="base_col"/>
+        FROM
+        <include refid="table_name"/>
+    </sql>
+
+    <!-- 根据主键查询 -->
+    <select id="querySingleBeanByKey" resultMap="corpAccountingDimension" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE corp_id=#{corpId} AND id=#{id}
+    </select>
+
+    <!-- 根据主键批量查询 -->
+    <select id="querySingleBeanByKeys" resultMap="corpAccountingDimension" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE id IN
+        <foreach collection="ids" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        AND corp_id = #{corpId}
+    </select>
+
+    <!-- 根据主键删除 -->
+    <delete id="deleteSingleBeanByKey" parameterType="hashMap">
+        DELETE FROM
+        <include refid="table_name"/>
+        WHERE corp_id=#{corpId} AND id=#{id}
+    </delete>
+
+    <!-- 根据主键批量删除 -->
+    <delete id="deleteSingleBeanByKeys" parameterType="hashMap">
+        DELETE FROM
+        <include refid="table_name"/>
+        WHERE id IN
+        <foreach collection="ids" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        AND corp_id = #{corpId}
+    </delete>
+
+    <!-- 根据企业删除 -->
+    <delete id="deleteSingleBeanByCorpId" parameterType="hashMap">
+        DELETE FROM <include refid="table_name"/> WHERE corp_id=#{corpId}
+    </delete>
+
+    <!-- 根据主键更新 -->
+    <update id="updateSingleBeanByKey" parameterType="CorpAccountingDimension">
+        UPDATE
+        <include refid="table_name"/>
+        <trim prefix="SET" prefixOverrides=",">
+            <include refid="BusinessDeployBase.update_trim"/>
+            <if test="dimensionName != null">,
+                dimension_name = #{dimensionName}
+            </if>
+            <if test="initStatus != null">,
+                init_status = #{initStatus}
+            </if>
+            <if test="receivableInitStatus != null">,
+                receivable_init_status = #{receivableInitStatus}
+            </if>
+            <if test="warehouseId != null">,
+                warehouse_id = #{warehouseId}
+            </if>
+            <if test="permissionType != null">,
+                permission_type = #{permissionType}
+            </if>
+            <if test="permissionUserId != null">,
+                permission_user_id = #{permissionUserId}
+            </if>
+            <if test="permissionDeptId != null">,
+                permission_dept_id = #{permissionDeptId}
+            </if>
+            <if test="accountsReceivable != null">,
+                accounts_receivable = #{accountsReceivable}
+            </if>
+        </trim>
+        WHERE corp_id=#{corpId} AND id=#{id}
+    </update>
+
+    <!-- 分页查询 -->
+    <select id="querySingleBeanListWithPage" parameterType="hashMap" resultMap="corpAccountingDimension">
+        <include refid="base_select"/>
+        <include refid="BusinessDeployCommon.where_base"/>
+        <include refid="BusinessDeployCommon.order_base"/>
+        <include refid="BusinessDeployCommon.limit"/>
+    </select>
+
+    <select id="querySingleBeanListCount" parameterType="hashMap" resultType="int">
+        SELECT count(1) FROM
+        <include refid="table_name"/>
+        <include refid="BusinessDeployCommon.where_base"/>
+    </select>
+
+    <select id="querySingleBeanList" parameterType="hashMap" resultMap="corpAccountingDimension">
+        <include refid="base_select"/>
+        <include refid="BusinessDeployCommon.where_base"/>
+        <include refid="BusinessDeployCommon.order_base"/>
+    </select>
+
+    <!-- 插入 -->
+    <insert id="insertSingleBean" parameterType="CorpAccountingDimension" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO
+        <include refid="table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <include refid="BusinessDeployBase.insert_before_trim"/>
+            <if test="dimensionName != null">,
+                dimension_name
+            </if>
+            <if test="initStatus != null">,
+                init_status
+            </if>
+            <if test="receivableInitStatus != null">,
+                receivable_init_status
+            </if>
+            <if test="warehouseId != null">,
+                warehouse_id
+            </if>
+            <if test="permissionType != null">,
+                permission_type
+            </if>
+            <if test="permissionUserId != null">,
+                permission_user_id
+            </if>
+            <if test="permissionDeptId != null">,
+                permission_dept_id
+            </if>
+            <if test="accountsReceivable != null">,
+                accounts_receivable
+            </if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <include refid="BusinessDeployBase.insert_after_trim"/>
+            <if test="dimensionName != null">,
+                #{dimensionName}
+            </if>
+            <if test="initStatus != null">,
+                #{initStatus}
+            </if>
+            <if test="receivableInitStatus != null">,
+                #{receivableInitStatus}
+            </if>
+            <if test="warehouseId != null">,
+                #{warehouseId}
+            </if>
+            <if test="permissionType != null">,
+                #{permissionType}
+            </if>
+            <if test="permissionUserId != null">,
+                #{permissionUserId}
+            </if>
+            <if test="permissionDeptId != null">,
+                #{permissionDeptId}
+            </if>
+            <if test="accountsReceivable != null">,
+                #{accountsReceivable}
+            </if>
+        </trim>
+        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+    </insert>
+</mapper>

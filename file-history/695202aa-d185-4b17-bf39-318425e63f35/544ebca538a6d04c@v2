@@ -1,0 +1,935 @@
+# MCP API Key 管理增强实现计划
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 为 MCP API Key 管理系统增加企业级 MCP 开关和列表分页查询能力
+
+**Architecture:** 在现有 McpApiKeyController 中新增 switch 相关接口和增强 list 接口。data-engine 层新增 McpApiSwitch 实体/DAO/Service，dingcrm-mcpapi 层新增请求类、修改 Controller/Service/Interceptor。
+
+**Tech Stack:** Spring Boot, MyBatis, Memcached (xmemcached), Swagger
+
+---
+
+## 文件结构
+
+### data-engine 项目（`/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-dao/`）
+
+| 操作 | 文件 |
+|------|------|
+| 新增 | `src/main/java/com/raycloud/yc/eco/ding/app/mcp/pojo/McpApiSwitch.java` |
+| 新增 | `src/main/java/com/raycloud/yc/eco/ding/app/mcp/query/McpApiSwitchQuery.java` |
+| 新增 | `src/main/java/com/raycloud/yc/eco/ding/app/mcp/dao/McpApiSwitchDao.java` |
+| 新增 | `src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/McpApiSwitchService.java` |
+| 新增 | `src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/impl/McpApiSwitchServiceImpl.java` |
+| 新增 | `src/main/resources/mappers/mcp/mcp_api_switch-sqlmap.xml` |
+
+### dingcrm-mcpapi 项目（`/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-mcpapi/`）
+
+| 操作 | 文件 |
+|------|------|
+| 新增 | `src/main/java/com/raycloud/yc/eco/ding/mcp/web/model/request/McpApiKeyListReq.java` |
+| 修改 | `src/main/java/com/raycloud/yc/eco/ding/mcp/web/service/McpApiKeyMcpService.java` |
+| 修改 | `src/main/java/com/raycloud/yc/eco/ding/mcp/web/service/impl/McpApiKeyMcpServiceImpl.java` |
+| 修改 | `src/main/java/com/raycloud/yc/eco/ding/mcp/web/controller/McpApiKeyController.java` |
+| 修改 | `src/main/java/com/raycloud/yc/eco/ding/mcp/api/common/McpIdentityInterceptor.java` |
+
+---
+
+### Task 1: data-engine — 新增 McpApiSwitch 实体
+
+**Files:**
+- Create: `/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/pojo/McpApiSwitch.java`
+
+- [ ] **Step 1: 创建 McpApiSwitch 实体类**
+
+参照 `McpApiKey.java` 的结构，创建 `McpApiSwitch.java`：
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.pojo;
+
+import com.raycloud.ding.commons.model.pojo.BasePojo;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.Date;
+
+/**
+ * MCP 企业开关表
+ */
+@ApiModel
+@Data
+@EqualsAndHashCode(callSuper = false)
+public class McpApiSwitch extends BasePojo {
+
+    @ApiModelProperty(value = "序列化ID", hidden = true)
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "主键ID")
+    private Long id;
+
+    @ApiModelProperty(value = "企业ID")
+    private String corpId;
+
+    @ApiModelProperty(value = "开关状态：1-开启，0-关闭")
+    private Integer status;
+
+    @ApiModelProperty(value = "创建人ID")
+    private String creatorId;
+
+    @ApiModelProperty(value = "创建时间")
+    private Date created;
+
+    @ApiModelProperty(value = "最后修改人ID")
+    private String changerId;
+
+    @ApiModelProperty(value = "修改时间")
+    private Date modified;
+}
+```
+
+- [ ] **Step 2: 验证编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-data-engine && mvn compile -pl data-engine-dao -q`
+Expected: BUILD SUCCESS
+
+---
+
+### Task 2: data-engine — 新增 McpApiSwitchQuery 查询类
+
+**Files:**
+- Create: `/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/query/McpApiSwitchQuery.java`
+
+- [ ] **Step 1: 创建 McpApiSwitchQuery 查询类**
+
+参照 `McpApiKeyQuery.java` 的结构：
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.query;
+
+import com.raycloud.ding.commons.model.enums.SortDirection;
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.ding.commons.model.query.BaseQuery;
+
+import java.util.Map;
+
+/**
+ * MCP 企业开关查询类
+ */
+public class McpApiSwitchQuery extends BaseQuery {
+
+    private String corpId;
+
+    public String getCorpId() {
+        return corpId;
+    }
+
+    public McpApiSwitchQuery setCorpId(String corpId) {
+        this.corpId = corpId;
+        this.params.put("corpId", corpId);
+        return this;
+    }
+
+    private Integer status;
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public McpApiSwitchQuery setStatus(Integer status) {
+        this.status = status;
+        this.params.put("status", status);
+        return this;
+    }
+
+    public McpApiSwitchQuery orderbyId(boolean isAsc) {
+        orderFields.add(new OrderField("id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiSwitchQuery orderbyCorpId(boolean isAsc) {
+        orderFields.add(new OrderField("corp_id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiSwitchQuery orderbyStatus(boolean isAsc) {
+        orderFields.add(new OrderField("status", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    @Override
+    public Map<String, String> getFieldSet() {
+        super.getFieldSet();
+        fieldMap.put("id", "id");
+        fieldMap.put("corp_id", "corpId");
+        fieldMap.put("status", "status");
+        fieldMap.put("creator_id", "creatorId");
+        fieldMap.put("created", "created");
+        fieldMap.put("changer_id", "changerId");
+        fieldMap.put("modified", "modified");
+        return fieldMap;
+    }
+}
+```
+
+- [ ] **Step 2: 验证编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-data-engine && mvn compile -pl data-engine-dao -q`
+Expected: BUILD SUCCESS
+
+---
+
+### Task 3: data-engine — 新增 MyBatis SQL Mapper
+
+**Files:**
+- Create: `/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-dao/src/main/resources/mappers/mcp/mcp_api_switch-sqlmap.xml`
+
+- [ ] **Step 1: 创建 mcp_api_switch-sqlmap.xml**
+
+参照 `mcp_api_key-sqlmap.xml` 的结构：
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="McpApiSwitch">
+
+    <resultMap id="mcpApiSwitch" type="McpApiSwitch">
+        <result property="id" column="id"/>
+        <result property="corpId" column="corp_id"/>
+        <result property="status" column="status"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="created" column="created"/>
+        <result property="changerId" column="changer_id"/>
+        <result property="modified" column="modified"/>
+    </resultMap>
+
+    <sql id="base_col"> id,corp_id,status,creator_id,created,changer_id,modified </sql>
+
+    <sql id="base_select">
+        SELECT
+        <include refid="base_col"/>
+        FROM mcp_api_switch
+    </sql>
+
+    <sql id="where">
+        <where>
+            <if test="corpId != null">
+                AND corp_id=#{corpId}
+            </if>
+            <if test="status != null">
+                AND status=#{status}
+            </if>
+            <if test="id != null">
+                AND id=#{id}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="order">
+        <if test="orderFields != null">
+            <trim prefix=" ORDER BY ">
+                <foreach collection="orderFields" item="item" separator="," close="" open="">
+                    <if test="item != null and item.fieldName == 'id'.toString()">id</if>
+                    <if test="item != null and item.fieldName == 'corp_id'.toString()">corp_id</if>
+                    <if test="item != null and item.fieldName == 'status'.toString()">status</if>
+                    <if test="item != null and item.fieldName == 'created'.toString()">created</if>
+                    <if test="item != null and item.fieldName == 'modified'.toString()">modified</if>
+                    <if test="item != null and item.order.key == 'ASC'.toString()">ASC</if>
+                    <if test="item != null and item.order.key == 'asc'.toString()">asc</if>
+                    <if test="item != null and item.order.key == 'DESC'.toString()">DESC</if>
+                    <if test="item != null and item.order.key == 'desc'.toString()">desc</if>
+                </foreach>
+            </trim>
+        </if>
+    </sql>
+
+    <!-- 根据企业ID查询 -->
+    <select id="getMcpApiSwitchByCorpId" resultMap="mcpApiSwitch" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE corp_id=#{corpId}
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insertMcpApiSwitch" parameterType="McpApiSwitch" keyProperty="id" keyColumn="id" useGeneratedKeys="true">
+        INSERT INTO mcp_api_switch
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="corpId != null">,corp_id</if>
+            <if test="status != null">,status</if>
+            <if test="creatorId != null">,creator_id</if>
+            <if test="created != null">,created</if>
+            <if test="changerId != null">,changer_id</if>
+            <if test="modified != null">,modified</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="corpId != null">,#{corpId}</if>
+            <if test="status != null">,#{status}</if>
+            <if test="creatorId != null">,#{creatorId}</if>
+            <if test="created != null">,#{created}</if>
+            <if test="changerId != null">,#{changerId}</if>
+            <if test="modified != null">,#{modified}</if>
+        </trim>
+    </insert>
+
+    <!-- 更新状态 -->
+    <update id="updateMcpApiSwitchStatus" parameterType="hashMap">
+        UPDATE mcp_api_switch
+        SET status=#{status}, changer_id=#{changerId}, modified=NOW()
+        WHERE corp_id=#{corpId}
+    </update>
+
+</mapper>
+```
+
+---
+
+### Task 4: data-engine — 新增 McpApiSwitchDao
+
+**Files:**
+- Create: `/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/dao/McpApiSwitchDao.java`
+
+- [ ] **Step 1: 创建 McpApiSwitchDao**
+
+参照 `McpApiKeyDao.java` 的结构：
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.dao;
+
+import com.google.common.collect.Maps;
+import com.raycloud.yc.eco.ding.app.com.common.dao.adapter.SqlSessionMapClient;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ * MCP 企业开关 DAO
+ */
+@Repository
+public class McpApiSwitchDao {
+
+    private static Logger logger = LoggerFactory.getLogger(McpApiSwitchDao.class);
+
+    @Autowired
+    private SqlSessionMapClient sqlSessionMapClient;
+
+    /**
+     * 根据企业ID查询开关
+     */
+    public McpApiSwitch getMcpApiSwitchByCorpId(String corpId) throws SQLException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        return sqlSessionMapClient.queryForObject("McpApiSwitch.getMcpApiSwitchByCorpId", params);
+    }
+
+    /**
+     * 新增开关记录
+     */
+    public Long addMcpApiSwitch(McpApiSwitch record) throws SQLException {
+        int insert = sqlSessionMapClient.insert("McpApiSwitch.insertMcpApiSwitch", record);
+        if (insert > 0) {
+            return record.getId();
+        }
+        return -1L;
+    }
+
+    /**
+     * 更新开关状态
+     */
+    public Integer updateMcpApiSwitchStatus(String corpId, Integer status, String changerId) throws SQLException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("status", status);
+        params.put("changerId", changerId);
+        return sqlSessionMapClient.update("McpApiSwitch.updateMcpApiSwitchStatus", params);
+    }
+}
+```
+
+- [ ] **Step 2: 验证编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-data-engine && mvn compile -pl data-engine-dao -q`
+Expected: BUILD SUCCESS
+
+---
+
+### Task 5: data-engine — 新增 McpApiSwitchService 接口和实现
+
+**Files:**
+- Create: `/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/McpApiSwitchService.java`
+- Create: `/Users/guanhuijun/ideaProjects/ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/impl/McpApiSwitchServiceImpl.java`
+
+- [ ] **Step 1: 创建 McpApiSwitchService 接口**
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.service;
+
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+
+/**
+ * MCP 企业开关 Service 接口
+ */
+public interface McpApiSwitchService {
+
+    /**
+     * 根据企业ID查询开关
+     */
+    McpApiSwitch getMcpApiSwitchByCorpId(String corpId);
+
+    /**
+     * 新增开关记录
+     */
+    Long addMcpApiSwitch(McpApiSwitch record);
+
+    /**
+     * 更新开关状态
+     */
+    Integer updateMcpApiSwitchStatus(String corpId, Integer status, String changerId);
+}
+```
+
+- [ ] **Step 2: 创建 McpApiSwitchServiceImpl 实现类**
+
+参照 `McpApiKeyServiceImpl.java` 的异常处理模式：
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.service.impl;
+
+import com.raycloud.yc.eco.ding.app.mcp.dao.McpApiSwitchDao;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiSwitchService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.Date;
+import java.util.Objects;
+
+/**
+ * MCP 企业开关 Service 实现类
+ */
+@Service("McpApiSwitchService")
+public class McpApiSwitchServiceImpl implements McpApiSwitchService {
+
+    private static Logger logger = LoggerFactory.getLogger(McpApiSwitchServiceImpl.class);
+
+    @Resource
+    private McpApiSwitchDao mcpApiSwitchDao;
+
+    @Override
+    public McpApiSwitch getMcpApiSwitchByCorpId(String corpId) {
+        try {
+            return mcpApiSwitchDao.getMcpApiSwitchByCorpId(corpId);
+        } catch (SQLException e) {
+            logger.error("dao getMcpApiSwitchByCorpId error: " + e.getMessage(), e);
+        }
+        return null;
+    }
+
+    @Override
+    public Long addMcpApiSwitch(McpApiSwitch record) {
+        try {
+            if (Objects.isNull(record.getStatus())) {
+                record.setStatus(1);
+            }
+            if (Objects.isNull(record.getCreated())) {
+                record.setCreated(new Date());
+            }
+            if (Objects.isNull(record.getModified())) {
+                record.setModified(new Date());
+            }
+            return mcpApiSwitchDao.addMcpApiSwitch(record);
+        } catch (SQLException e) {
+            logger.error("dao addMcpApiSwitch error: " + e.getMessage(), e);
+        }
+        return -1L;
+    }
+
+    @Override
+    public Integer updateMcpApiSwitchStatus(String corpId, Integer status, String changerId) {
+        try {
+            return mcpApiSwitchDao.updateMcpApiSwitchStatus(corpId, status, changerId);
+        } catch (SQLException e) {
+            logger.error("dao updateMcpApiSwitchStatus error: " + e.getMessage(), e);
+        }
+        return -1;
+    }
+}
+```
+
+- [ ] **Step 3: 验证 data-engine-dao 完整编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-data-engine && mvn compile -pl data-engine-dao -q`
+Expected: BUILD SUCCESS
+
+- [ ] **Step 4: 安装 data-engine-dao 到本地仓库**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-data-engine && mvn install -pl data-engine-dao -DskipTests -q`
+Expected: BUILD SUCCESS
+
+---
+
+### Task 6: dingcrm-mcpapi — 新增 McpApiKeyListReq 请求类
+
+**Files:**
+- Create: `/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/web/model/request/McpApiKeyListReq.java`
+
+- [ ] **Step 1: 创建 McpApiKeyListReq**
+
+继承 `BaseParams`（自带 page/pageSize），增加 status 字段：
+
+```java
+package com.raycloud.yc.eco.ding.mcp.web.model.request;
+
+import com.raycloud.yc.eco.ding.mcp.tool.common.request.BaseParams;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * MCP API Key 列表查询请求参数
+ */
+@Getter
+@Setter
+@ApiModel
+public class McpApiKeyListReq extends BaseParams {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "API Key 状态筛选：1=启用，0=禁用")
+    private Integer status;
+}
+```
+
+- [ ] **Step 2: 验证编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-openapi-platform && mvn compile -pl dingcrm-mcpapi -q`
+Expected: BUILD SUCCESS
+
+---
+
+### Task 7: dingcrm-mcpapi — 修改 McpApiKeyMcpService 接口
+
+**Files:**
+- Modify: `/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/web/service/McpApiKeyMcpService.java`
+
+- [ ] **Step 1: 新增 switch 和分页列表方法**
+
+在接口中新增以下方法（保留原有方法不变）：
+
+```java
+/**
+ * 查询企业 MCP 开关状态
+ * 不存在时自动创建，默认开启
+ *
+ * @param userInfo 企业用户信息
+ * @return 开关信息
+ */
+McpApiSwitch getSwitchStatus(CorpUserInfo userInfo);
+
+/**
+ * 开启企业 MCP 功能
+ *
+ * @param userInfo 企业用户信息
+ */
+void enableSwitch(CorpUserInfo userInfo);
+
+/**
+ * 关闭企业 MCP 功能
+ *
+ * @param userInfo 企业用户信息
+ */
+void disableSwitch(CorpUserInfo userInfo);
+
+/**
+ * 分页查询企业内 API Key 列表（包含用户名称）
+ *
+ * @param userInfo 企业用户信息
+ * @param request  列表查询参数（status/page/pageSize）
+ * @return 分页结果
+ */
+Result<McpApiKeyVO> listWithPage(CorpUserInfo userInfo, McpApiKeyListReq request);
+```
+
+需要新增的 import：
+```java
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import com.raycloud.yc.eco.ding.mcp.web.model.request.McpApiKeyListReq;
+```
+
+- [ ] **Step 2: 验证编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-openapi-platform && mvn compile -pl dingcrm-mcpapi -q`
+Expected: 编译失败（impl 未实现新方法），这是预期的
+
+---
+
+### Task 8: dingcrm-mcpapi — 修改 McpApiKeyMcpServiceImpl 实现
+
+**Files:**
+- Modify: `/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/web/service/impl/McpApiKeyMcpServiceImpl.java`
+
+- [ ] **Step 1: 新增注入 McpApiSwitchService 和 DingOcsCacheService**
+
+在类中新增字段注入：
+
+```java
+@Autowired
+private McpApiSwitchService mcpApiSwitchService;
+
+@Autowired
+private DingOcsCacheService cacheService;
+```
+
+需要新增的 import：
+```java
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import com.raycloud.yc.eco.ding.app.mcp.query.McpApiKeyQuery;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiSwitchService;
+import com.raycloud.yc.eco.ding.app.com.common.cache.impl.DingOcsCacheService;
+import com.raycloud.yc.eco.ding.mcp.web.model.request.McpApiKeyListReq;
+import org.apache.commons.lang3.StringUtils;
+```
+
+- [ ] **Step 2: 实现 getSwitchStatus 方法**
+
+```java
+@Override
+public McpApiSwitch getSwitchStatus(CorpUserInfo userInfo) {
+    // 企业 ID
+    String corpId = userInfo.getCorpId();
+    // 查询现有开关
+    McpApiSwitch switchRecord = mcpApiSwitchService.getMcpApiSwitchByCorpId(corpId);
+    // 不存在时自动创建
+    if (Objects.isNull(switchRecord)) {
+        // 当前时间
+        Date now = new Date();
+        // 创建新记录
+        switchRecord = new McpApiSwitch();
+        // 设置企业 ID
+        switchRecord.setCorpId(corpId);
+        // 默认开启
+        switchRecord.setStatus(1);
+        // 设置创建人
+        switchRecord.setCreatorId(userInfo.getUserId());
+        // 设置创建时间
+        switchRecord.setCreated(now);
+        // 设置修改人
+        switchRecord.setChangerId(userInfo.getUserId());
+        // 设置修改时间
+        switchRecord.setModified(now);
+        // 新增记录
+        mcpApiSwitchService.addMcpApiSwitch(switchRecord);
+    }
+    // 返回开关信息
+    return switchRecord;
+}
+```
+
+- [ ] **Step 3: 实现 enableSwitch 和 disableSwitch 方法**
+
+```java
+@Override
+public void enableSwitch(CorpUserInfo userInfo) {
+    // 企业 ID
+    String corpId = userInfo.getCorpId();
+    // 更新状态为开启
+    mcpApiSwitchService.updateMcpApiSwitchStatus(corpId, 1, userInfo.getUserId());
+    // 清除缓存
+    clearSwitchCache(corpId);
+}
+
+@Override
+public void disableSwitch(CorpUserInfo userInfo) {
+    // 企业 ID
+    String corpId = userInfo.getCorpId();
+    // 更新状态为关闭
+    mcpApiSwitchService.updateMcpApiSwitchStatus(corpId, 0, userInfo.getUserId());
+    // 清除缓存
+    clearSwitchCache(corpId);
+}
+```
+
+- [ ] **Step 4: 实现 listWithPage 方法**
+
+```java
+@Override
+public Result<McpApiKeyVO> listWithPage(CorpUserInfo userInfo, McpApiKeyListReq request) {
+    // 企业 ID
+    String corpId = userInfo.getCorpId();
+    // 构造查询条件
+    McpApiKeyQuery query = new McpApiKeyQuery();
+    // 设置企业 ID
+    query.setCorpId(corpId);
+    // 设置状态筛选
+    if (Objects.nonNull(request.getStatus())) {
+        query.setStatus(request.getStatus());
+    }
+    // 设置分页
+    query.setPage(request.getPage());
+    query.setPageSize(request.getPageSize());
+    // 默认按 ID 降序
+    query.orderbyId(false);
+    // 调用分页查询
+    Result<McpApiKey> keyResult = mcpApiKeyService.getMcpApiKeyListWithPage(query);
+    // 构造返回结果
+    Result<McpApiKeyVO> result = new Result<>();
+    // 设置总数
+    result.setCount(keyResult.getCount());
+    // 如果无数据
+    if (keyResult.getCount() <= 0 || CollectionUtils.isEmpty(keyResult.getList())) {
+        // 返回空结果
+        return result;
+    }
+    // 收集所有 userId
+    List<String> userIds = ListUtils.stream(keyResult.getList()).map(McpApiKey::getUserId).distinct().collect(Collectors.toList());
+    // 批量查询用户信息
+    List<CorpUserInfo> userList = commonDataService.querySimpleUserList(corpId, userIds, null, null, null);
+    // 构建 userId -> userName 映射
+    Map<String, String> userNames = ListUtils.stream(userList).collect(Collectors.toMap(CorpUserInfo::getUserId, CorpUserInfo::getUserName, (v1, v2) -> v1));
+    // 转换为 VO 并填充 userName
+    List<McpApiKeyVO> voList = ListUtils.stream(keyResult.getList()).map(key -> {
+        // 创建 VO 对象
+        McpApiKeyVO vo = new McpApiKeyVO();
+        // 复制属性
+        BeanUtils.copyProperties(key, vo);
+        // 设置用户名称
+        vo.setUserName(userNames.get(key.getUserId()));
+        // 返回 VO
+        return vo;
+    }).collect(Collectors.toList());
+    // 设置列表数据
+    result.setList(voList);
+    // 返回分页结果
+    return result;
+}
+```
+
+- [ ] **Step 5: 添加缓存清除辅助方法**
+
+```java
+/**
+ * 缓存 key 前缀
+ */
+private static final String SWITCH_CACHE_PREFIX = "mcp:switch:";
+
+/**
+ * 清除企业开关缓存
+ */
+private void clearSwitchCache(String corpId) {
+    try {
+        cacheService.delete(SWITCH_CACHE_PREFIX + corpId);
+    } catch (Exception e) {
+        logger.error("清除开关缓存失败: corpId={}", corpId, e);
+    }
+}
+```
+
+注意：需要在类中添加 `Logger`，因为 `AbsMcpService` 没有定义 logger：
+```java
+private static final Logger logger = LoggerFactory.getLogger(McpApiKeyMcpServiceImpl.class);
+```
+
+- [ ] **Step 6: 验证编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-openapi-platform && mvn compile -pl dingcrm-mcpapi -q`
+Expected: BUILD SUCCESS
+
+---
+
+### Task 9: dingcrm-mcpapi — 修改 McpApiKeyController
+
+**Files:**
+- Modify: `/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/web/controller/McpApiKeyController.java`
+
+- [ ] **Step 1: 新增 switch 接口和修改 list 接口**
+
+新增 import：
+```java
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import com.raycloud.yc.eco.ding.mcp.web.model.request.McpApiKeyListReq;
+```
+
+修改 `list` 方法（原 `listWithUserInfo`）：
+
+```java
+@ApiOperation(value = "查询 API Key 列表", notes = "查询企业内所有 API Key 列表（支持分页和状态筛选）")
+@PostMapping("/list")
+public ApiResponse<Result<McpApiKeyVO>> list(
+        @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+        @RequestBody(required = false) McpApiKeyListReq request) {
+    // 兼容无请求体的情况
+    if (Objects.isNull(request)) {
+        request = new McpApiKeyListReq();
+    }
+    // 调用 Service 分页查询
+    Result<McpApiKeyVO> result = mcpApiKeyMcpService.listWithPage(userInfo, request);
+    // 返回成功响应
+    return ApiResponse.success(result);
+}
+```
+
+新增 switch 接口：
+
+```java
+@ApiOperation(value = "查询企业 MCP 开关状态", notes = "查询企业 MCP 功能开关状态，不存在则自动创建")
+@PostMapping("/switch/status")
+public ApiResponse<McpApiSwitch> switchStatus(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+    // 调用 Service 查询开关状态
+    McpApiSwitch switchRecord = mcpApiKeyMcpService.getSwitchStatus(userInfo);
+    // 返回成功响应
+    return ApiResponse.success(switchRecord);
+}
+
+@ApiOperation(value = "开启企业 MCP 功能", notes = "开启企业 MCP 功能（管理员接口）")
+@PostMapping("/switch/enable")
+public ApiResponse<Void> switchEnable(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+    // 调用 Service 开启开关
+    mcpApiKeyMcpService.enableSwitch(userInfo);
+    // 返回成功响应
+    return ApiResponse.success(null);
+}
+
+@ApiOperation(value = "关闭企业 MCP 功能", notes = "关闭企业 MCP 功能（管理员接口）")
+@PostMapping("/switch/disable")
+public ApiResponse<Void> switchDisable(@RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+    // 调用 Service 关闭开关
+    mcpApiKeyMcpService.disableSwitch(userInfo);
+    // 返回成功响应
+    return ApiResponse.success(null);
+}
+```
+
+- [ ] **Step 2: 验证编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-openapi-platform && mvn compile -pl dingcrm-mcpapi -q`
+Expected: BUILD SUCCESS
+
+---
+
+### Task 10: dingcrm-mcpapi — 修改 McpIdentityInterceptor 增加开关检查
+
+**Files:**
+- Modify: `/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/api/common/McpIdentityInterceptor.java`
+
+- [ ] **Step 1: 新增注入和 import**
+
+新增 import：
+```java
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiSwitchService;
+import com.raycloud.yc.eco.ding.app.com.common.cache.impl.DingOcsCacheService;
+```
+
+新增字段注入：
+```java
+@Autowired
+private McpApiSwitchService mcpApiSwitchService;
+
+@Autowired
+private DingOcsCacheService cacheService;
+```
+
+- [ ] **Step 2: 在 preHandle 方法末尾添加开关检查逻辑**
+
+在 `request.setAttribute("corpUserInfo", userInfo);` 之后、`return true;` 之前，插入开关检查：
+
+```java
+// MCP 开关检查：仅对 /api/** 路径生效，/mcp/api/key/** 管理路径不做检查
+String requestURI = request.getRequestURI();
+if (requestURI.startsWith("/api/")) {
+    // 检查企业 MCP 开关
+    if (!isSwitchEnabled(corpId)) {
+        // 记录日志
+        logger.warn("[{}] 企业 MCP 功能已关闭: corpId={}", traceId, corpId);
+        // 设置响应类型
+        response.setContentType("application/json;charset=UTF-8");
+        // 设置响应状态
+        response.setStatus(200);
+        // 写入错误响应
+        response.getWriter().write("{\"code\":40003,\"message\":\"企业MCP功能已关闭\",\"data\":null}");
+        // 中断流程
+        return false;
+    }
+}
+```
+
+- [ ] **Step 3: 添加开关检查辅助方法**
+
+在类中新增私有方法：
+
+```java
+/**
+ * 缓存 key 前缀
+ */
+private static final String SWITCH_CACHE_PREFIX = "mcp:switch:";
+
+/**
+ * 检查企业 MCP 开关是否开启
+ * 优先从缓存读取，缓存未命中时查库并写入缓存
+ *
+ * @param corpId 企业 ID
+ * @return true=开启，false=关闭
+ */
+private boolean isSwitchEnabled(String corpId) {
+    try {
+        // 从缓存获取
+        Serializable cached = cacheService.get(SWITCH_CACHE_PREFIX + corpId);
+        // 缓存命中
+        if (Objects.nonNull(cached)) {
+            return Objects.equals(cached, 1);
+        }
+        // 查询数据库
+        McpApiSwitch switchRecord = mcpApiSwitchService.getMcpApiSwitchByCorpId(corpId);
+        // 无记录视为开启
+        if (Objects.isNull(switchRecord)) {
+            return true;
+        }
+        // 写入缓存（缓存 1 小时）
+        cacheService.put(SWITCH_CACHE_PREFIX + corpId, switchRecord.getStatus(), 3600);
+        // 返回开关状态
+        return Objects.equals(switchRecord.getStatus(), 1);
+    } catch (Exception e) {
+        // 缓存或数据库异常时默认放行，避免阻塞正常请求
+        logger.error("检查 MCP 开关异常: corpId={}", corpId, e);
+        return true;
+    }
+}
+```
+
+需要额外 import：
+```java
+import java.io.Serializable;
+```
+
+- [ ] **Step 4: 验证编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-openapi-platform && mvn compile -pl dingcrm-mcpapi -q`
+Expected: BUILD SUCCESS
+
+---
+
+### Task 11: 全量编译验证
+
+- [ ] **Step 1: data-engine 全量编译安装**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-data-engine && mvn clean install -DskipTests -q`
+Expected: BUILD SUCCESS
+
+- [ ] **Step 2: dingcrm-mcpapi 全量编译**
+
+Run: `cd /Users/guanhuijun/ideaProjects/ding-openapi-platform && mvn clean compile -pl dingcrm-mcpapi`
+Expected: BUILD SUCCESS

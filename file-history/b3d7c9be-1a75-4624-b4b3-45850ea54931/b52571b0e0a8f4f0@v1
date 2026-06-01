@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpProject">
+
+    <insert id="pg_insertCorpProject" parameterType="CorpProject" useGeneratedKeys="true" keyProperty="id"
+            databaseId="postgresql">
+        INSERT INTO
+        <include refid="table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null ">,
+                id,inst_id
+            </if>
+            <if test="corpId != null ">,
+                corp_id
+            </if>
+            <if test="projectName != null ">,
+                project_name
+            </if>
+            <if test="projectNo != null ">,
+                project_no
+            </if>
+            <if test="stageFlowSnapshotId != null ">,
+                stage_flow_snapshot_id
+            </if>
+            <if test="stageFlowCode != null ">,
+                stage_flow_code
+            </if>
+            <if test="stageCode != null ">,
+                stage_code
+            </if>
+            <if test="projectStatus != null ">,
+                project_status
+            </if>
+            <if test="beginTime != null ">,
+                begin_time
+            </if>
+            <if test="endTime != null ">,
+                end_time
+            </if>
+            <if test="budget != null ">,
+                budget
+            </if>
+            <if test="remark != null ">,
+                remark
+            </if>
+            <if test="attachmentUrl != null ">,
+                attachment_url
+            </if>
+            <if test="templateId != null ">,
+                template_id
+            </if>
+            <if test="chargerId != null ">,
+                charger_id
+            </if>
+            <if test="chargerDepartmentId != null ">,
+                charger_department_id
+            </if>
+            <if test="collaboratorId != null ">,
+                collaborator_id
+            </if>
+            <if test="contractGrossProfit != null ">,
+                contract_gross_profit
+            </if>
+            <if test="contractGrossProfitRate != null ">,
+                contract_gross_profit_rate
+            </if>
+            <if test="cashGrossProfit != null ">,
+                cash_gross_profit
+            </if>
+            <if test="cashGrossProfitRate != null ">,
+                cash_gross_profit_rate
+            </if>
+            <if test="payableTaxAmount != null ">,
+                payable_tax_amount
+            </if>
+            <if test="flowStatus != null ">,
+                flow_status
+            </if>
+            <if test="flowRemark != null ">,
+                flow_remark
+            </if>
+            <if test="extendJson != null ">,
+                extend_json
+            </if>
+            <if test="creatorId != null ">,
+                creator_id
+            </if>
+            <if test="changerId != null ">,
+                changer_id
+            </if>
+            <if test="created != null ">,
+                created
+            </if>
+            <if test="modified != null ">,
+                modified
+            </if>
+            <if test="customerId != null ">,
+                customer_id
+            </if>
+            <if test="customName != null ">,
+                custom_name
+            </if>
+            <if test="printCount != null ">,
+                print_count
+            </if>
+            <if test="flowLastApproveTime != null ">,
+                flow_last_approve_time
+            </if>
+            <if test="flowCurNodeApproverId != null ">,
+                flow_cur_node_approver_id
+            </if>
+            <if test="flowCurNodeName != null ">,
+                flow_cur_node_name
+            </if>
+            <if test="aiMeetingRecordId != null ">,
+                ai_meeting_record_id
+            </if>
+            <if test="aiMeetingTime != null ">,
+                ai_meeting_time
+            </if>
+            <if test="aiMeetingCnfMethod != null ">,
+                ai_meeting_cnf_method
+            </if>
+            <if test="aiMeetingReviewId != null ">,
+                ai_meeting_review_id
+            </if>
+            <if test="aiMeetingReviewRiskType != null ">,
+                ai_meeting_review_risk_type
+            </if>
+            <if test="aiMeetingReviewPreview != null ">,
+                ai_meeting_review_preview
+            </if>
+            <if test="chargerDataId != null">,
+                charger_data_id
+            </if>
+            <if test="collaboratorDataId != null">,
+                collaborator_data_id
+            </if>
+            <if test="creatorDataId != null">,
+                creator_data_id
+            </if>
+            <if test="changerDataId != null">,
+                changer_data_id
+            </if>
+            <if test="flowCurNodeApproverDataId != null">,
+                flow_cur_node_approver_data_id
+            </if>
+            <if test="chargerDepartmentDataId != null">,
+                charger_department_data_id
+            </if>
+            <if test="sourcePlatform != null ">,
+                source_platform
+            </if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,
+                #{id},#{id}
+            </if>
+            <if test="corpId != null">,
+                #{corpId}
+            </if>
+            <if test="projectName != null">,
+                #{projectName}
+            </if>
+            <if test="projectNo != null">,
+                #{projectNo}
+            </if>
+            <if test="stageFlowSnapshotId != null">,
+                #{stageFlowSnapshotId}
+            </if>
+            <if test="stageFlowCode != null">,
+                #{stageFlowCode}
+            </if>
+            <if test="stageCode != null">,
+                #{stageCode}
+            </if>
+            <if test="projectStatus != null">,
+                #{projectStatus}
+            </if>
+            <if test="beginTime != null">,
+                #{beginTime}
+            </if>
+            <if test="endTime != null">,
+                #{endTime}
+            </if>
+            <if test="budget != null">,
+                #{budget}
+            </if>
+            <if test="remark != null">,
+                #{remark}
+            </if>
+            <if test="attachmentUrl != null">,
+                #{attachmentUrl}
+            </if>
+            <if test="templateId != null">,
+                #{templateId}
+            </if>
+            <if test="chargerId != null">,
+                #{chargerId}
+            </if>
+            <if test="chargerDepartmentId != null">,
+                #{chargerDepartmentId}
+            </if>
+            <if test="collaboratorId != null">,
+                #{collaboratorId}
+            </if>
+            <if test="contractGrossProfit != null">,
+                #{contractGrossProfit}
+            </if>
+            <if test="contractGrossProfitRate != null">,
+                #{contractGrossProfitRate}
+            </if>
+            <if test="cashGrossProfit != null">,
+                #{cashGrossProfit}
+            </if>
+            <if test="cashGrossProfitRate != null">,
+                #{cashGrossProfitRate}
+            </if>
+            <if test="payableTaxAmount != null">,
+                #{payableTaxAmount}
+            </if>
+            <if test="flowStatus != null">,
+                #{flowStatus}
+            </if>
+            <if test="flowRemark != null">,
+                #{flowRemark}
+            </if>
+            <if test="extendJson != null ">,
+                #{extendJson}
+            </if>
+            <if test="creatorId != null">,
+                #{creatorId}
+            </if>
+            <if test="changerId != null">,
+                #{changerId}
+            </if>
+            <if test="created != null">,
+                #{created}
+            </if>
+            <if test="modified != null">,
+                #{modified}
+            </if>
+            <if test="customerId != null ">,
+                #{customerId}
+            </if>
+            <if test="customName != null ">,
+                #{customName}
+            </if>
+            <if test="printCount != null ">,
+                #{printCount}
+            </if>
+            <if test="flowLastApproveTime != null ">,
+                #{flowLastApproveTime}
+            </if>
+            <if test="flowCurNodeApproverId != null ">,
+                #{flowCurNodeApproverId}
+            </if>
+            <if test="flowCurNodeName != null ">,
+                #{flowCurNodeName}
+            </if>
+            <if test="aiMeetingRecordId != null ">,
+                #{aiMeetingRecordId}
+            </if>
+            <if test="aiMeetingTime != null ">,
+                #{aiMeetingTime}
+            </if>
+            <if test="aiMeetingCnfMethod != null ">,
+                #{aiMeetingCnfMethod}
+            </if>
+            <if test="aiMeetingReviewId != null ">,
+                #{aiMeetingReviewId}
+            </if>
+            <if test="aiMeetingReviewRiskType != null ">,
+                #{aiMeetingReviewRiskType}
+            </if>
+            <if test="aiMeetingReviewPreview != null ">,
+                #{aiMeetingReviewPreview}
+            </if>
+            <if test="chargerDataId != null">,
+                #{chargerDataId}
+            </if>
+            <if test="collaboratorDataId != null">,
+                #{collaboratorDataId}
+            </if>
+            <if test="creatorDataId != null">,
+                #{creatorDataId}
+            </if>
+            <if test="changerDataId != null">,
+                #{changerDataId}
+            </if>
+            <if test="flowCurNodeApproverDataId != null">,
+                #{flowCurNodeApproverDataId}
+            </if>
+            <if test="chargerDepartmentDataId != null">,
+                #{chargerDepartmentDataId}
+            </if>
+            <if test="sourcePlatform != null">,
+                #{sourcePlatform}
+            </if>
+        </trim>
+    </insert>
+
+    <!-- 根据主键更新 -->
+    <update id="pg_updateCorpProjectByKey" parameterType="CorpProject" databaseId="postgresql">
+        UPDATE
+        <include refid="table_name"/>
+        <trim prefix="SET" prefixOverrides=",">
+            <if test="id != null ">,
+                inst_id = #{id}
+            </if>
+            <if test="corpId != null ">,
+                corp_id = #{corpId}
+            </if>
+            <if test="projectName != null ">,
+                project_name = #{projectName}
+            </if>
+            <if test="projectNo != null ">,
+                project_no = #{projectNo}
+            </if>
+            <if test="stageFlowSnapshotId != null ">,
+                stage_flow_snapshot_id = #{stageFlowSnapshotId}
+            </if>
+            <if test="stageFlowCode != null ">,
+                stage_flow_code = #{stageFlowCode}
+            </if>
+            <if test="stageCode != null ">,
+                stage_code = #{stageCode}
+            </if>
+            <if test="projectStatus != null ">,
+                project_status = #{projectStatus}
+            </if>
+            <if test="beginTime != null ">,
+                begin_time = #{beginTime}
+            </if>
+            <if test="endTime != null ">,
+                end_time = #{endTime}
+            </if>
+            <if test="budget != null ">,
+                budget = #{budget}
+            </if>
+            <if test="remark != null ">,
+                remark = #{remark}
+            </if>
+            <if test="attachmentUrl != null ">,
+                attachment_url = #{attachmentUrl}
+            </if>
+            <if test="templateId != null ">,
+                template_id = #{templateId}
+            </if>
+            <if test="chargerId != null ">,
+                charger_id = #{chargerId}
+            </if>
+            <if test="chargerDepartmentId != null ">,
+                charger_department_id = #{chargerDepartmentId}
+            </if>
+            <if test="collaboratorId != null ">,
+                collaborator_id = #{collaboratorId}
+            </if>
+            <if test="contractGrossProfit != null ">,
+                contract_gross_profit = #{contractGrossProfit}
+            </if>
+            <if test="contractGrossProfitRate != null ">,
+                contract_gross_profit_rate = #{contractGrossProfitRate}
+            </if>
+            <if test="cashGrossProfit != null ">,
+                cash_gross_profit = #{cashGrossProfit}
+            </if>
+            <if test="cashGrossProfitRate != null ">,
+                cash_gross_profit_rate = #{cashGrossProfitRate}
+            </if>
+            <if test="payableTaxAmount != null ">,
+                payable_tax_amount = #{payableTaxAmount}
+            </if>
+            <if test="flowStatus != null ">,
+                flow_status = #{flowStatus}
+            </if>
+            <if test="flowRemark != null ">,
+                flow_remark = #{flowRemark}
+            </if>
+            <if test="creatorId != null ">,
+                creator_id = #{creatorId}
+            </if>
+            <if test="changerId != null ">,
+                changer_id = #{changerId}
+            </if>
+            <if test="modified != null ">,
+                modified = #{modified}
+            </if>
+            <if test="customerId != null ">,
+                customer_id = #{customerId}
+            </if>
+            <if test="customName != null ">,
+                custom_name = #{customName}
+            </if>
+            <if test="printCount != null ">,
+                print_count = #{printCount}
+            </if>
+            <if test="flowLastApproveTime != null ">,
+                flow_last_approve_time = #{flowLastApproveTime}
+            </if>
+            <if test="flowCurNodeApproverId != null ">,
+                flow_cur_node_approver_id = #{flowCurNodeApproverId}
+            </if>
+            <if test="flowCurNodeName != null ">,
+                flow_cur_node_name = #{flowCurNodeName}
+            </if>
+            <if test="aiMeetingRecordId != null ">,
+                ai_meeting_record_id = #{aiMeetingRecordId}
+            </if>
+            <if test="aiMeetingTime != null ">,
+                ai_meeting_time = #{aiMeetingTime}
+            </if>
+            <if test="aiMeetingCnfMethod != null ">,
+                ai_meeting_cnf_method = #{aiMeetingCnfMethod}
+            </if>
+            <if test="aiMeetingReviewId != null ">,
+                ai_meeting_review_id = #{aiMeetingReviewId}
+            </if>
+            <if test="aiMeetingReviewRiskType != null ">,
+                ai_meeting_review_risk_type = #{aiMeetingReviewRiskType}
+            </if>
+            <if test="aiMeetingReviewPreview != null ">,
+                ai_meeting_review_preview = #{aiMeetingReviewPreview}
+            </if>
+            <if test="chargerDataId != null">,
+                charger_data_id = #{chargerDataId}
+            </if>
+            <if test="collaboratorDataId != null">,
+                collaborator_data_id = #{collaboratorDataId}
+            </if>
+            <if test="creatorDataId != null">,
+                creator_data_id = #{creatorDataId}
+            </if>
+            <if test="changerDataId != null">,
+                changer_data_id = #{changerDataId}
+            </if>
+            <if test="flowCurNodeApproverDataId != null">,
+                flow_cur_node_approver_data_id = #{flowCurNodeApproverDataId}
+            </if>
+            <if test="chargerDepartmentDataId != null">,
+                charger_department_data_id = #{chargerDepartmentDataId}
+            </if>
+            <if test="sourcePlatform != null ">,
+                source_platform = #{sourcePlatform}
+            </if>
+        </trim>
+        WHERE id=#{id}
+    </update>
+
+    <insert id="pg_bgatch_insertCorpProject" parameterType="hashmap" useGeneratedKeys="true" keyProperty="id"
+            databaseId="postgresql">
+        INSERT INTO
+        <include refid="table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            ,id,inst_id
+            ,corp_id
+            ,project_name
+            ,project_no
+            ,stage_flow_snapshot_id
+            ,stage_flow_code
+            ,stage_code
+            ,project_status
+            ,begin_time
+            ,end_time
+            ,budget
+            ,remark
+            ,attachment_url
+            ,template_id
+            ,charger_id
+            ,charger_department_id
+            ,collaborator_id
+            ,contract_gross_profit
+            ,contract_gross_profit_rate
+            ,cash_gross_profit
+            ,cash_gross_profit_rate
+            ,payable_tax_amount
+            ,flow_status
+            ,flow_remark
+            ,extend_json
+            ,creator_id
+            ,changer_id
+            ,created
+            ,modified
+            ,customer_id
+            ,custom_name
+            ,print_count
+            ,flow_last_approve_time
+            ,flow_cur_node_approver_id
+            ,flow_cur_node_name
+            ,ai_meeting_record_id
+            ,ai_meeting_time
+            ,ai_meeting_cnf_method
+            ,ai_meeting_review_id
+            ,ai_meeting_review_risk_type
+            ,ai_meeting_review_preview
+            ,source_platform
+            ,charger_data_id
+            ,collaborator_data_id
+            ,creator_data_id
+            ,changer_data_id
+            ,flow_cur_node_approver_data_id
+            ,charger_department_data_id
+        </trim>
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.id},#{item.id}
+            ,#{item.corpId}
+            ,#{item.projectName}
+            ,#{item.projectNo}
+            ,#{item.stageFlowSnapshotId}
+            ,#{item.stageFlowCode}
+            ,#{item.stageCode}
+            ,#{item.projectStatus}
+            ,#{item.beginTime}
+            ,#{item.endTime}
+            ,#{item.budget}
+            ,#{item.remark}
+            ,#{item.attachmentUrl}
+            ,#{item.templateId}
+            ,#{item.chargerId}
+            ,#{item.chargerDepartmentId}
+            ,#{item.collaboratorId}
+            ,#{item.contractGrossProfit}
+            ,#{item.contractGrossProfitRate}
+            ,#{item.cashGrossProfit}
+            ,#{item.cashGrossProfitRate}
+            ,#{item.payableTaxAmount}
+            ,#{item.flowStatus}
+            ,#{item.flowRemark}
+            ,#{item.extendJson}
+            ,#{item.creatorId}
+            ,#{item.changerId}
+            ,#{item.created}
+            ,#{item.modified}
+            ,#{item.customerId}
+            ,#{item.customName}
+            ,#{item.printCount}
+            ,#{item.flowLastApproveTime}
+            ,#{item.flowCurNodeApproverId}
+            ,#{item.flowCurNodeName}
+            ,#{item.aiMeetingRecordId}
+            ,#{item.aiMeetingTime}
+            ,#{item.aiMeetingCnfMethod}
+            ,#{item.aiMeetingReviewId}
+            ,#{item.aiMeetingReviewRiskType}
+            ,#{item.aiMeetingReviewPreview}
+            ,#{item.sourcePlatform}
+            ,#{item.chargerDataId}
+            ,#{item.collaboratorDataId}
+            ,#{item.creatorDataId}
+            ,#{item.changerDataId}
+            ,#{item.flowCurNodeApproverDataId}
+            ,#{item.chargerDepartmentDataId}
+            )
+        </foreach>
+        on conflict (id) do nothing
+    </insert>
+
+    <!-- 根据企业ID删除 -->
+    <delete id="pg_deleteByCorp" parameterType="hashMap">
+        DELETE FROM
+        <include refid="table_name"/>
+        WHERE corp_id = #{corpId}
+    </delete>
+
+    <select id="pg_getRelProjectObject" parameterType="hashMap" resultType="java.util.Map">
+        select id,project_id,project_name from ${table} where corp_id = #{corpId} and id = #{id}
+    </select>
+
+    <update id="pg_updateRelProjectObject" parameterType="hashMap">
+        update ${table} set project_id = #{projectId},project_name = #{projectName},modified = now() where corp_id = #{corpId} and id = #{id}
+    </update>
+
+    <update id="pg_updateRelProjectName" parameterType="hashMap">
+        update ${table} set project_name = #{projectName},modified = now() where corp_id = #{corpId} and project_id = #{projectId}
+    </update>
+
+    <update id="pg_syncProjectName" parameterType="hashmap" databaseId="postgresql">
+        update ${table} a set project_name=(select b.project_name from <include refid="table_name"/> b where a.project_id = b.id and b.corp_id = #{corpId})
+        where a.corp_id = #{corpId}
+    </update>
+</mapper>

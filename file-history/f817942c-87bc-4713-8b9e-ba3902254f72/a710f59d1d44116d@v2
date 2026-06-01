@@ -1,0 +1,893 @@
+package com.raycloud.yc.eco.ding.app.sr.report.service.impl;
+
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.raycloud.yc.eco.ding.app.sr.report.handler.AbsHomeReportHandler;
+import com.raycloud.yc.eco.ding.app.sr.report.handler.HomeReportHandler;
+import com.raycloud.yc.eco.ding.app.sr.report.handler.HomeReportHandlerFactory;
+import com.raycloud.ding.commons.model.enums.DateUnit;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.ConditionArea;
+import com.raycloud.ding.commons.model.model.DateRange;
+import com.raycloud.ding.commons.model.utils.*;
+import com.raycloud.ding.schedule.task.client.crm.report.enums.UserType;
+import com.raycloud.ding.schedule.task.client.crm.report.rsp.*;
+import com.raycloud.yc.eco.ding.app.com.common.cache.CacheService;
+
+import com.raycloud.yc.eco.ding.app.com.common.enums.DateFormat;
+import com.raycloud.yc.eco.ding.app.com.common.enums.DateRangeType;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpDept;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.common.service.CorpUserInfoService;
+import com.raycloud.yc.eco.ding.app.com.common.utils.CommonCheckUtils;
+import com.raycloud.yc.eco.ding.app.com.common.utils.ConditionUtils;
+import com.raycloud.yc.eco.ding.app.com.common.utils.MD5Utils;
+import com.raycloud.yc.eco.ding.app.com.common.utils.NumericUtils;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.AppConstants;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.service.CommonProcessService;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.utils.TimeUtils;
+import com.raycloud.yc.eco.ding.app.com.deploy.config.service.SysConfigService;
+import com.raycloud.yc.eco.ding.app.com.deploy.permission.enums.RoleViewData;
+import com.raycloud.yc.eco.ding.app.com.deploy.report.setup.pojo.CorpUserReportSetup;
+import com.raycloud.yc.eco.ding.app.com.deploy.report.setup.query.CorpUserReportSetupQuery;
+import com.raycloud.yc.eco.ding.app.com.deploy.report.setup.service.CorpUserReportSetupService;
+import com.raycloud.yc.eco.ding.app.opportunity.pojo.CorpOpportunityStage;
+import com.raycloud.yc.eco.ding.app.opportunity.query.CorpOpportunityStageQuery;
+import com.raycloud.yc.eco.ding.app.opportunity.service.CorpOpportunityStageService;
+import com.raycloud.yc.eco.ding.app.sr.goal.service.GoalDataService;
+import com.raycloud.yc.eco.ding.app.sr.report.condition.service.*;
+import com.raycloud.yc.eco.ding.app.sr.report.model.request.DeptParam;
+import com.raycloud.yc.eco.ding.app.sr.report.model.request.HomeStatisticsRequest;
+import com.raycloud.yc.eco.ding.app.sr.report.model.request.UserParam;
+import com.raycloud.yc.eco.ding.app.sr.report.service.*;
+import com.raycloud.yc.eco.ding.app.sr.report.utils.RptConditionUtils;
+import com.raycloud.yc.eco.ding.app.sr.report.vo.response.*;
+import com.raycloud.yc.eco.ding.intel.rpt.query.ReportStatisticsQuery;
+import com.raycloud.yc.eco.ding.intel.rpt.service.*;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.enums.HomeIntelRptId;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.DateModuleData;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.SaleFunnelData;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.raycloud.yc.eco.ding.app.com.common.constants.CacheConstants.DEFAULT_EXPIRE_TIME_MIN;
+import static com.raycloud.yc.eco.ding.app.sr.report.constants.HomeSetUpConstants.NEW_HOME_PAGE_SET_UP;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.constants.MessageCode;
+
+import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nParameterException;
+import com.raycloud.yc.eco.ding.app.com.i18n.common.I18nSysItemHolder;
+
+/**
+ * @author 干海杰
+ * @create 2019-05-29 下午3:41
+ */
+@Slf4j
+@Service("HomeStatisticsService")
+public class HomeStatisticsServiceImpl implements HomeStatisticsService {
+
+    /**
+     * 按天显示的
+     */
+    private static final List<DateRangeType> days = Lists.newArrayList(DateRangeType.TODAY, DateRangeType.YESTERDAY, DateRangeType.THIS_WEEK, DateRangeType.LAST_WEEK, DateRangeType.THIS_MONTH, DateRangeType.LAST_MONTH, DateRangeType.CUSTOM);
+
+    /**
+     * 按月显示的
+     */
+    private static final List<DateRangeType> months = Lists.newArrayList(DateRangeType.THIS_QUARTER, DateRangeType.LAST_QUARTER, DateRangeType.THIS_YEAR, DateRangeType.LAST_YEAR);
+
+    @Autowired
+    private CorpUserReportSetupService corpUserReportSetupService;
+
+    @Autowired
+    private CommonProcessService commonProcessService;
+
+    @Autowired
+    private CustomerStatisticsService customerStatisticsService;
+
+    @Autowired
+    private SaleClueStatisticsService saleClueStatisticsService;
+
+    @Autowired
+    private PaymentStatisticsService paymentStatisticsService;
+
+    @Autowired
+    private ReminderStatisticsService reminderStatisticsService;
+
+    @Autowired
+    private PurchaseStatisticsService purchaseStatisticsService;
+
+    @Autowired
+    private WarehouseStatisticsService warehouseStatisticsService;
+
+    @Autowired
+    private SaleFunnelStatisticsService saleFunnelStatisticsService;
+
+    @Autowired
+    private SalesStatisticsService salesStatisticsService;
+
+    @Autowired
+    private SaleOrderStatisticsService saleOrderStatisticsService;
+
+    @Autowired
+    private CorpOpportunityStageService corpOpportunityStageService;
+
+    @Autowired
+    private CustomerRptConditionService customerRptConditionService;
+
+    @Autowired
+    private PurchaseOrderRptConditionService purchaseOrderRptConditionService;
+
+    @Autowired
+    private PurchaseOrderRptStatisticsService purchaseOrderRptStatisticsService;
+
+    @Autowired
+    private PurchaseReturnOrderRptConditionService purchaseReturnOrderRptConditionService;
+
+    @Autowired
+    private PurchaseReturnOrderRptStatisticsService purchaseReturnOrderRptStatisticsService;
+
+    @Autowired
+    private SaleReturnOrderRptConditionService saleReturnOrderRptConditionService;
+
+    @Autowired
+    private SaleReturnOrderRptStatisticsService saleReturnOrderRptStatisticsService;
+
+    @Autowired
+    private PurchaseRealPaymentRptConditionService purchaseRealPaymentRptConditionService;
+
+    @Autowired
+    private PurchaseRealPaymentRptStatisticsService purchaseRealPaymentRptStatisticsService;
+
+    @Autowired
+    private PurchaseDuePaymentRptConditionService purchaseDuePaymentRptConditionService;
+
+    @Autowired
+    private PurchaseDuePaymentRptStatisticsService purchaseDuePaymentRptStatisticsService;
+
+    @Autowired
+    private CustomerRptStatisticsService customerRptStatisticsService;
+
+    @Autowired
+    private KeepRecordRptConditionService keepRecordRptConditionService;
+
+    @Autowired
+    private KeepRecordRptStatisticsService keepRecordRptStatisticsService;
+
+    @Autowired
+    private SaleOrderRptConditionService saleOrderRptConditionService;
+
+    @Autowired
+    private SaleOrderRptStatisticsService saleOrderRptStatisticsService;
+
+    @Autowired
+    private CorpUserInfoService corpUserInfoService;
+
+    @Autowired
+    private CacheService cacheService;
+
+    @Autowired
+    private PaymentRptConditionService paymentRptConditionService;
+
+    @Autowired
+    private PaymentRptStatisticsService paymentRptStatisticsService;
+
+    @Autowired
+    private SysConfigService sysConfigService;
+
+    @Autowired
+    private GoalDataService goalDataService;
+
+    @Autowired
+    private FlowInstanceStaticsService instanceStaticsService;
+
+    @Autowired
+    private FlowUserOperationStatisticsService flowUserOperationStatisticsService;
+
+    @Autowired
+    private HomeReportHandlerFactory homeReportHandlerFactory;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public CorpUserReportSetup getUserHomeDefaultSetUp(CorpUserInfo userInfo, RoleViewData roleViewData, int type) throws ParameterException {
+        // 企业id
+        String corpId = userInfo.getCorpId();
+        // 获取用户id
+        String userId = userInfo.getUserId();
+        // 获取报表配置
+        CorpUserReportSetup setUp = getReportSetUp(corpId, userId, type);
+        // 如果默认值不为空
+        if (Objects.nonNull(setUp)) {
+            // 先处理默认时间,如果有时间类型,并且时间类型不是自定义,则将自定义时间置为空
+            DateRangeType dateRang = setUp.getDateRang();
+            if (Objects.nonNull(dateRang) && !Objects.equals(dateRang, DateRangeType.CUSTOM)) {
+                setUp.setStart(null);
+                setUp.setEnd(null);
+            }
+            // 开始处理部门和用户权限
+            // 是否更新标记
+            boolean update = false;
+            // 如果有部门
+            if (StringUtils.isNotEmpty(setUp.getDefaultDepts())) {
+                // 获取用户设置的默认部门
+                List<DeptParam> defaultDeptList = CastUtils.parseJsonArray(setUp.getDefaultDepts(), DeptParam.class);
+                // 获取用户下的所有部门(包括子部门)
+                //企业微信由于上层存储的部门信息格式的问题，容易引起报错，在次兼容一下
+                List<String> deptIds = ConditionUtils.translateDepartmentSubIdList(userInfo.getUserExt());
+                if (CollectionUtils.isEmpty(deptIds)) {
+                    deptIds = translateDepartmentSubIdList(userInfo.getUserExt());
+                }
+                // 获取用户下的所有部门id,部门名称map,此方法走缓存
+                Map<String, String> deptNames = commonProcessService.findDeptNames(corpId);
+                CorpDept rootDept = commonProcessService.findRootDept(corpId);
+                // 如果是本人权限,将默认值直接设置为自己
+                if (roleViewData == RoleViewData.br) {
+                    update = true;
+                    setUp.setDefaultUsers(CastUtils.castJsonString(Lists.newArrayList(new UserParam(userId, userInfo.getUserName()))));
+                    defaultDeptList.clear();
+                } else if (defaultDeptList.size() == 1 && rootDept.getDeptId().equals(defaultDeptList.get(0).getDeptId())) {
+                    // 如果此时的数据权限不为全公司,则将部门更新为可见部门
+                    if (roleViewData != RoleViewData.qgs) {
+                        update = true;
+                        defaultDeptList.clear();
+                        // 部门权限
+                        deptIds.forEach(deptId -> defaultDeptList.add(new DeptParam(deptId, deptNames.get(deptId))));
+                    }
+                } else {
+                    // 处理部门不是全公司的
+                    if (roleViewData != RoleViewData.qgs) {
+                        Iterator<DeptParam> iterator = defaultDeptList.iterator();
+                        while (iterator.hasNext()) {
+                            DeptParam defaultDept = iterator.next();
+                            if (!deptIds.contains(defaultDept.getDeptId())) {
+                                update = true;
+                                iterator.remove();
+                            } else {
+                                String deptName = deptNames.get(defaultDept.getDeptId());
+                                // 如果获取不到,说明没有此部门的
+                                if (StringUtils.isEmpty(deptName)) {
+                                    update = true;
+                                    iterator.remove();
+                                } else if (!Objects.equals(deptName, defaultDept.getDeptName())) {
+                                    update = true;
+                                    defaultDept.setDeptName(deptName);
+                                }
+                            }
+                        }
+                    }
+
+                }
+                // 如果更新状态为可更新,则设置默认部门值
+                if (update) {
+                    setUp.setDefaultDepts(CastUtils.castJsonString(defaultDeptList));
+                }
+            } else if (StringUtils.isNotEmpty(setUp.getDefaultUsers())) {
+                // 获取设置的默认列表
+                List<UserParam> defaultUserList = CastUtils.parseJsonArray(setUp.getDefaultUsers(), UserParam.class);
+                // 获取该用户现在可见的用户列表
+                Map<String, String> userNames = commonProcessService.findUserNames(corpId);
+                // 遍历处理当前用户可见的用户
+                Iterator<UserParam> defaultUserIterator = defaultUserList.iterator();
+                while (defaultUserIterator.hasNext()) {
+                    UserParam defaultUser = defaultUserIterator.next();
+                    String nowUserName = userNames.get(defaultUser.getUserId());
+                    if (StringUtils.isEmpty(nowUserName)) {
+                        update = true;
+                        defaultUserIterator.remove();
+                    } else if (!Objects.equals(nowUserName, defaultUser.getUserName())) {
+                        update = true;
+                        defaultUser.setUserName(nowUserName);
+                    }
+                }
+                // 如果更新状态为可更新,则设置默认用户值
+                if (update) {
+                    setUp.setDefaultUsers(CastUtils.castJsonString(defaultUserList));
+                }
+            }
+            // 如果更新状态为可更新,则更新到数据库
+            if (update) {
+                corpUserReportSetupService.updateCorpUserReportSetupByKey(setUp);
+            }
+            return setUp;
+        }
+        // 直接返回 null 前端不好处理,所以这里如果为空 new 了个对象
+        return new CorpUserReportSetup();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updUserSetUp(CorpUserInfo userInfo, HomeStatisticsRequest request) throws ParameterException {
+        // 获取企业id
+        String corpId = userInfo.getCorpId();
+        // 获取用户id
+        String userId = userInfo.getUserId();
+        // 获取用户配置
+        CorpUserReportSetup userHomeDefaultSetUp = getReportSetUp(corpId, userId, request.getReportType());
+        // 如果用户配置为空
+        if (Objects.isNull(userHomeDefaultSetUp)) {
+            // 创建配置
+            userHomeDefaultSetUp = new CorpUserReportSetup();
+            // 设置企业id
+            userHomeDefaultSetUp.setCorpId(corpId);
+            // 设置用户id
+            userHomeDefaultSetUp.setUserId(userId);
+            // 设置创建时间
+            userHomeDefaultSetUp.setCreated(new Date());
+            // 设置保存类型
+            userHomeDefaultSetUp.setReportType(request.getReportType());
+            // 填充配置
+            fillSetUp(userHomeDefaultSetUp, request);
+            // 新增
+            corpUserReportSetupService.addCorpUserReportSetup(userHomeDefaultSetUp);
+        } else {
+            // 填充配置
+            fillSetUp(userHomeDefaultSetUp, request);
+            // 更新
+            corpUserReportSetupService.updateCorpUserReportSetupByKey(userHomeDefaultSetUp);
+        }
+    }
+
+    private CorpUserReportSetup getReportSetUp(String corpId, String userId, Integer type) {
+        // 构造查询参数
+        CorpUserReportSetupQuery query = new CorpUserReportSetupQuery();
+        // 设置企业id
+        query.setCorpId(corpId);
+        // 设置用户id
+        query.setUserId(userId);
+        // 设置配置名称
+        query.setReportName(NEW_HOME_PAGE_SET_UP);
+        // 设置配置类型 0-pc,1-移动端
+        query.setReportType(type);
+        // 获取用户配置
+        List<CorpUserReportSetup> corpUserReportSetupList = corpUserReportSetupService.getCorpUserReportSetupList(query);
+        if (CollectionUtils.isNotEmpty(corpUserReportSetupList)) {
+            return corpUserReportSetupList.get(0);
+        }
+        return null;
+    }
+
+    /**
+     * 填充用户首页的默认配置数据
+     *
+     * @param userHomeDefaultSetUp 默认配置
+     * @param request
+     */
+    private void fillSetUp(CorpUserReportSetup userHomeDefaultSetUp, HomeStatisticsRequest request) {
+        // 设置名称
+        userHomeDefaultSetUp.setReportName(NEW_HOME_PAGE_SET_UP);
+        // 日期类型
+        DateRangeType rangeType = request.getRangeType();
+        if (Objects.nonNull(rangeType)) {
+            userHomeDefaultSetUp.setDateRang(rangeType);
+        }
+        // 设置自定义开始时间
+        if (Objects.nonNull(request.getStart())) {
+            userHomeDefaultSetUp.setStart(AppDateUtils.startOfDay(request.getStart()));
+        }
+        // 设置自定义结束时间
+        if (Objects.nonNull(request.getEnd())) {
+            userHomeDefaultSetUp.setEnd(AppDateUtils.endOfDay(request.getEnd()));
+        }
+        // 设置修改时间
+        userHomeDefaultSetUp.setModified(new Date());
+        // 获取部门id列表
+        List<DeptParam> depts = request.getDepts();
+        if (CollectionUtils.isNotEmpty(depts)) {
+            userHomeDefaultSetUp.setDefaultDepts(CastUtils.castJsonString(depts));
+            userHomeDefaultSetUp.setDefaultUsers("");
+        }
+        // 获取用户id列表
+        List<UserParam> users = request.getUsers();
+        if (CollectionUtils.isNotEmpty(users)) {
+            userHomeDefaultSetUp.setDefaultUsers(CastUtils.castJsonString(users));
+            userHomeDefaultSetUp.setDefaultDepts("");
+        }
+    }
+
+    @Override
+    public Map<String, Map<String, Object>> userSetUp(CorpUserInfo userInfo, int type) throws ParameterException {
+
+        Map<String, Map<String, Object>> maps = Maps.newHashMap();
+
+        String corpId = userInfo.getCorpId();
+        String userId = userInfo.getUserId();
+
+        CorpUserReportSetupQuery query = new CorpUserReportSetupQuery();
+        query.setCorpId(corpId);
+        query.setUserId(userId);
+        query.setReportType(type);
+        query.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_10));
+        List<CorpUserReportSetup> setups = corpUserReportSetupService.getCorpUserReportSetupList(query);
+        // 对象转化 （报表名称:值）
+        if (CollectionUtils.isEmpty(setups)) {
+            return maps;
+        }
+
+        // 遍历数据
+        for (CorpUserReportSetup setup : setups) {
+            Map<String, Object> map = Maps.newHashMap();
+            // 时间类型
+            map.put("rangeType", setup.getDateRang());
+            // 开始时间
+            map.put("start", setup.getStart());
+            // 结束时间
+            map.put("end", setup.getEnd());
+            // 报表 对应的值
+            maps.put(setup.getReportName(), map);
+        }
+        return maps;
+    }
+
+    @Override
+    public HomeStatisticsVO homeStatistics(CorpUserInfo userInfo, HomeStatisticsRequest request, HomeIntelRptId rptId) throws Exception {
+        // ========== 第一阶段：参数校验 ==========
+        // 请求参数为空
+        if (Objects.isNull(request)) {
+            throw new I18nParameterException(MessageCode.APPSR_REPORT_REQUEST_EMPTY, "请求参数不能为空");
+        }
+
+        // ========== 第二阶段：策略分发 ==========
+        // 获取处理器
+        AbsHomeReportHandler handler = homeReportHandlerFactory.getHandler(rptId);
+        // 处理器不存在
+        if (Objects.isNull(handler)) {
+            // INSTANCE_COUNT 单独处理（复用 TIME 的逻辑）
+            if (HomeIntelRptId.FLOW_USER_OPERATION_INSTANCE_COUNT.equals(rptId)) {
+                return handleFlowUserOperationInstanceCount(userInfo, request, rptId);
+            }
+            throw new I18nParameterException(MessageCode.APPSR_REPORT_NON_ERROR, "不存在的报表统计类型");
+        }
+
+        // ========== 第三阶段：执行查询 ==========
+        // 执行处理器
+        return handler.doExecute(userInfo, request);
+    }
+
+    /**
+     * 处理人员审批单量统计（INSTANCE_COUNT）
+     *
+     * @param userInfo 用户信息
+     * @param request  查询参数
+     * @param rptId    报表类型
+     * @return 报表数据
+     * @throws Exception 查询异常
+     */
+    private HomeStatisticsVO handleFlowUserOperationInstanceCount(CorpUserInfo userInfo, HomeStatisticsRequest request, HomeIntelRptId rptId) throws Exception {
+        // 构建缓存键
+        String cacheKey = "homeCache_" + MD5Utils.md5(userInfo.getCorpId() + "_" + userInfo.getUserId() + "_" + rptId.getKey() + "_" + CastUtils.castJsonString(request));
+        // 查询缓存
+        Serializable cacheResult = cacheService.get(cacheKey);
+        if (Objects.nonNull(cacheResult)) {
+            // 中断流程
+            return (HomeStatisticsVO) cacheResult;
+        }
+        // 权限处理
+        List<String> userIds = commonProcessService.makeUserIdList(userInfo, request.getDeptIds(), request.getUserIds());
+        // 时间范围
+        DateRange dateRange = TimeUtils.calcDateRange(new Date(), request.getRangeType(), request.getStart(), request.getEnd());
+        // 分组类型
+        DateFormat groupByDateType = getGroupByDateType(request.getRangeType());
+        // 查询数据
+        FlowUserOperationStatisticsDataResponse response = flowUserOperationStatisticsService.findStatistics(userInfo, userInfo.getCorpId(), userIds,
+                UserType.CHARGER.getKey(), dateRange.getDateFrom(), dateRange.getDateTo(), groupByDateType.getFormat(), request.getFlowTypes(), rptId, request.getFlowOptStatisticsType(), request);
+        // 构造结果
+        FlowUserOperationStatisticsVO result = new FlowUserOperationStatisticsVO();
+        // 响应不为空
+        if (Objects.nonNull(response) && Objects.nonNull(response.getResults())) {
+            // 复制属性
+            BeanUtils.copyProperties(response.getResults(), result);
+        }
+        // 设置更新时间
+        result.setUpdateTime(new Date());
+        // 写缓存
+        cacheService.put(cacheKey, result, 30 * DEFAULT_EXPIRE_TIME_MIN);
+        // 返回结果
+        return result;
+    }
+
+
+
+    @Override
+    public HomeStatisticsCSVO homeStatisticsCustomerAndSaleOrder(String corpId, String userId) throws ParameterException {
+        // 判断用户是否存在
+        CorpUserInfo userInfo = getAndCheckCorpUserInfo(corpId, userId);
+        // 构造返回结果
+        HomeStatisticsCSVO vo = new HomeStatisticsCSVO();
+        Date now = new Date();
+        // 开始日期
+        Date startDate = AppDateUtils.startOfMonth(now);
+        // 结束日期
+        Date endDate = AppDateUtils.endOfMonth(now);
+        // 获取分组类型
+        DateFormat groupByDateType = getGroupByDateType(DateRangeType.THIS_MONTH);
+        // 获取全公司的人
+        CorpDept rootDept = commonProcessService.findRootDept(corpId);
+        List<String> userIds = commonProcessService.makeUserIdList(userInfo, Lists.newArrayList(rootDept.getDeptId()), null);
+        // 构造查询条件
+        ReportStatisticsQuery query = RptConditionUtils.buildRptStatisticsQuery(corpId, userIds, startDate, endDate, groupByDateType.getFormat(), null, null);
+        List<String> dateList = getDateList(startDate, endDate, groupByDateType);
+        // 新增客户数
+        List<ConditionArea> addCustomerArea = customerRptConditionService.getAddCustomerArea(corpId, userIds, startDate, endDate);
+        query.setAreas(addCustomerArea);
+        Integer addCustomerCount = customerRptStatisticsService.getCustomerCountByCondition(query);
+        vo.setAddCustomerCount(NumericUtils.intNullToZero(addCustomerCount));
+        // 新增跟进数
+        List<ConditionArea> addKrAreas = keepRecordRptConditionService.getAddKrAreas(corpId, userIds, startDate, endDate);
+        query.setAreas(addKrAreas);
+        Integer addKrCount = keepRecordRptStatisticsService.getKrCountByCondition(query);
+        vo.setAddKrCount(NumericUtils.intNullToZero(addKrCount));
+        // 新增订单数
+        List<ConditionArea> addSaleOrderCountAreas = saleOrderRptConditionService.getAddSaleOrderAreas(corpId, userIds, startDate, endDate, false);
+        query.setAreas(addSaleOrderCountAreas);
+        Integer addSaleOrderCount = saleOrderRptStatisticsService.getAddSaleOrderCount(query);
+        vo.setAddSaleOrderCount(NumericUtils.intNullToZero(addSaleOrderCount));
+        // 新增订单金额
+        final List<ConditionArea> addSaleOrderAmountAreas = saleOrderRptConditionService.getAddSaleOrderAreas(corpId, userIds, startDate, endDate, true);
+        query.setAreas(addSaleOrderAmountAreas);
+        BigDecimal addSaleOrderAmount = saleOrderRptStatisticsService.getAddSaleOrderAmount(query);
+        vo.setAddSaleOrderAmount(NumericUtils.decimalNullToZero(addSaleOrderAmount));
+        // 新增订单数-按日期分组
+        List<DateModuleData> addSaleOrderCountList = saleOrderRptStatisticsService.getSaleOrderCountDataGroupByDate(query);
+        addSaleOrderCountList = fillAndSortData(dateList, addSaleOrderCountList);
+        vo.setAddSaleOrderCountList(addSaleOrderCountList);
+        // 新增订单金额-按日期分组
+        List<DateModuleData> addSaleOrderAmountList = saleOrderRptStatisticsService.getSaleOrderAmountDataGroupByDate(query);
+        addSaleOrderAmountList = fillAndSortData(dateList, addSaleOrderAmountList);
+        vo.setAddSaleOrderAmountList(addSaleOrderAmountList);
+        return vo;
+    }
+
+    @Override
+    public WorkbenchBossVO workbenchBoss(String corpId, String userId) throws ParameterException {
+        CorpUserInfo userInfo = getAndCheckCorpUserInfo(corpId, userId);
+        // 构造返回结果
+        WorkbenchBossVO vo = new WorkbenchBossVO();
+        Date now = new Date();
+        // 开始日期
+        Date startDate = AppDateUtils.startOfMonth(now);
+        // 结束日期
+        Date endDate = AppDateUtils.endOfMonth(now);
+        // 获取分组类型
+        DateFormat groupByDateType = getGroupByDateType(DateRangeType.THIS_MONTH);
+        // 获取全公司的人
+        CorpDept rootDept = commonProcessService.findRootDept(corpId);
+        List<String> userIds = commonProcessService.makeUserIdList(userInfo, Lists.newArrayList(rootDept.getDeptId()), null);
+        // 构造查询条件
+        ReportStatisticsQuery query = RptConditionUtils.buildRptStatisticsQuery(corpId, userIds, startDate, endDate, groupByDateType.getFormat(), null, null);
+        // 新增客户数
+        List<ConditionArea> addCustomerArea = customerRptConditionService.getAddCustomerArea(corpId, userIds, startDate, endDate);
+        query.setAreas(addCustomerArea);
+        Integer addCustomerCount = customerRptStatisticsService.getCustomerCountByCondition(query);
+        vo.setAddCustomerCount(NumericUtils.intNullToZero(addCustomerCount));
+
+        // 新增合同订单金额
+        List<ConditionArea> addSaleOrderAmountAreas = saleOrderRptConditionService.getAddSaleOrderAreas(corpId, userIds, startDate, endDate, true);
+        query.setAreas(addSaleOrderAmountAreas);
+        BigDecimal addSaleOrderAmount = saleOrderRptStatisticsService.getAddSaleOrderAmount(query);
+        vo.setAddSaleOrderAmount(NumericUtils.decimalNullToZero(addSaleOrderAmount));
+
+        // 新增回款金额
+        List<ConditionArea> addRealPaymentAreas = paymentRptConditionService.getAddRealPaymentAreas(corpId, userIds, startDate, endDate);
+        query.setAreas(addRealPaymentAreas);
+        BigDecimal addPaymentAmount = paymentRptStatisticsService.getAddRealPaymentAmount(query);
+        vo.setAddPaymentAmount(NumericUtils.decimalNullToZero(addPaymentAmount));
+
+        // 应收余额-即当前未回款金额
+        final List<ConditionArea> saleOrderNotPaymentAreas = saleOrderRptConditionService.getSaleOrderNotPaymentAreas(corpId, userIds, null, endDate);
+        query.setAreas(saleOrderNotPaymentAreas);
+        BigDecimal notPaymentAmount = saleOrderRptStatisticsService.getNotPaymentAmount(query);
+        vo.setNotPaymentAmount(NumericUtils.decimalNullToZero(notPaymentAmount));
+
+        return vo;
+    }
+
+    @Override
+    public WorkbenchSaleVO workbenchSale(String corpId, String userId) throws ParameterException {
+        // 判断用户是否存在
+        CorpUserInfo userInfo = getAndCheckCorpUserInfo(corpId, userId);
+        // 构造返回结果
+        WorkbenchSaleVO vo = new WorkbenchSaleVO();
+        // 前端需要 userId 和 userName
+        vo.setUserId(userId);
+        vo.setUserName(userInfo.getUserName());
+        Date now = new Date();
+        // 开始日期
+        Date startDate = AppDateUtils.startOfMonth(now);
+        // 结束日期
+        Date endDate = AppDateUtils.endOfMonth(now);
+        // 获取分组类型
+        DateFormat groupByDateType = getGroupByDateType(DateRangeType.THIS_MONTH);
+        List<String> dateList = getDateList(startDate, endDate, groupByDateType);
+        /// 获取全公司的人 List<String> userIds = commonProcessService.makeUserIdList(userInfo, Lists.newArrayList(Constants.ROOT_DEPT_ID_STR), null);
+        // 销售只看自己的数据
+        List<String> userIds = Lists.newArrayList(userId);
+        // 构造查询条件
+        ReportStatisticsQuery query = RptConditionUtils.buildRptStatisticsQuery(corpId, userIds, startDate, endDate, groupByDateType.getFormat(), null, null);
+
+        // 新增客户数
+        List<ConditionArea> addCustomerArea = customerRptConditionService.getAddCustomerArea(corpId, userIds, startDate, endDate);
+        query.setAreas(addCustomerArea);
+
+        // 新增客户数-按日期分组
+        List<DateModuleData> addCustomerCountList = customerRptStatisticsService.getAddCustomerDataGroupByDate(query);
+        // 新增客户数
+        Integer addCustomerCount = ListUtils.stream(addCustomerCountList).mapToInt(((data) -> data.getValue().intValue())).sum();
+        vo.setAddCustomerCount(NumericUtils.intNullToZero(addCustomerCount));
+        // 填充日期数据并排序
+        addCustomerCountList = fillAndSortData(dateList, addCustomerCountList);
+        vo.setAddCustomerCountList(addCustomerCountList);
+
+        // 跟进客户数
+        Integer krCustomerCount = customerRptStatisticsService.getKrCustomerCount(query);
+        vo.setKrCustomerCount(NumericUtils.intNullToZero(krCustomerCount));
+        // 跟进客户数-按日期分组
+        List<DateModuleData> krCustomerCountList = customerRptStatisticsService.getKrCustomerDataGroupByDate(query);
+        krCustomerCountList = fillAndSortData(dateList, krCustomerCountList);
+        vo.setKrCustomerCountList(krCustomerCountList);
+
+        // 成交客户数
+        Integer dealCustomerCount = customerRptStatisticsService.getDealCustomerCount(query);
+        vo.setDealCustomerCount(NumericUtils.intNullToZero(dealCustomerCount));
+        // 成交客户数-按日期分组
+        List<DateModuleData> dealCustomerCountList = customerRptStatisticsService.getDealCustomerGroupByDate(query);
+        dealCustomerCountList = fillAndSortData(dateList, dealCustomerCountList);
+        vo.setDealCustomerCountList(dealCustomerCountList);
+
+        // 新增订单金额
+        final List<ConditionArea> addSaleOrderAmountAreas = saleOrderRptConditionService.getAddSaleOrderAreas(corpId, userIds, startDate, endDate, true);
+        query.setAreas(addSaleOrderAmountAreas);
+        BigDecimal addSaleOrderAmount = saleOrderRptStatisticsService.getAddSaleOrderAmount(query);
+        vo.setAddSaleOrderAmount(NumericUtils.decimalNullToZero(addSaleOrderAmount));
+        return vo;
+    }
+
+    @Override
+    public WorkbenchPurchaseVO workbenchPurchase(String corpId, String userId) throws ParameterException {
+        // 判断用户是否存在
+        CorpUserInfo userInfo = getAndCheckCorpUserInfo(corpId, userId);
+        // 构造返回结果
+        WorkbenchPurchaseVO vo = new WorkbenchPurchaseVO();
+        Date now = new Date();
+        // 开始日期
+        Date startDate = AppDateUtils.startOfMonth(now);
+        // 结束日期
+        Date endDate = AppDateUtils.endOfMonth(now);
+        // 获取分组类型
+        DateFormat groupByDateType = getGroupByDateType(DateRangeType.THIS_MONTH);
+        /// 获取全公司的人 List<String> userIds = commonProcessService.makeUserIdList(userInfo, Lists.newArrayList(Constants.ROOT_DEPT_ID_STR), null);
+        // 采购员只看自己的数据
+        List<String> userIds = Lists.newArrayList(userId);
+        // 构造查询条件
+        ReportStatisticsQuery query = RptConditionUtils.buildRptStatisticsQuery(corpId, userIds, startDate, endDate, groupByDateType.getFormat(), null, null);
+        // 新增采购订单数
+        List<ConditionArea> addPurchaseOrderCountAreas = purchaseOrderRptConditionService.getAddPurchaseOrderAreas(corpId, userIds, startDate, endDate, false);
+        query.setAreas(addPurchaseOrderCountAreas);
+        Integer addPurchaseOrderCount = purchaseOrderRptStatisticsService.getPurchaseOrderCountByConditions(query);
+        vo.setAddPurchaseOrderCount(NumericUtils.intNullToZero(addPurchaseOrderCount));
+
+        // 新增采购订单金额
+        List<ConditionArea> addPurchaseOrderAmountAreas = purchaseOrderRptConditionService.getAddPurchaseOrderAreas(corpId, userIds, startDate, endDate, true);
+        query.setAreas(addPurchaseOrderAmountAreas);
+        BigDecimal addPurchaseOrderAmount = purchaseOrderRptStatisticsService.getAddPurchaseOrderAmount(query);
+        vo.setAddPurchaseOrderAmount(NumericUtils.decimalNullToZero(addPurchaseOrderAmount));
+
+        // 新建付款金额
+        List<ConditionArea> addPurchaseRealPaymentAreas = purchaseRealPaymentRptConditionService.getAddPurchaseRealPaymentAreas(corpId, userIds, startDate, endDate, true);
+        query.setAreas(addPurchaseRealPaymentAreas);
+        BigDecimal addPurchaseRealPaymentAmount = purchaseRealPaymentRptStatisticsService.getAddPurchaseRealPaymentAmount(query);
+        vo.setAddPaymentAmount(NumericUtils.decimalNullToZero(addPurchaseRealPaymentAmount));
+
+        // 当前未付款金额-从应付款明细中来,应付款明细只有 mysql
+        List<ConditionArea> addPurchaseDuePaymentAreas = purchaseDuePaymentRptConditionService.getAddPurchaseDuePaymentAreas(corpId, userIds, null, endDate, null);
+        query.setAreas(addPurchaseDuePaymentAreas);
+        BigDecimal notPaymentAmount = purchaseDuePaymentRptStatisticsService.getNotPaymentAmount(query);
+        vo.setNotPaymentAmount(NumericUtils.decimalNullToZero(notPaymentAmount));
+
+        return vo;
+    }
+
+    @Override
+    public WorkbenchWarehouseVO workbenchWarehouse(String corpId, String userId) throws ParameterException {
+        // 判断用户是否存在
+        CorpUserInfo userInfo = getAndCheckCorpUserInfo(corpId, userId);
+        // 构造返回结果
+        WorkbenchWarehouseVO vo = new WorkbenchWarehouseVO();
+        Date now = new Date();
+        // 开始日期
+        Date startDate = AppDateUtils.startOfMonth(now);
+        // 结束日期
+        Date endDate = AppDateUtils.endOfMonth(now);
+        // 获取分组类型
+        DateFormat groupByDateType = getGroupByDateType(DateRangeType.THIS_MONTH);
+        /// 获取全公司的人 仓库管理员只看自己的数据 List<String> userIds = commonProcessService.makeUserIdList(userInfo, Lists.newArrayList(Constants.ROOT_DEPT_ID_STR), null);
+        List<String> userIds = Lists.newArrayList(userId);
+        // 构造查询条件
+        ReportStatisticsQuery query = RptConditionUtils.buildRptStatisticsQuery(corpId, userIds, startDate, endDate, groupByDateType.getFormat(), null, null);
+        // 待入库采购单数
+        List<ConditionArea> waitInPurchaseOrderArea = purchaseOrderRptConditionService.getWaitInPurchaseOrderArea(corpId, userIds, null, endDate);
+        query.setAreas(waitInPurchaseOrderArea);
+        Integer waitInPurchaseOrderCount = purchaseOrderRptStatisticsService.getPurchaseOrderCountByConditions(query);
+        vo.setWaitInPurchaseOrderCount(NumericUtils.intNullToZero(waitInPurchaseOrderCount));
+
+        // 待出库采购退货单数 todo 确认无误后,修改字段名称
+        List<ConditionArea> waitOutPurchaseReturnOrderArea = purchaseReturnOrderRptConditionService.getWaitOutPurchaseReturnOrderArea(corpId, userIds, null, endDate);
+        query.setAreas(waitOutPurchaseReturnOrderArea);
+        Integer waitOutPurchaseReturnOrder = purchaseReturnOrderRptStatisticsService.getPurchaseReturnOrderCountByConditions(query);
+        vo.setWaitOutSaleReturnOrderCount(NumericUtils.intNullToZero(waitOutPurchaseReturnOrder));
+
+        // 待出库订单数
+        List<ConditionArea> getWaitOutSaleOrderArea = saleOrderRptConditionService.getWaitOutSaleOrderArea(corpId, userIds, null, endDate);
+        query.setAreas(getWaitOutSaleOrderArea);
+        Integer waitOutSaleOrderCount = saleOrderRptStatisticsService.getAddSaleOrderCount(query);
+        vo.setWaitOutSaleOrderCount(NumericUtils.intNullToZero(waitOutSaleOrderCount));
+
+        // 待入库退货单数
+        List<ConditionArea> waitInSaleReturnOrderArea = saleReturnOrderRptConditionService.getWaitInSaleReturnOrderArea(corpId, userIds, null, endDate);
+        query.setAreas(waitInSaleReturnOrderArea);
+        Integer waitInSaleReturnOrderCount = saleReturnOrderRptStatisticsService.getSaleReturnOrderCountByConditions(query);
+        vo.setWaitInSaleReturnOrderCount(NumericUtils.intNullToZero(waitInSaleReturnOrderCount));
+
+        return vo;
+    }
+
+    private CorpUserInfo getAndCheckCorpUserInfo(String corpId, String userId) throws ParameterException {
+        // 判断用户是否存在
+        CorpUserInfo userInfo = corpUserInfoService.getCorpUserInfoByKey(corpId, userId);
+        CommonCheckUtils.ObjectNotNull(userInfo, null, I18nSysItemHolder.getSysMessage(MessageCode.DINGCRM_CHECK_TPL_USER_0069, "corpId:{0},userId:{1}对应的用户不存在", corpId, userId));
+        return userInfo;
+    }
+
+    /**
+     * 填充空数据并按日期大小排序
+     *
+     * @param dateList 日期列表
+     * @param list     数据列表
+     */
+    private static List<DateModuleData> fillAndSortData(List<String> dateList, List<DateModuleData> list) {
+        // 过滤一下空值情况,此问题发生在 有成系列管理平台 企业,里面date元素为空
+        list = ListUtils.stream(list).filter(Objects::nonNull).filter(data -> StringUtils.isNotBlank(data.getDate())).collect(Collectors.toList());
+        List<String> moduleDateList = ListUtils.stream(list).map(DateModuleData::getDate).collect(Collectors.toList());
+        for (String date : dateList) {
+            if (!moduleDateList.contains(date)) {
+                list.add(new DateModuleData(date, BigDecimal.ZERO));
+            }
+        }
+        list.sort(Comparator.comparing(DateModuleData::getDate));
+        return list;
+    }
+
+    /**
+     * 获取日期列表
+     *
+     * @param dateFrom   开始时间
+     * @param dateTo     结束时间
+     * @param dateFormat 日期类型
+     * @return 日期列表
+     * @throws ParameterException 参数异常
+     */
+    private List<String> getDateList(Date dateFrom, Date dateTo, DateFormat dateFormat) throws ParameterException {
+        List<String> dateList;
+        switch (dateFormat) {
+            case yyyyMMdd_HYPHEN:
+                dateList = AppDateUtils.convDateRange(dateFrom, dateTo, JodaDateUtils.yyyyMMdd2);
+                break;
+            case yyyyMM_HYPHEN:
+                dateList = AppDateUtils.convMonthRange(dateFrom, dateTo);
+                break;
+            default:
+                throw new I18nParameterException(MessageCode.APPSR_REPORT_NON_ERROR2, "不存在的分组类型");
+        }
+        return dateList;
+    }
+
+    /**
+     * 根据日期类型获取分组类型
+     *
+     * @param dateRangeType 日期类型
+     * @return 分组类型
+     * @throws ParameterException 异常：不存在的分组类型
+     */
+    @Override
+    public DateFormat getGroupByDateType(DateRangeType dateRangeType) throws ParameterException {
+        DateFormat groupByDateType;
+        if (days.contains(dateRangeType)) {
+            // 按天分组
+            groupByDateType = DateFormat.yyyyMMdd_HYPHEN;
+        } else if (months.contains(dateRangeType)) {
+            // 按月分组
+            groupByDateType = DateFormat.yyyyMM_HYPHEN;
+        } else {
+            throw new I18nParameterException(MessageCode.APPSR_REPORT_NON_ERROR2, "不存在的分组类型");
+        }
+        return groupByDateType;
+    }
+
+    /**
+     * 企业微信由于上层存储的部门信息格式的问题，容易引起报错，在次兼容一下
+     *
+     * @param userExt
+     * @return
+     */
+    private List<String> translateDepartmentSubIdList(String userExt) {
+        if (StringUtils.isEmpty(userExt)) {
+            return Collections.EMPTY_LIST;
+        } else {
+            Map<String, Object> ext = CastUtils.makeJsonToObjectMap(userExt);
+            if (null == ext) {
+                return Collections.EMPTY_LIST;
+            } else {
+                return SplitUtils.splitComma(MapUtils.getString(ext, "ownerDeptIds", ""));
+            }
+        }
+    }
+
+    /**
+     * 计算同比或者环比,如果分母为0,则为百分百
+     *
+     * @param dividend 被除数
+     * @param divisor  除数
+     * @return 同比或者环比结果
+     */
+    public static BigDecimal calcMomOrYoy(BigDecimal dividend, BigDecimal divisor) {
+        return divisor.compareTo(BigDecimal.ZERO) == 0 ? new BigDecimal("100") : dividend.divide(divisor, 4, BigDecimal.ROUND_HALF_UP).subtract(BigDecimal.ONE).multiply(new BigDecimal("100"));
+    }
+
+    @Override
+    public WorkbenchSaleManageVO workbenchSaleManage(String corpId, String userId) throws ParameterException {
+        // 判断用户是否存在
+        CorpUserInfo userInfo = getAndCheckCorpUserInfo(corpId, userId);
+        // 当前时间
+        Date now = new Date();
+        // 开始日期
+        Date startDate = AppDateUtils.startOfMonth(now);
+        // 结束日期
+        Date endDate = AppDateUtils.endOfMonth(now);
+        // 上月开始时期
+        Date lastStartDate = AppDateUtils.addDate(startDate, -1, DateUnit.MONTH.getValue());
+        // 上月结束时期
+        Date lastEndDate = AppDateUtils.endOfMonth(lastStartDate);
+
+        // 获取分组类型
+        DateFormat groupByDateType = getGroupByDateType(DateRangeType.THIS_MONTH);
+        // 销售只看自己的数据
+        List<String> userIds = Lists.newArrayList(userId);
+        // 构造查询条件
+        ReportStatisticsQuery query = RptConditionUtils.buildRptStatisticsQuery(corpId, userIds, startDate, endDate, groupByDateType.getFormat(), null, null);
+
+        // 新增订单金额条件
+        query.setAreas(saleOrderRptConditionService.getAddSaleOrderAreas(corpId, userIds, startDate, endDate, true));
+        // 查询 新增订单金额
+        BigDecimal addSaleOrderAmount = NumericUtils.decimalNullToZero(saleOrderRptStatisticsService.getAddSaleOrderAmount(query));
+        // 上月 新增订单金额条件
+        query.setAreas(saleOrderRptConditionService.getAddSaleOrderAreas(corpId, userIds, lastStartDate, lastEndDate, true));
+        // 查询 上月 新增订单金额
+        BigDecimal lastAddSaleOrderAmount = NumericUtils.decimalNullToZero(saleOrderRptStatisticsService.getAddSaleOrderAmount(query));
+        // 新增订单金额 环比情况（%）
+        BigDecimal addSaleOrderRate = calcMomOrYoy(addSaleOrderAmount, lastAddSaleOrderAmount);
+
+        // 新增实际回款金额条件
+        query.setAreas(paymentRptConditionService.getAddRealPaymentAreas(corpId, userIds, startDate, endDate));
+        // 查询 新增实际回款金额条件
+        BigDecimal addRealPaymentAmount = NumericUtils.decimalNullToZero(paymentRptStatisticsService.getAddRealPaymentAmount(query));
+        // 上月 新增实际回款金额条件
+        query.setAreas(paymentRptConditionService.getAddRealPaymentAreas(corpId, userIds, lastStartDate, lastEndDate));
+        // 查询 上月 新增实际回款金额条件
+        BigDecimal lastAddRealPaymentAmount = NumericUtils.decimalNullToZero(paymentRptStatisticsService.getAddRealPaymentAmount(query));
+        // 新增实际回款金额 环比情况（%）
+        BigDecimal addRealPaymentRate = calcMomOrYoy(addRealPaymentAmount, lastAddRealPaymentAmount);
+
+        // 返回结果
+        return WorkbenchSaleManageVO.builder().userId(userId).userName(userInfo.getUserName()).addSaleOrderAmount(addSaleOrderAmount).addSaleOrderRate(addSaleOrderRate).addRealPaymentAmount(addRealPaymentAmount).addRealPaymentRate(addRealPaymentRate).build();
+    }
+}

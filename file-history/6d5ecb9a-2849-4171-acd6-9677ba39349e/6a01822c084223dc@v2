@@ -1,0 +1,44 @@
+# PG数据同步端到端延迟日志 实施计划
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 在 PgAsyncJob.run() 中增加 INFO 日志，记录每批数据从源库变更到实际处理的端到端延迟。
+
+**Architecture:** 仅修改 PgAsyncJob.java 一个文件。在解析 dataList 之后、获取 handler 之前，取批次中最早的 operationTime，计算与当前时间的差值并打印日志。慢速通道 PgSlowAsyncJob 委托给 PgAsyncJob，无需额外改动。
+
+**Tech Stack:** Java 8, Lombok (@Slf4j), DtsPushData.operationTime (java.util.Date)
+
+---
+
+### Task 1: 增加延迟计算日志
+
+**Files:**
+- Modify: `dingcrm-search-support/src/main/java/com/raycloud/yc/eco/search/lts/job/PgAsyncJob.java:79-80`
+
+- [ ] **Step 1: 在第79行日志之后插入延迟计算代码**
+
+在第79行（`log.info("PgAsyncJob tableName=...")` 之后、第80行注释 `// 获取执行类` 之前）插入以下代码：
+
+```java
+        // 计算同步延迟
+        List<DtsPushData> validDataList = ListUtils.stream(dataList).filter(d -> d.getOperationTime() != null).collect(Collectors.toList());
+        if (!validDataList.isEmpty()) {
+            long earliestOpTime = validDataList.stream().mapToLong(d -> d.getOperationTime().getTime()).min().orElse(0L);
+            long delayMs = System.currentTimeMillis() - earliestOpTime;
+            log.info("PgSyncDelay tableName={} | corpId={} | operationType={} | dataSize={} | delayMs={}", tableName, corpId, operationType, validDataList.size(), delayMs);
+        }
+```
+
+完整的 import 无需新增，`ListUtils` 和 `Collectors` 已在现有 import 中。
+
+- [ ] **Step 2: 编译验证**
+
+Run: `cd /Users/guanhuijun/ideaProjects/dingcrm-search && mvn compile -pl dingcrm-search-support -am -q`
+Expected: BUILD SUCCESS
+
+- [ ] **Step 3: 提交**
+
+```bash
+git add dingcrm-search-support/src/main/java/com/raycloud/yc/eco/search/lts/job/PgAsyncJob.java
+git commit -m "feat: 增加PG数据同步端到端延迟统计日志"
+```

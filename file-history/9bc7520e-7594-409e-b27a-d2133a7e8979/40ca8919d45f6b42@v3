@@ -1,0 +1,97 @@
+package com.raycloud.yc.eco.ding.mcp.form.engine.request;
+
+import java.util.List;
+
+import com.raycloud.yc.eco.ding.mcp.common.request.BaseRequest;
+
+/**
+ * MCP 字段列表查询请求参数
+ * 继承 BaseRequest，包含字段列表查询特有参数
+ *
+ * 设计思路：
+ * - 继承 BaseRequest：包含 traceId、page、pageSize 等公共参数
+ * - 特有字段：deployId、templateId、fieldNames 等
+ * - 不依赖外部 jar 包类，完全自主封装
+ */
+public class FieldListRequest extends BaseRequest {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 海域 ID（可选）
+     */
+    private String seasId;
+
+    /**
+     * 业务对象配置 ID（必填）
+     */
+    private String deployId;
+
+    /**
+     * 页面类型（可选）
+     */
+    private String deployPage;
+
+    /**
+     * 分支 ID（可选）
+     */
+    private String branchId;
+
+    /**
+     * 模板 ID（可选）
+     */
+    private String templateId;
+
+    /**
+     * 字段名称列表（可选）
+     */
+    private List<String> fieldNames;
+
+    public String getSeasId() {
+        return seasId;
+    }
+
+    public void setSeasId(String seasId) {
+        this.seasId = seasId;
+    }
+
+    public String getDeployId() {
+        return deployId;
+    }
+
+    public void setDeployId(String deployId) {
+        this.deployId = deployId;
+    }
+
+    public String getDeployPage() {
+        return deployPage;
+    }
+
+    public void setDeployPage(String deployPage) {
+        this.deployPage = deployPage;
+    }
+
+    public String getBranchId() {
+        return branchId;
+    }
+
+    public void setBranchId(String branchId) {
+        this.branchId = branchId;
+    }
+
+    public String getTemplateId() {
+        return templateId;
+    }
+
+    public void setTemplateId(String templateId) {
+        this.templateId = templateId;
+    }
+
+    public List<String> getFieldNames() {
+        return fieldNames;
+    }
+
+    public void setFieldNames(List<String> fieldNames) {
+        this.fieldNames = fieldNames;
+    }
+}

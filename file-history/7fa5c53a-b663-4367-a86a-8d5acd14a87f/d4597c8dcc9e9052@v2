@@ -1,0 +1,33 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.model.req;
+
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiReq;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+
+import java.io.Serial;
+
+/**
+ * 模板列表查询请求参数
+ * 用于模板列表接口请求（deployId + templateId）
+ *
+ * JSON 示例：
+ * {"deployId":"customer","templateId":"template001"}
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "模板列表查询请求参数")
+public class TemplateListReq extends ApiReq {
+
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "业务对象 ID", example = "customer")
+    private String deployId;
+
+    @Schema(description = "模板 ID，可选", example = "template001")
+    private String templateId;
+}

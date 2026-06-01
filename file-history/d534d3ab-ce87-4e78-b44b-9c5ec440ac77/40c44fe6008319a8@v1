@@ -1,0 +1,57 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.params;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 数据新增参数类（Tool 层）
+ * 用于 MCP Tool 方法的参数封装，供 AI Agent 调用
+ *
+ * 设计思路：
+ * - 主表单数据：data 为字段名到字段值的映射
+ * - 子表单数据：relationDatas 为子对象ID到数据列表的映射
+ * - 模板支持：templateId 指定新增数据的模板
+ *
+ * JSON 示例：
+ * {"deployId":"customer","templateId":"template001","data":{"name":"张三","phone":"13800138000"}}
+ */
+@Getter
+@Setter
+@Schema(description = "数据新增参数类（Tool 层）")
+public class FormDataInsertParams implements Serializable {
+
+    // 序列化版本号
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    // 业务对象ID（必填）
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("业务对象ID")
+    @Schema(description = "业务对象ID", example = "customer", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String deployId;
+
+    // 模板ID
+    @JsonPropertyDescription("模板ID")
+    @Schema(description = "模板ID", example = "template001")
+    private String templateId;
+
+    // 主表单数据（必填）
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("主表单数据，key为字段名，value为字段值")
+    @Schema(description = "主表单数据", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Map<String, Object> data;
+
+    // 子表单数据
+    @JsonPropertyDescription("子表单数据，key为子对象ID，value为数据列表")
+    @Schema(description = "子表单数据")
+    private Map<String, List<Map<String, Object>>> relationDatas;
+}

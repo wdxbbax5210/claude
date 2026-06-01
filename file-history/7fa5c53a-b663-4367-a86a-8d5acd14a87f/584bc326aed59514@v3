@@ -1,0 +1,52 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.enums.FormApiType;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.AbsMcpApiHandler;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.ApiContext;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.model.req.DeployListReq;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.model.rsp.DeployListRsp;
+import org.springframework.stereotype.Component;
+
+import java.util.Map;
+
+/**
+ * 查询业务对象列表 Handler
+ * 返回企业下所有可用的 CRM 业务对象（客户、商机、订单等）
+ * <p>
+ * 设计思路：
+ * - 继承抽象基类：复用 Header 构建、URL 拼接、响应解析
+ * - 单一职责：只处理业务对象列表 API
+ * - 无请求体：deployList 接口无需请求参数
+ * - 自动注册：通过 @Component 注解注册到 Factory
+ */
+@Component
+public class DeployListHandler extends AbsMcpApiHandler<ApiContext, DeployListReq, DeployListRsp> {
+
+    @Override
+    public FormApiType api() {
+        return FormApiType.DEPLOY_LIST;
+    }
+
+    @Override
+    public String apiUrl() {
+        return "/api/form/engine/deploy/list";
+    }
+
+    @Override
+    public Class<DeployListReq> reqClass() {
+        return DeployListReq.class;
+    }
+
+    @Override
+    public Class<DeployListRsp> rspClass() {
+        return DeployListRsp.class;
+    }
+
+    @Override
+    protected DeployListRsp execute(ApiContext context, DeployListReq req, Map<String, String> headers) {
+        // 构建完整 URL
+        String url = buildUrl();
+        // 发起 POST 请求（无请求体）
+        return httpUtils.post(url, req, headers, getDefaultTimeout(), DeployListRsp.class);
+    }
+}

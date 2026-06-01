@@ -1,0 +1,126 @@
+package com.raycloud.yc.eco.ding.mcp.api.controller;
+
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.api.common.ApiResponse;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiKeyService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * MCP API Key 管理控制器
+ * 提供 API Key 的生成、查询、失效、删除等管理接口
+ * <p>
+ * 设计思路：
+ * - /generate: 获取/生成 API Key，用户有有效的 Key 则返回，无则生成新的
+ * - /list: 管理员查询企业内所有 API Key 列表
+ * - /disable: 管理员失效指定 API Key
+ * - /delete: 管理员删除指定 API Key
+ */
+@RestController
+@RequestMapping("/api/key")
+@Tag(name = "API Key管理", description = "MCP工具调用凭证管理")
+public class McpApiKeyController {
+
+    @Autowired
+    @Qualifier("McpApiKeyService")
+    private McpApiKeyService mcpApiKeyService;
+
+    /**
+     * 获取/生成 API Key
+     * 用户有有效的 Key 则返回，无则生成新的
+     */
+    @PostMapping("/generate")
+    @Operation(summary = "获取API Key", description = "获取用户当前的API Key，不存在则自动生成")
+    public ApiResponse<McpApiKey> generate(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        // 企业 ID
+        String corpId = userInfo.getCorpId();
+        // 用户 ID
+        String userId = userInfo.getUserId();
+        // 查询用户现有的有效 Key
+        List<McpApiKey> existingKeys = mcpApiKeyService.getMcpApiKeyListByCorpAndUser(corpId, userId);
+        // 集合为空时跳过检查
+        if (CollectionUtils.isNotEmpty(existingKeys)) {
+            // 循环查找第一个有效的 Key
+            for (McpApiKey key : existingKeys) {
+                // 状态为有效时返回
+                if (Objects.equals(key.getStatus(), 1)) {
+                    // 返回已存在的 Key
+                    return ApiResponse.success(key);
+                }
+            }
+        }
+        // 没有有效的 Key，生成新的
+        McpApiKey record = new McpApiKey();
+        // 设置企业 ID
+        record.setCorpId(corpId);
+        // 设置用户 ID
+        record.setUserId(userId);
+        // 设置创建人 ID
+        record.setCreatorId(userId);
+        // 设置创建时间
+        record.setCreated(new Date());
+        // 设置修改人 ID
+        record.setChangerId(userId);
+        // 设置修改时间
+        record.setModified(new Date());
+        // 新增 API Key
+        mcpApiKeyService.addMcpApiKey(record);
+        // 返回新生成的 Key
+        return ApiResponse.success(record);
+    }
+
+    /**
+     * 查询企业内所有 API Key 列表（管理员接口）
+     */
+    @PostMapping("/list")
+    @Operation(summary = "查询企业API Key列表", description = "管理员查询企业内所有用户的API Key")
+    public ApiResponse<List<McpApiKey>> list(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        // 企业 ID
+        String corpId = userInfo.getCorpId();
+        // 查询企业内所有 API Key
+        List<McpApiKey> list = mcpApiKeyService.getMcpApiKeyListByCorpId(corpId);
+        // 返回列表
+        return ApiResponse.success(list);
+    }
+
+    /**
+     * 失效指定 API Key（管理员接口）
+     */
+    @PostMapping("/disable")
+    @Operation(summary = "失效API Key", description = "管理员失效指定用户的API Key")
+    public ApiResponse<Void> disable(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestParam Long id) {
+        // 用户 ID
+        String userId = userInfo.getUserId();
+        // 更新状态为失效
+        mcpApiKeyService.updateMcpApiKeyStatus(id, 0, userId);
+        // 返回成功
+        return ApiResponse.success(null);
+    }
+
+    /**
+     * 删除指定 API Key（管理员接口）
+     */
+    @PostMapping("/delete")
+    @Operation(summary = "删除API Key", description = "管理员删除指定用户的API Key")
+    public ApiResponse<Void> delete(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestParam Long id) {
+        // 删除 API Key
+        mcpApiKeyService.deleteMcpApiKeyById(id);
+        // 返回成功
+        return ApiResponse.success(null);
+    }
+}

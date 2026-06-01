@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpCustomer">
+
+    <!-- 表名定义 -->
+    <sql id="table_name">corp_customer_${tableId}</sql>
+
+    <!-- 全部字段列（直接来自原始sqlmap，不引用BusinessDeployBase） -->
+    <sql id="all_col">id,instance_id,corp_id,template_id,seas_id,join_time,receive_time,expired_time,undeal_expired_time,unsign_expired_time,
+recycle_rule,custom_name,custom_nick,unc_id,custom_level,custom_industry,custom_source,
+custom_country,custom_province,custom_city,custom_district,custom_address,
+custom_address_point,custom_address_lon,custom_address_lat,custom_tele,custom_fax,custom_url,custom_email,custom_remark,
+charger_id,charger_data_id,charger_department_id,creator_id,created,changer_id,modified,
+keep_id,relate_sale_clue_id,sign_status,deal_status,last_traded_time,allocation_status,
+invalid_status,invalid_time,invalid_operator,invalid_reason,invalid_remark,
+extend_json,flow_status,flow_remark,last_charger_id,charger_change_time,superior_id,if_b_searched,custom_birthday,project_id,
+collaborator_id,stage_flow_snapshot_id,stage_flow_code,stage_code,dimension_id,
+print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,
+flow_cur_node_approver_id,flow_cur_node_name,flow_last_approve_time,restore_reason,restore_remark,
+collaborator_data_id,creator_data_id,changer_data_id,invalid_operator_data_id,last_charger_data_id,
+flow_cur_node_approver_data_id,charger_department_data_id,
+ai_meeting_record_id,ai_meeting_time,ai_meeting_cnf_method,ai_meeting_review_id,ai_meeting_review_risk_type,ai_meeting_review_preview</sql>
+
+    <!-- SO扩展字段列（来自pg-sqlmap） -->
+    <sql id="so_col">keep_type,keep_time,keep_content,keep_record_user_id,keep_record_status,
+relate_sale_clue_name,relate_sale_clue_creator_id,superior_name,project_name,dimension_name,
+relate_sale_clue_creator_data_id,last_charger_data_id</sql>
+
+    <!-- 根据主键插入（PostgreSQL）使用ON CONFLICT处理重复 -->
+    <insert id="pg_insertFullBeanByKey" parameterType="CorpCustomerSO" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+        INSERT INTO <include refid="table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,id</if>
+            <if test="instanceId != null">,instance_id</if>
+            <if test="corpId != null">,corp_id</if>
+            <if test="templateId != null">,template_id</if>
+            <if test="seasId != null">,seas_id</if>
+            <if test="joinTime != null">,join_time</if>
+            <if test="receiveTime != null">,receive_time</if>
+            <if test="expiredTime != null">,expired_time</if>
+            <if test="undealExpiredTime != null">,undeal_expired_time</if>
+            <if test="unsignExpiredTime != null">,unsign_expired_time</if>
+            <if test="recycleRule != null">,recycle_rule</if>
+            <if test="customName != null">,custom_name</if>
+            <if test="customNick != null">,custom_nick</if>
+            <if test="uncId != null">,unc_id</if>
+            <if test="customLevel != null">,custom_level</if>
+            <if test="customIndustry != null">,custom_industry</if>
+            <if test="customSource != null">,custom_source</if>
+            <if test="customCountry != null">,custom_country</if>
+            <if test="customProvince != null">,custom_province</if>
+            <if test="customCity != null">,custom_city</if>
+            <if test="customDistrict != null">,custom_district</if>
+            <if test="customAddress != null">,custom_address</if>
+            <if test="customAddressPoint != null">,custom_address_point</if>
+            <if test="customAddressLon != null">,custom_address_lon</if>
+            <if test="customAddressLat != null">,custom_address_lat</if>
+            <if test="customTele != null">,custom_tele</if>
+            <if test="customFax != null">,custom_fax</if>
+            <if test="customUrl != null">,custom_url</if>
+            <if test="customEmail != null">,custom_email</if>
+            <if test="customRemark != null">,custom_remark</if>
+            <if test="chargerId != null">,charger_id</if>
+            <if test="chargerDataId != null">,charger_data_id</if>
+            <if test="chargerDepartmentId != null">,charger_department_id</if>
+            <if test="creatorId != null">,creator_id</if>
+            <if test="created != null">,created</if>
+            <if test="changerId != null">,changer_id</if>
+            <if test="modified != null">,modified</if>
+            <if test="keepId != null">,keep_id</if>
+            <if test="relateSaleClueId != null">,relate_sale_clue_id</if>
+            <if test="signStatus != null">,sign_status</if>
+            <if test="dealStatus != null">,deal_status</if>
+            <if test="lastTradedTime != null">,last_traded_time</if>
+            <if test="allocationStatus != null">,allocation_status</if>
+            <if test="invalidStatus != null">,invalid_status</if>
+            <if test="invalidTime != null">,invalid_time</if>
+            <if test="invalidOperator != null">,invalid_operator</if>
+            <if test="invalidReason != null">,invalid_reason</if>
+            <if test="invalidRemark != null">,invalid_remark</if>
+            <if test="extendJson != null">,extend_json</if>
+            <if test="flowStatus != null">,flow_status</if>
+            <if test="flowRemark != null">,flow_remark</if>
+            <if test="lastChargerId != null">,last_charger_id</if>
+            <if test="chargerChangeTime != null">,charger_change_time</if>
+            <if test="superiorId != null">,superior_id</if>
+            <if test="ifBSearched != null">,if_b_searched</if>
+            <if test="customBirthday != null">,custom_birthday</if>
+            <if test="projectId != null">,project_id</if>
+            <if test="collaboratorId != null">,collaborator_id</if>
+            <if test="stageFlowSnapshotId != null">,stage_flow_snapshot_id</if>
+            <if test="stageFlowCode != null">,stage_flow_code</if>
+            <if test="stageCode != null">,stage_code</if>
+            <if test="dimensionId != null">,dimension_id</if>
+            <if test="printCount != null">,print_count</if>
+            <if test="wechatCustomerUserId != null">,wechat_customer_user_id</if>
+            <if test="wechatCustomerType != null">,wechat_customer_type</if>
+            <if test="wechatCustomerAvatar != null">,wechat_customer_avatar</if>
+            <if test="flowCurNodeApproverId != null">,flow_cur_node_approver_id</if>
+            <if test="flowCurNodeName != null">,flow_cur_node_name</if>
+            <if test="flowLastApproveTime != null">,flow_last_approve_time</if>
+            <if test="restoreReason != null">,restore_reason</if>
+            <if test="restoreRemark != null">,restore_remark</if>
+            <if test="collaboratorDataId != null">,collaborator_data_id</if>
+            <if test="creatorDataId != null">,creator_data_id</if>
+            <if test="changerDataId != null">,changer_data_id</if>
+            <if test="invalidOperatorDataId != null">,invalid_operator_data_id</if>
+            <if test="lastChargerDataId != null">,last_charger_data_id</if>
+            <if test="flowCurNodeApproverDataId != null">,flow_cur_node_approver_data_id</if>
+            <if test="chargerDepartmentDataId != null">,charger_department_data_id</if>
+            <if test="aiMeetingRecordId != null">,ai_meeting_record_id</if>
+            <if test="aiMeetingTime != null">,ai_meeting_time</if>
+            <if test="aiMeetingCnfMethod != null">,ai_meeting_cnf_method</if>
+            <if test="aiMeetingReviewId != null">,ai_meeting_review_id</if>
+            <if test="aiMeetingReviewRiskType != null">,ai_meeting_review_risk_type</if>
+            <if test="aiMeetingReviewPreview != null">,ai_meeting_review_preview</if>
+            <!-- SO扩展字段 -->
+            <if test="keepType != null">,keep_type</if>
+            <if test="keepTime != null">,keep_time</if>
+            <if test="keepContent != null">,keep_content</if>
+            <if test="keepRecordUserId != null">,keep_record_user_id</if>
+            <if test="keepRecordStatus != null">,keep_record_status</if>
+            <if test="relateSaleClueName != null">,relate_sale_clue_name</if>
+            <if test="relateSaleClueCreatorId != null">,relate_sale_clue_creator_id</if>
+            <if test="superiorName != null">,superior_name</if>
+            <if test="projectName != null">,project_name</if>
+            <if test="dimensionName != null">,dimension_name</if>
+            <if test="relateSaleClueCreatorDataId != null">,relate_sale_clue_creator_data_id</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,#{id}</if>
+            <if test="instanceId != null">,#{instanceId}</if>
+            <if test="corpId != null">,#{corpId}</if>
+            <if test="templateId != null">,#{templateId}</if>
+            <if test="seasId != null">,#{seasId}</if>
+            <if test="joinTime != null">,#{joinTime}</if>
+            <if test="receiveTime != null">,#{receiveTime}</if>
+            <if test="expiredTime != null">,#{expiredTime}</if>
+            <if test="undealExpiredTime != null">,#{undealExpiredTime}</if>
+            <if test="unsignExpiredTime != null">,#{unsignExpiredTime}</if>
+            <if test="recycleRule != null">,#{recycleRule}</if>
+            <if test="customName != null">,#{customName}</if>
+            <if test="customNick != null">,#{customNick}</if>
+            <if test="uncId != null">,#{uncId}</if>
+            <if test="customLevel != null">,#{customLevel}</if>
+            <if test="customIndustry != null">,#{customIndustry}</if>
+            <if test="customSource != null">,#{customSource}</if>
+            <if test="customCountry != null">,#{customCountry}</if>
+            <if test="customProvince != null">,#{customProvince}</if>
+            <if test="customCity != null">,#{customCity}</if>
+            <if test="customDistrict != null">,#{customDistrict}</if>
+            <if test="customAddress != null">,#{customAddress}</if>
+            <if test="customAddressPoint != null">,#{customAddressPoint}</if>
+            <if test="customAddressLon != null">,#{customAddressLon}</if>
+            <if test="customAddressLat != null">,#{customAddressLat}</if>
+            <if test="customTele != null">,#{customTele}</if>
+            <if test="customFax != null">,#{customFax}</if>
+            <if test="customUrl != null">,#{customUrl}</if>
+            <if test="customEmail != null">,#{customEmail}</if>
+            <if test="customRemark != null">,#{customRemark}</if>
+            <if test="chargerId != null">,#{chargerId}</if>
+            <if test="chargerDataId != null">,#{chargerDataId}</if>
+            <if test="chargerDepartmentId != null">,#{chargerDepartmentId}</if>
+            <if test="creatorId != null">,#{creatorId}</if>
+            <if test="created != null">,#{created}</if>
+            <if test="changerId != null">,#{changerId}</if>
+            <if test="modified != null">,#{modified}</if>
+            <if test="keepId != null">,#{keepId}</if>
+            <if test="relateSaleClueId != null">,#{relateSaleClueId}</if>
+            <if test="signStatus != null">,#{signStatus}</if>
+            <if test="dealStatus != null">,#{dealStatus}</if>
+            <if test="lastTradedTime != null">,#{lastTradedTime}</if>
+            <if test="allocationStatus != null">,#{allocationStatus}</if>
+            <if test="invalidStatus != null">,#{invalidStatus}</if>
+            <if test="invalidTime != null">,#{invalidTime}</if>
+            <if test="invalidOperator != null">,#{invalidOperator}</if>
+            <if test="invalidReason != null">,#{invalidReason}</if>
+            <if test="invalidRemark != null">,#{invalidRemark}</if>
+            <if test="extendJson != null">,#{extendJson}</if>
+            <if test="flowStatus != null">,#{flowStatus}</if>
+            <if test="flowRemark != null">,#{flowRemark}</if>
+            <if test="lastChargerId != null">,#{lastChargerId}</if>
+            <if test="chargerChangeTime != null">,#{chargerChangeTime}</if>
+            <if test="superiorId != null">,#{superiorId}</if>
+            <if test="ifBSearched != null">,#{ifBSearched}</if>
+            <if test="customBirthday != null">,#{customBirthday}</if>
+            <if test="projectId != null">,#{projectId}</if>
+            <if test="collaboratorId != null">,#{collaboratorId}</if>
+            <if test="stageFlowSnapshotId != null">,#{stageFlowSnapshotId}</if>
+            <if test="stageFlowCode != null">,#{stageFlowCode}</if>
+            <if test="stageCode != null">,#{stageCode}</if>
+            <if test="dimensionId != null">,#{dimensionId}</if>
+            <if test="printCount != null">,#{printCount}</if>
+            <if test="wechatCustomerUserId != null">,#{wechatCustomerUserId}</if>
+            <if test="wechatCustomerType != null">,#{wechatCustomerType}</if>
+            <if test="wechatCustomerAvatar != null">,#{wechatCustomerAvatar}</if>
+            <if test="flowCurNodeApproverId != null">,#{flowCurNodeApproverId}</if>
+            <if test="flowCurNodeName != null">,#{flowCurNodeName}</if>
+            <if test="flowLastApproveTime != null">,#{flowLastApproveTime}</if>
+            <if test="restoreReason != null">,#{restoreReason}</if>
+            <if test="restoreRemark != null">,#{restoreRemark}</if>
+            <if test="collaboratorDataId != null">,#{collaboratorDataId}</if>
+            <if test="creatorDataId != null">,#{creatorDataId}</if>
+            <if test="changerDataId != null">,#{changerDataId}</if>
+            <if test="invalidOperatorDataId != null">,#{invalidOperatorDataId}</if>
+            <if test="lastChargerDataId != null">,#{lastChargerDataId}</if>
+            <if test="flowCurNodeApproverDataId != null">,#{flowCurNodeApproverDataId}</if>
+            <if test="chargerDepartmentDataId != null">,#{chargerDepartmentDataId}</if>
+            <if test="aiMeetingRecordId != null">,#{aiMeetingRecordId}</if>
+            <if test="aiMeetingTime != null">,#{aiMeetingTime}</if>
+            <if test="aiMeetingCnfMethod != null">,#{aiMeetingCnfMethod}</if>
+            <if test="aiMeetingReviewId != null">,#{aiMeetingReviewId}</if>
+            <if test="aiMeetingReviewRiskType != null">,#{aiMeetingReviewRiskType}</if>
+            <if test="aiMeetingReviewPreview != null">,#{aiMeetingReviewPreview}</if>
+            <!-- SO扩展字段 -->
+            <if test="keepType != null">,#{keepType}</if>
+            <if test="keepTime != null">,#{keepTime}</if>
+            <if test="keepContent != null">,#{keepContent}</if>
+            <if test="keepRecordUserId != null">,#{keepRecordUserId}</if>
+            <if test="keepRecordStatus != null">,#{keepRecordStatus}</if>
+            <if test="relateSaleClueName != null">,#{relateSaleClueName}</if>
+            <if test="relateSaleClueCreatorId != null">,#{relateSaleClueCreatorId}</if>
+            <if test="superiorName != null">,#{superiorName}</if>
+            <if test="projectName != null">,#{projectName}</if>
+            <if test="dimensionName != null">,#{dimensionName}</if>
+            <if test="relateSaleClueCreatorDataId != null">,#{relateSaleClueCreatorDataId}</if>
+        </trim>
+        ON CONFLICT (corp_id,id) DO NOTHING
+    </insert>
+
+    <!-- 批量插入（PostgreSQL） -->
+    <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+        INSERT INTO <include refid="table_name"/>
+        (
+            id,instance_id,corp_id,template_id,seas_id,join_time,receive_time,expired_time,undeal_expired_time,unsign_expired_time,
+            recycle_rule,custom_name,custom_nick,unc_id,custom_level,custom_industry,custom_source,
+            custom_country,custom_province,custom_city,custom_district,custom_address,
+            custom_address_point,custom_address_lon,custom_address_lat,custom_tele,custom_fax,custom_url,custom_email,custom_remark,
+            charger_id,charger_data_id,charger_department_id,creator_id,created,changer_id,modified,
+            keep_id,relate_sale_clue_id,sign_status,deal_status,last_traded_time,allocation_status,
+            invalid_status,invalid_time,invalid_operator,invalid_reason,invalid_remark,
+            extend_json,flow_status,flow_remark,last_charger_id,charger_change_time,superior_id,if_b_searched,custom_birthday,project_id,
+            collaborator_id,stage_flow_snapshot_id,stage_flow_code,stage_code,dimension_id,
+            print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,
+            flow_cur_node_approver_id,flow_cur_node_name,flow_last_approve_time,restore_reason,restore_remark,
+            collaborator_data_id,creator_data_id,changer_data_id,invalid_operator_data_id,last_charger_data_id,
+            flow_cur_node_approver_data_id,charger_department_data_id,
+            ai_meeting_record_id,ai_meeting_time,ai_meeting_cnf_method,ai_meeting_review_id,ai_meeting_review_risk_type,ai_meeting_review_preview,
+            keep_type,keep_time,keep_content,keep_record_user_id,keep_record_status,
+            relate_sale_clue_name,relate_sale_clue_creator_id,superior_name,project_name,dimension_name,
+            relate_sale_clue_creator_data_id
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id},#{item.instanceId},#{item.corpId},#{item.templateId},#{item.seasId},#{item.joinTime},#{item.receiveTime},
+                #{item.expiredTime},#{item.undealExpiredTime},#{item.unsignExpiredTime},#{item.recycleRule},#{item.customName},#{item.customNick},
+                #{item.uncId},#{item.customLevel},#{item.customIndustry},#{item.customSource},#{item.customCountry},#{item.customProvince},
+                #{item.customCity},#{item.customDistrict},#{item.customAddress},#{item.customAddressPoint},#{item.customAddressLon},
+                #{item.customAddressLat},#{item.customTele},#{item.customFax},#{item.customUrl},#{item.customEmail},#{item.customRemark},
+                #{item.chargerId},#{item.chargerDataId},#{item.chargerDepartmentId},#{item.creatorId},#{item.created},#{item.changerId},
+                #{item.modified},#{item.keepId},#{item.relateSaleClueId},#{item.signStatus},#{item.dealStatus},#{item.lastTradedTime},
+                #{item.allocationStatus},#{item.invalidStatus},#{item.invalidTime},#{item.invalidOperator},#{item.invalidReason},
+                #{item.invalidRemark},#{item.extendJson},#{item.flowStatus},#{item.flowRemark},#{item.lastChargerId},#{item.chargerChangeTime},
+                #{item.superiorId},#{item.ifBSearched},#{item.customBirthday},#{item.projectId},#{item.collaboratorId},#{item.stageFlowSnapshotId},
+                #{item.stageFlowCode},#{item.stageCode},#{item.dimensionId},#{item.printCount},#{item.wechatCustomerUserId},
+                #{item.wechatCustomerType},#{item.wechatCustomerAvatar},#{item.flowCurNodeApproverId},#{item.flowCurNodeName},
+                #{item.flowLastApproveTime},#{item.restoreReason},#{item.restoreRemark},#{item.collaboratorDataId},#{item.creatorDataId},
+                #{item.changerDataId},#{item.invalidOperatorDataId},#{item.lastChargerDataId},#{item.flowCurNodeApproverDataId},
+                #{item.chargerDepartmentDataId},#{item.aiMeetingRecordId},#{item.aiMeetingTime},#{item.aiMeetingCnfMethod},
+                #{item.aiMeetingReviewId},#{item.aiMeetingReviewRiskType},#{item.aiMeetingReviewPreview},
+                #{item.keepType},#{item.keepTime},#{item.keepContent},#{item.keepRecordUserId},#{item.keepRecordStatus},
+                #{item.relateSaleClueName},#{item.relateSaleClueCreatorId},#{item.superiorName},#{item.projectName},#{item.dimensionName},
+                #{item.relateSaleClueCreatorDataId}
+            )
+        </foreach>
+        ON CONFLICT (corp_id,id) DO NOTHING
+    </insert>
+
+    <!-- 根据主键更新（PostgreSQL）支持选择性更新 -->
+    <update id="pg_updateFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+        UPDATE <include refid="table_name"/>
+        <choose>
+            <!-- 选择性更新：仅更新非null字段 -->
+            <when test="selective == true">
+                <trim prefix="SET" prefixOverrides=",">
+                    <if test="record.instanceId != null">,instance_id=#{record.instanceId}</if>
+                    <if test="record.corpId != null">,corp_id=#{record.corpId}</if>
+                    <if test="record.templateId != null">,template_id=#{record.templateId}</if>
+                    <if test="record.seasId != null">,seas_id=#{record.seasId}</if>
+                    <if test="record.joinTime != null">,join_time=#{record.joinTime}</if>
+                    <if test="record.receiveTime != null">,receive_time=#{record.receiveTime}</if>
+                    <if test="record.expiredTime != null">,expired_time=#{record.expiredTime}</if>
+                    <if test="record.undealExpiredTime != null">,undeal_expired_time=#{record.undealExpiredTime}</if>
+                    <if test="record.unsignExpiredTime != null">,unsign_expired_time=#{record.unsignExpiredTime}</if>
+                    <if test="record.recycleRule != null">,recycle_rule=#{record.recycleRule}</if>
+                    <if test="record.customName != null">,custom_name=#{record.customName}</if>
+                    <if test="record.customNick != null">,custom_nick=#{record.customNick}</if>
+                    <if test="record.uncId != null">,unc_id=#{record.uncId}</if>
+                    <if test="record.customLevel != null">,custom_level=#{record.customLevel}</if>
+                    <if test="record.customIndustry != null">,custom_industry=#{record.customIndustry}</if>
+                    <if test="record.customSource != null">,custom_source=#{record.customSource}</if>
+                    <if test="record.customCountry != null">,custom_country=#{record.customCountry}</if>
+                    <if test="record.customProvince != null">,custom_province=#{record.customProvince}</if>
+                    <if test="record.customCity != null">,custom_city=#{record.customCity}</if>
+                    <if test="record.customDistrict != null">,custom_district=#{record.customDistrict}</if>
+                    <if test="record.customAddress != null">,custom_address=#{record.customAddress}</if>
+                    <if test="record.customAddressPoint != null">,custom_address_point=#{record.customAddressPoint}</if>
+                    <if test="record.customAddressLon != null">,custom_address_lon=#{record.customAddressLon}</if>
+                    <if test="record.customAddressLat != null">,custom_address_lat=#{record.customAddressLat}</if>
+                    <if test="record.customTele != null">,custom_tele=#{record.customTele}</if>
+                    <if test="record.customFax != null">,custom_fax=#{record.customFax}</if>
+                    <if test="record.customUrl != null">,custom_url=#{record.customUrl}</if>
+                    <if test="record.customEmail != null">,custom_email=#{record.customEmail}</if>
+                    <if test="record.customRemark != null">,custom_remark=#{record.customRemark}</if>
+                    <if test="record.chargerId != null">,charger_id=#{record.chargerId}</if>
+                    <if test="record.chargerDataId != null">,charger_data_id=#{record.chargerDataId}</if>
+                    <if test="record.chargerDepartmentId != null">,charger_department_id=#{record.chargerDepartmentId}</if>
+                    <if test="record.creatorId != null">,creator_id=#{record.creatorId}</if>
+                    <if test="record.created != null">,created=#{record.created}</if>
+                    <if test="record.changerId != null">,changer_id=#{record.changerId}</if>
+                    <if test="record.modified != null">,modified=#{record.modified}</if>
+                    <if test="record.keepId != null">,keep_id=#{record.keepId}</if>
+                    <if test="record.relateSaleClueId != null">,relate_sale_clue_id=#{record.relateSaleClueId}</if>
+                    <if test="record.signStatus != null">,sign_status=#{record.signStatus}</if>
+                    <if test="record.dealStatus != null">,deal_status=#{record.dealStatus}</if>
+                    <if test="record.lastTradedTime != null">,last_traded_time=#{record.lastTradedTime}</if>
+                    <if test="record.allocationStatus != null">,allocation_status=#{record.allocationStatus}</if>
+                    <if test="record.invalidStatus != null">,invalid_status=#{record.invalidStatus}</if>
+                    <if test="record.invalidTime != null">,invalid_time=#{record.invalidTime}</if>
+                    <if test="record.invalidOperator != null">,invalid_operator=#{record.invalidOperator}</if>
+                    <if test="record.invalidReason != null">,invalid_reason=#{record.invalidReason}</if>
+                    <if test="record.invalidRemark != null">,invalid_remark=#{record.invalidRemark}</if>
+                    <if test="record.extendJson != null">,extend_json=#{record.extendJson}</if>
+                    <if test="record.flowStatus != null">,flow_status=#{record.flowStatus}</if>
+                    <if test="record.flowRemark != null">,flow_remark=#{record.flowRemark}</if>
+                    <if test="record.lastChargerId != null">,last_charger_id=#{record.lastChargerId}</if>
+                    <if test="record.chargerChangeTime != null">,charger_change_time=#{record.chargerChangeTime}</if>
+                    <if test="record.superiorId != null">,superior_id=#{record.superiorId}</if>
+                    <if test="record.ifBSearched != null">,if_b_searched=#{record.ifBSearched}</if>
+                    <if test="record.customBirthday != null">,custom_birthday=#{record.customBirthday}</if>
+                    <if test="record.projectId != null">,project_id=#{record.projectId}</if>
+                    <if test="record.collaboratorId != null">,collaborator_id=#{record.collaboratorId}</if>
+                    <if test="record.stageFlowSnapshotId != null">,stage_flow_snapshot_id=#{record.stageFlowSnapshotId}</if>
+                    <if test="record.stageFlowCode != null">,stage_flow_code=#{record.stageFlowCode}</if>
+                    <if test="record.stageCode != null">,stage_code=#{record.stageCode}</if>
+                    <if test="record.dimensionId != null">,dimension_id=#{record.dimensionId}</if>
+                    <if test="record.printCount != null">,print_count=#{record.printCount}</if>
+                    <if test="record.wechatCustomerUserId != null">,wechat_customer_user_id=#{record.wechatCustomerUserId}</if>
+                    <if test="record.wechatCustomerType != null">,wechat_customer_type=#{record.wechatCustomerType}</if>
+                    <if test="record.wechatCustomerAvatar != null">,wechat_customer_avatar=#{record.wechatCustomerAvatar}</if>
+                    <if test="record.flowCurNodeApproverId != null">,flow_cur_node_approver_id=#{record.flowCurNodeApproverId}</if>
+                    <if test="record.flowCurNodeName != null">,flow_cur_node_name=#{record.flowCurNodeName}</if>
+                    <if test="record.flowLastApproveTime != null">,flow_last_approve_time=#{record.flowLastApproveTime}</if>
+                    <if test="record.restoreReason != null">,restore_reason=#{record.restoreReason}</if>
+                    <if test="record.restoreRemark != null">,restore_remark=#{record.restoreRemark}</if>
+                    <if test="record.collaboratorDataId != null">,collaborator_data_id=#{record.collaboratorDataId}</if>
+                    <if test="record.creatorDataId != null">,creator_data_id=#{record.creatorDataId}</if>
+                    <if test="record.changerDataId != null">,changer_data_id=#{record.changerDataId}</if>
+                    <if test="record.invalidOperatorDataId != null">,invalid_operator_data_id=#{record.invalidOperatorDataId}</if>
+                    <if test="record.lastChargerDataId != null">,last_charger_data_id=#{record.lastChargerDataId}</if>
+                    <if test="record.flowCurNodeApproverDataId != null">,flow_cur_node_approver_data_id=#{record.flowCurNodeApproverDataId}</if>
+                    <if test="record.chargerDepartmentDataId != null">,charger_department_data_id=#{record.chargerDepartmentDataId}</if>
+                    <if test="record.aiMeetingRecordId != null">,ai_meeting_record_id=#{record.aiMeetingRecordId}</if>
+                    <if test="record.aiMeetingTime != null">,ai_meeting_time=#{record.aiMeetingTime}</if>
+                    <if test="record.aiMeetingCnfMethod != null">,ai_meeting_cnf_method=#{record.aiMeetingCnfMethod}</if>
+                    <if test="record.aiMeetingReviewId != null">,ai_meeting_review_id=#{record.aiMeetingReviewId}</if>
+                    <if test="record.aiMeetingReviewRiskType != null">,ai_meeting_review_risk_type=#{record.aiMeetingReviewRiskType}</if>
+                    <if test="record.aiMeetingReviewPreview != null">,ai_meeting_review_preview=#{record.aiMeetingReviewPreview}</if>
+                    <!-- SO扩展字段 -->
+                    <if test="record.keepType != null">,keep_type=#{record.keepType}</if>
+                    <if test="record.keepTime != null">,keep_time=#{record.keepTime}</if>
+                    <if test="record.keepContent != null">,keep_content=#{record.keepContent}</if>
+                    <if test="record.keepRecordUserId != null">,keep_record_user_id=#{record.keepRecordUserId}</if>
+                    <if test="record.keepRecordStatus != null">,keep_record_status=#{record.keepRecordStatus}</if>
+                    <if test="record.relateSaleClueName != null">,relate_sale_clue_name=#{record.relateSaleClueName}</if>
+                    <if test="record.relateSaleClueCreatorId != null">,relate_sale_clue_creator_id=#{record.relateSaleClueCreatorId}</if>
+                    <if test="record.superiorName != null">,superior_name=#{record.superiorName}</if>
+                    <if test="record.projectName != null">,project_name=#{record.projectName}</if>
+                    <if test="record.dimensionName != null">,dimension_name=#{record.dimensionName}</if>
+                    <if test="record.relateSaleClueCreatorDataId != null">,relate_sale_clue_creator_data_id=#{record.relateSaleClueCreatorDataId}</if>
+                </trim>
+            </when>
+            <!-- 全量更新：更新所有字段，包括null值 -->
+            <otherwise>
+                SET
+                instance_id=#{record.instanceId},template_id=#{record.templateId},seas_id=#{record.seasId},
+                join_time=#{record.joinTime},receive_time=#{record.receiveTime},expired_time=#{record.expiredTime},
+                undeal_expired_time=#{record.undealExpiredTime},unsign_expired_time=#{record.unsignExpiredTime},
+                recycle_rule=#{record.recycleRule},custom_name=#{record.customName},custom_nick=#{record.customNick},
+                unc_id=#{record.uncId},custom_level=#{record.customLevel},custom_industry=#{record.customIndustry},
+                custom_source=#{record.customSource},custom_country=#{record.customCountry},custom_province=#{record.customProvince},
+                custom_city=#{record.customCity},custom_district=#{record.customDistrict},custom_address=#{record.customAddress},
+                custom_address_point=#{record.customAddressPoint},custom_address_lon=#{record.customAddressLon},
+                custom_address_lat=#{record.customAddressLat},custom_tele=#{record.customTele},custom_fax=#{record.customFax},
+                custom_url=#{record.customUrl},custom_email=#{record.customEmail},custom_remark=#{record.customRemark},
+                charger_id=#{record.chargerId},charger_data_id=#{record.chargerDataId},
+                charger_department_id=#{record.chargerDepartmentId},creator_id=#{record.creatorId},created=#{record.created},
+                changer_id=#{record.changerId},modified=#{record.modified},keep_id=#{record.keepId},
+                relate_sale_clue_id=#{record.relateSaleClueId},sign_status=#{record.signStatus},deal_status=#{record.dealStatus},
+                last_traded_time=#{record.lastTradedTime},allocation_status=#{record.allocationStatus},
+                invalid_status=#{record.invalidStatus},invalid_time=#{record.invalidTime},invalid_operator=#{record.invalidOperator},
+                invalid_reason=#{record.invalidReason},invalid_remark=#{record.invalidRemark},extend_json=#{record.extendJson},
+                flow_status=#{record.flowStatus},flow_remark=#{record.flowRemark},last_charger_id=#{record.lastChargerId},
+                charger_change_time=#{record.chargerChangeTime},superior_id=#{record.superiorId},if_b_searched=#{record.ifBSearched},
+                custom_birthday=#{record.customBirthday},project_id=#{record.projectId},collaborator_id=#{record.collaboratorId},
+                stage_flow_snapshot_id=#{record.stageFlowSnapshotId},stage_flow_code=#{record.stageFlowCode},
+                stage_code=#{record.stageCode},dimension_id=#{record.dimensionId},print_count=#{record.printCount},
+                wechat_customer_user_id=#{record.wechatCustomerUserId},wechat_customer_type=#{record.wechatCustomerType},
+                wechat_customer_avatar=#{record.wechatCustomerAvatar},flow_cur_node_approver_id=#{record.flowCurNodeApproverId},
+                flow_cur_node_name=#{record.flowCurNodeName},flow_last_approve_time=#{record.flowLastApproveTime},
+                restore_reason=#{record.restoreReason},restore_remark=#{record.restoreRemark},
+                collaborator_data_id=#{record.collaboratorDataId},creator_data_id=#{record.creatorDataId},
+                changer_data_id=#{record.changerDataId},invalid_operator_data_id=#{record.invalidOperatorDataId},
+                last_charger_data_id=#{record.lastChargerDataId},flow_cur_node_approver_data_id=#{record.flowCurNodeApproverDataId},
+                charger_department_data_id=#{record.chargerDepartmentDataId},
+                ai_meeting_record_id=#{record.aiMeetingRecordId},ai_meeting_time=#{record.aiMeetingTime},
+                ai_meeting_cnf_method=#{record.aiMeetingCnfMethod},ai_meeting_review_id=#{record.aiMeetingReviewId},
+                ai_meeting_review_risk_type=#{record.aiMeetingReviewRiskType},ai_meeting_review_preview=#{record.aiMeetingReviewPreview},
+                keep_type=#{record.keepType},keep_time=#{record.keepTime},keep_content=#{record.keepContent},
+                keep_record_user_id=#{record.keepRecordUserId},keep_record_status=#{record.keepRecordStatus},
+                relate_sale_clue_name=#{record.relateSaleClueName},relate_sale_clue_creator_id=#{record.relateSaleClueCreatorId},
+                superior_name=#{record.superiorName},project_name=#{record.projectName},dimension_name=#{record.dimensionName},
+                relate_sale_clue_creator_data_id=#{record.relateSaleClueCreatorDataId}
+            </otherwise>
+        </choose>
+        WHERE id=#{record.id}
+    </update>
+
+</mapper>

@@ -1,0 +1,79 @@
+package com.raycloud.yc.eco.ding.app.customer.query;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.form.engine.module.common.enums.QueryType;
+import com.raycloud.ding.form.engine.module.common.query.BusinessDeployBaseQuery;
+import com.raycloud.ding.form.engine.module.field.enums.DomType;
+import com.raycloud.ding.form.engine.module.field.enums.FieldType;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import org.apache.commons.lang3.StringUtils;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ * 客户基础查询对象
+ * 用于标准CRUD查询条件构建，不包含JOIN关联表
+ *
+ * 设计思路：
+ * - 分表策略：仅设置主表tableId，去除JOIN关联表的tableId
+ * - 字段映射：不带表别名前缀（无JOIN时直接使用字段名）
+ * - 继承基类：复用BusinessDeployBaseQuery的通用查询逻辑
+ *
+ * @author 管辉俊
+ */
+public class CorpCustomerBasicQuery extends BusinessDeployBaseQuery {
+
+    @Override
+    public Map<String, Object> getParams() throws SQLException {
+        Map<String, Object> params = super.getParams();
+        try {
+            String corpId = this.getCorpId();
+            // corpId为空时无法定位分表，抛出异常
+            if (StringUtils.isBlank(corpId)) {
+                throw new SQLException("分表ID所需的corpId为空");
+            }
+            // 仅设置主表tableId，去除JOIN关联表的tableId
+            params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        } catch (ParameterException e) {
+            throw new SQLException(e.getMessage());
+        }
+        return params;
+    }
+
+    @Override
+    public Map<String, QueryType> getTypeSet() {
+        super.getTypeSet();
+        // 业务字段类型映射，不带表别名前缀
+        typeMap.put("instance_id", new QueryType("instance_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("seas_id", new QueryType("seas_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("join_time", new QueryType("join_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("receive_time", new QueryType("receive_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("expired_time", new QueryType("expired_time", FieldType.SYSTEM_FIELD, DomType.DATETIME));
+        typeMap.put("custom_name", new QueryType("custom_name", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("custom_nick", new QueryType("custom_nick", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("unc_id", new QueryType("unc_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("custom_level", new QueryType("custom_level", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("custom_industry", new QueryType("custom_industry", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("custom_source", new QueryType("custom_source", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("custom_country", new QueryType("custom_country", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("custom_province", new QueryType("custom_province", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("custom_city", new QueryType("custom_city", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("custom_district", new QueryType("custom_district", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("custom_address", new QueryType("custom_address", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("custom_tele", new QueryType("custom_tele", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("custom_email", new QueryType("custom_email", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("sign_status", new QueryType("sign_status", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("deal_status", new QueryType("deal_status", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("allocation_status", new QueryType("allocation_status", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("superior_id", new QueryType("superior_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("project_id", new QueryType("project_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("wechat_customer_user_id", new QueryType("wechat_customer_user_id", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("wechat_customer_type", new QueryType("wechat_customer_type", FieldType.SYSTEM_FIELD, DomType.SELECT));
+        typeMap.put("stage_flow_code", new QueryType("stage_flow_code", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("stage_code", new QueryType("stage_code", FieldType.SYSTEM_FIELD, DomType.INPUT));
+        typeMap.put("dimension_id", new QueryType("dimension_id", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        typeMap.put("print_count", new QueryType("print_count", FieldType.SYSTEM_FIELD, DomType.INTEGER));
+        return super.typeMap;
+    }
+}

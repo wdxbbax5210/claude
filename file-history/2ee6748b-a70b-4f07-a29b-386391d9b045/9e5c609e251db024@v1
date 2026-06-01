@@ -1,0 +1,244 @@
+# 编码风格规范 - 注释与注解
+
+> 基于5个样本类提炼：SearchEngineQueryService、SearchEngineQueryServiceImpl、CorpQuotation、AIChatHistoryDTO、AIAsstCatg
+
+---
+
+## 一、注释风格
+
+### 1.1 类注释
+
+**格式**：概述 + 设计思路 + 配置示例
+
+```java
+/**
+ * 搜索引擎服务切换实现类
+ * 支持通过CacheService配置动态切换查询源（Solr/ES）
+ *
+ * 设计思路：
+ * - 装饰器模式：包装SearchEngineService，加入切换逻辑
+ * - 配置驱动：通过CacheService存储配置，实现动态切换
+ * - 企业级粒度：以corpId+deployId为维度独立切换
+ *
+ * 配置示例：
+ * cacheService.put(corpId + "_query_source_" + deployId, "es", 86400);
+ */
+@Service("SearchEngineQueryService")
+public class SearchEngineQueryServiceImpl implements SearchEngineQueryService {
+```
+
+---
+
+### 1.2 方法注释
+
+**格式**：完整JavaDoc，所有参数都有说明，返回值列举可能情况
+
+**规则**：
+- 接口方法：必须有完整JavaDoc注释
+- 实现类方法：如果实现了接口，无需重复注释；如果是私有方法或非接口实现，需要注释
+
+```java
+// 接口定义（必须有注释）
+public interface SearchEngineQueryService {
+    /**
+     * 获取查询源配置
+     * 从CacheService读取指定企业和业务对象的查询源配置
+     *
+     * @param corpId   企业ID，用于区分不同企业的配置
+     * @param deployId 业务对象ID，用于区分同一企业不同业务对象
+     * @return "es"表示ES查询，"solr"表示Solr查询，null表示未配置
+     */
+    String getQuerySource(String corpId, String deployId);
+}
+
+// 实现类（无需重复注释）
+@Service("SearchEngineQueryService")
+public class SearchEngineQueryServiceImpl implements SearchEngineQueryService {
+    @Override
+    public String getQuerySource(String corpId, String deployId) {
+        // 实现逻辑
+    }
+
+    // 私有方法需要注释
+    /**
+     * 构建缓存键
+     *
+     * @param corpId   企业ID
+     * @param deployId 业务对象ID
+     * @return 完整缓存键
+     */
+    private String buildCacheKey(String corpId, String deployId) {
+        return corpId + "_query_source_" + deployId;
+    }
+}
+```
+
+---
+
+### 1.4 字段注释
+
+**规则**：
+- `@Autowired` 注入的字段：无需注释，依赖注入本身就是声明式的
+- 常量字段：必须有注释，说明用途和格式示例
+
+```java
+// 依赖注入字段（无需注释）
+@Autowired
+private LayoutFieldProcessor layoutFieldProcessor;
+
+@Autowired
+private CommonProcessService commonProcessService;
+
+// 常量字段（必须有注释）
+/**
+ * 查询源配置缓存键前缀
+ * 完整键格式：corpId + "_query_source_" + deployId
+ * 示例："corp123_query_source_quotation"
+ */
+private static final String QUERY_SOURCE_CACHE_KEY_PREFIX = "_query_source_";
+```
+
+---
+
+### 1.5 行内注释
+
+**规则**：方法内每一行代码都必须有注释，说明意图而非实现
+
+**要点**：
+- 注释说明意图而非实现，3-12字
+- 注释紧邻代码，无空行
+- 每一行代码对应一条注释
+
+```java
+@Override
+public Result<Map<String, Object>> getListWithPage(...) {
+    // 获取查询源配置
+    String querySource = getQuerySource(corpId, deployId);
+    // 如果配置为ES查询，执行ES分页查询
+    if (QUERY_SOURCE_ES.equals(querySource)) {
+        // 查询ES
+        return queryFromES(corpId, deployId, deploy, ...);
+    }
+    // 未配置或配置为Solr时，使用默认搜索引擎
+    return searchEngineService.getListWithPage(corpId, deployId, deploy, ...);
+}
+```
+
+---
+
+### 1.6 异常注释
+
+**格式**：catch首行说明降级策略 + warn日志 + 上下文参数
+
+```java
+try {
+    String cacheKey = corpId + QUERY_SOURCE_CACHE_KEY_PREFIX + deployId;
+    Serializable value = cacheService.get(cacheKey);
+    return value != null ? value.toString() : null;
+} catch (Exception e) {
+    // 缓存读取异常时使用默认逻辑（Solr）
+    logger.warn("获取查询源配置失败，使用默认逻辑: corpId={}, deployId={}, error={}",
+                corpId, deployId, e.getMessage());
+    return null;
+}
+```
+
+---
+
+### 1.7 空值注释
+
+**要点**：说明原因 + 处理策略，使用 `null == variable` 风格
+
+```java
+// 如果BusinessDeploy为空，需要从数据库查询获取
+if (null == deploy) {
+    deploy = businessDeployProcessor.findBusinessDeployObject(corpId, deployId);
+}
+// BusinessDeploy不存在时记录警告并返回空结果
+if (null == deploy) {
+    logger.warn("ES查询失败，BusinessDeploy不存在: corpId={}, deployId={}", corpId, deployId);
+    return new Result<>();
+}
+```
+
+---
+
+## 二、注解使用规范
+
+### 2.1 类级别注解顺序
+
+**顺序**：Lombok → Swagger → 继承
+
+```java
+// DTO示例
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+@ApiModel(description = "历史会话记录DTO")
+public class AIChatHistoryDTO implements Serializable {
+```
+
+```java
+// POJO示例
+@Getter
+@Setter
+@ApiModel
+public class CorpQuotation extends BusinessDeployBasePojo {
+```
+
+---
+
+### 2.2 各类型注解组合
+
+| 类型 | 注解组合 | 说明 |
+|------|----------|------|
+| **DTO** | `@Data + @NoArgsConstructor + @AllArgsConstructor + @SuperBuilder` | 纯数据传输，继承用SuperBuilder |
+| **POJO** | `@Getter + @Setter` | 便于特殊getter逻辑覆盖 |
+| **Service** | `@Service("BeanName")` | 显式指定名称，与接口名一致 |
+| **枚举** | 无类注解，key/val双字段 | 编码值 + 中文描述 |
+
+---
+
+### 2.3 字段注解顺序
+
+**顺序**：Swagger → ES → JSON
+
+```java
+@ApiModelProperty(value = "报价单编号")
+@Field(type = FieldType.Keyword, name = "quotation_number", store = true)
+@JSONField(name = "quotation_number")
+private String quotationNumber;
+```
+
+**要点**：
+- ES `@Field`：必填type、name、store；Date类型需指定pattern
+- JSON `@JSONField`：蛇形命名映射数据库字段
+- 每行一个注解，对齐美观
+
+---
+
+### 2.4 Swagger注解要点
+
+| 位置 | 使用规则 |
+|------|----------|
+| 类级别 | DTO需要description，POJO继承基类可省略 |
+| 字段级别 | `hidden=true` 隐藏serialVersionUID、临时字段、已废弃字段 |
+
+---
+
+## 三、核心规范速查
+
+| 类别 | 规范 |
+|------|------|
+| 类注释 | 概述 + 设计思路 + 配置示例 |
+| 方法注释 | 完整JavaDoc，所有参数都有说明；接口实现无需重复注释 |
+| 常量注释 | 用途 + 完整格式示例 |
+| 字段注释 | @Autowired注入无需注释，常量必须有注释 |
+| 行内注释 | 方法内每一行都必须有注释，说明意图而非实现 |
+| 异常注释 | catch首行说明降级策略 + warn日志 |
+| 空值注释 | 说明原因和处理策略 |
+| 类注解顺序 | Lombok → Swagger → 继承 |
+| Service注解 | 显式指定 `"BeanName"` |
+| POJO字段注解 | Swagger → ES → JSON |
+| Lombok选择 | POJO用@Getter/@Setter，DTO用@Data |

@@ -1,0 +1,337 @@
+# 缓存雪崩防护设计 - 首页报表API
+
+> 方案4：两阶段快速返回 + 异步预热（简化版：单层缓存、无监控）
+
+---
+
+## 一、问题背景
+
+首页报表接口在高峰时段（9:00、14:00）因大量请求同时穿透缓存导致：
+- 数据库瞬时压力激增
+- 响应时间从 <500ms 飙升至 5-15s
+- Tomcat 线程池耗尽，影响其他接口
+
+---
+
+## 二、方案选型
+
+| 方案 | 优点 | 缺点 | 结论 |
+|------|------|------|------|
+| 方案1：随机过期时间 | 简单，无侵入 | 无法解决首次预热并发穿透 | 排除 |
+| 方案2：请求合并 | 减少穿透 | 阻塞等待线程耗尽 | 排除 |
+| 方案3：串行预热 | 简单 | 性能差，用户等待 | 排除 |
+| **方案4：两阶段快速返回 + 异步预热** | 不阻塞、线程安全、用户体验好 | 需改造前端 | **选择** |
+
+---
+
+## 三、核心设计
+
+### 3.1 两阶段返回流程
+
+```
+用户请求 → 查缓存 → 缓存存在？ → 直接返回数据(loading=false)
+                    ↓ 缓存不存在
+                    ↓
+              异步提交预热任务 → 立即返回"加载中"(loading=true,loadingCode=1)
+                    ↓
+              后台预热完成 → 写缓存(随机过期180+random(0-120)秒)
+                    ↓
+              前端3秒后重试(最多2次) → 命中缓存 → 返回数据
+```
+
+### 3.2 单层缓存 Key 设计
+
+**mergeKey = corpId + rptId + userIdsHash + timeKey**
+
+```
+示例：corp123_RPT_CUSTOMER_a1b2c3d_20260525140000
+```
+
+| 组成 | 说明 |
+|------|------|
+| corpId | 企业隔离 |
+| rptId | 报表类型标识（如 RPT_CUSTOMER） |
+| userIdsHash | 权限过滤后用户列表 MD5 前8位（排序后计算，保证一致性） |
+| timeKey | 时间维度键（rangeType + start/end 格式化） |
+
+**权限隔离机制**：不同用户拥有不同 userIds → 不同 mergeKey → 自然隔离，无需额外 cacheKey。
+
+### 3.3 预热线程池配置
+
+```java
+ThreadPoolExecutor preheatPool = new ThreadPoolExecutor(
+    10,     // 核心线程数
+    20,     // 最大线程数
+    60L,    // 空闲存活秒
+    TimeUnit.SECONDS,
+    new LinkedBlockingQueue<>(100),  // 队列容量
+    new ThreadPoolExecutor.CallerRunsPolicy()  // 拒绝策略：调用者执行
+);
+```
+
+---
+
+## 四、组件设计
+
+### 4.1 LoadingCode 枚举
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.model.enums;
+
+/**
+ * 报表数据加载状态码
+ */
+public enum LoadingCode {
+    /** 已加载完成 */
+    LOADED(0),
+    /** 正在加载中 */
+    LOADING(1),
+    /** 加载失败 */
+    FAILED(2);
+
+    private final int code;
+
+    LoadingCode(int code) {
+        this.code = code;
+    }
+
+    public int getCode() {
+        return code;
+    }
+}
+```
+
+### 4.2 HomeStatisticsVO 扩展字段
+
+```java
+// 在 HomeStatisticsVO.java 中新增字段
+
+/** 是否正在加载（true=需前端重试） */
+private Boolean loading;
+
+/** 加载状态码：0=已加载，1=加载中，2=失败 */
+private Integer loadingCode;
+
+// getter/setter...
+```
+
+所有报表 VO 继承 HomeStatisticsVO，自动拥有 loading/loadingCode 字段。
+
+### 4.3 CachePreheatService（预热服务）
+
+```java
+package com.raycloud.yc.eco.ding.app.sr.report.service.cache;
+
+import com.raycloud.yc.eco.ding.app.com.common.cache.CacheService;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CacheConstants;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.io.Serializable;
+import java.util.concurrent.*;
+
+/**
+ * 报表缓存预热服务
+ */
+@Service
+public class CachePreheatService {
+
+    private static final Logger logger = LoggerFactory.getLogger(CachePreheatService.class);
+
+    /** 预热锁前缀 */
+    private static final String PREHEAT_LOCK_PREFIX = "rpt_preheat_lock_";
+
+    /** 锁超时时间（毫秒）：防止预热任务卡死导致锁无法释放 */
+    private static final int LOCK_EXPIRE_MS = 30000;
+
+    @Autowired
+    private CacheService cacheService;
+
+    /** 预热线程池 */
+    private final ThreadPoolExecutor preheatPool = new ThreadPoolExecutor(
+            10, 20, 60L, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(100),
+            new ThreadPoolExecutor.CallerRunsPolicy()
+    );
+
+    /**
+     * 提交异步预热任务
+     *
+     * @param mergeKey    缓存键
+     * @param dataFetcher 数据获取函数
+     * @param expireSeconds 过期时间（秒）
+     */
+    public void submitPreheatTask(String mergeKey,
+                                   Callable<Serializable> dataFetcher,
+                                   int expireSeconds) {
+        preheatPool.submit(() -> {
+            String lockKey = PREHEAT_LOCK_PREFIX + mergeKey;
+            boolean locked = false;
+            try {
+                // 分布式锁防止重复预热
+                locked = cacheService.lock(lockKey, LOCK_EXPIRE_MS, 3, 100);
+                if (!locked) {
+                    logger.info("预热任务已由其他节点执行: {}", mergeKey);
+                    return;
+                }
+
+                // 执行数据查询
+                Serializable data = dataFetcher.call();
+
+                // 写入缓存（成功状态）
+                cacheService.put(mergeKey, data, expireSeconds);
+                logger.info("缓存预热成功: {}", mergeKey);
+
+            } catch (Exception e) {
+                logger.error("缓存预热失败: {}", mergeKey, e);
+                // 写入失败标记，前端展示友好提示
+                try {
+                    cacheService.put(mergeKey + "_status", LoadingCode.FAILED.getCode(),
+                            CacheConstants.DEFAULT_EXPIRE_5_MINS);
+                } catch (Exception ignored) {
+                }
+            } finally {
+                if (locked) {
+                    cacheService.releaseLock(lockKey);
+                }
+            }
+        });
+    }
+}
+```
+
+---
+
+## 五、前端集成
+
+### 5.1 重试逻辑示例（JavaScript）
+
+```javascript
+async function fetchHomeReport(reportId, params, maxRetries = 2) {
+    const response = await fetch(`/api/home/report/${reportId}`, {
+        method: 'POST',
+        body: JSON.stringify(params)
+    });
+    const data = await response.json();
+
+    // 首次返回：检查 loading 状态
+    if (data.loading && data.loadingCode === 1) {
+        // 显示"数据加载中"提示
+        showLoadingToast();
+
+        // 3秒后重试（最多2次）
+        for (let retry = 0; retry < maxRetries; retry++) {
+            await sleep(3000);
+            const retryResponse = await fetch(`/api/home/report/${reportId}`, {
+                method: 'POST',
+                body: JSON.stringify(params)
+            });
+            const retryData = await retryResponse.json();
+
+            if (!retryData.loading || retryData.loadingCode === 0) {
+                hideLoadingToast();
+                return retryData;
+            }
+        }
+
+        // 重试耗尽，显示友好提示
+        hideLoadingToast();
+        showErrorToast("数据加载超时，请稍后刷新");
+        return null;
+    }
+
+    // 失败状态
+    if (data.loadingCode === 2) {
+        showErrorToast("数据加载失败，请稍后重试");
+        return null;
+    }
+
+    // 已加载完成
+    return data;
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+```
+
+---
+
+## 六、配置参数
+
+| 参数 | 值 | 说明 |
+|------|-----|------|
+| 缓存基础过期 | 180秒 | 防止频繁穿透 |
+| 随机过期范围 | 0-120秒 | 防雪崩分散 |
+| 预热线程核心数 | 10 | 并发预热能力 |
+| 预热线程最大数 | 20 | 高峰扩容 |
+| 预热队列容量 | 100 | 防止任务堆积 |
+| 分布式锁超时 | 30秒 | 防止死锁 |
+| 前端重试间隔 | 3秒 | 平衡体验与压力 |
+| 前端最大重试 | 2次 | 避免无限等待 |
+
+---
+
+## 七、文件结构
+
+```
+appsr-report/src/main/java/.../report/
+├── handler/
+│   ├── HomeReportHandler.java               # 接口
+│   ├── AbsHomeReportHandler.java            # 抽象基类（含缓存逻辑）
+│   ├── HomeReportHandlerFactory.java        # 工厂
+│   └── impl/
+│       ├── CustomerHomeReportHandler.java
+│       ├── SaleOrderHomeReportHandler.java
+│       ├── OpportunityHomeReportHandler.java
+│       └── ... (其他 Handler)
+├── service/
+│   └── impl/
+│       └── HomeStatisticsServiceImpl.java   # 服务入口
+└── vo/
+    └── response/
+        └── HomeStatisticsVO.java            # 基类 VO
+```
+
+---
+
+## 八、实施步骤
+
+| 步骤 | 任务 | 预估工时 |
+|------|------|----------|
+| 1 | 创建 LoadingCode 枚举、扩展 HomeStatisticsVO | 0.5h |
+| 2 | 实现 CachePreheatService | 1h |
+| 3 | 改造 Handler 层缓存逻辑 | 1h |
+| 4 | 前端集成重试逻辑 | 2h |
+| 5 | 单元测试 + 集成测试 | 2h |
+| **合计** | | **6.5h** |
+
+---
+
+## 九、权限隔离验证
+
+**设计核心**：mergeKey = corpId + rptId + userIdsHash + timeKey
+
+| 用户角色 | userIds 来源 | mergeKey 差异 | 预热结果 |
+|----------|-------------|---------------|----------|
+| 全部数据权限 | 全企业用户 | corp123_RPT_CUSTOMER_all_... | 共享缓存 |
+| 部门数据权限 | 部门成员 ID 列表 | corp123_RPT_CUSTOMER_a1b2c3d_... | 部门独立缓存 |
+| 本人数据权限 | 仅自己 ID | corp123_RPT_CUSTOMER_abc123ef_... | 个人独立缓存 |
+
+**验证逻辑**：
+1. 不同权限 → 不同 userIds → 不同 Hash → 不同 mergeKey
+2. 同一权限组用户共享同一缓存命中
+3. 权限变更后 userIds 变化 → 新 mergeKey → 自动重新预热
+
+---
+
+## 十、风险点
+
+| 风险 | 缓解措施 |
+|------|----------|
+| 预热任务堆积 | CallerRunsPolicy 降级 + 队列容量限制 |
+| 分布式锁超时 | 30秒自动释放，防止死锁 |
+| 缓存写入失败 | 写入 FAILED 状态标记，前端友好提示 |
+| 前端重试穿透 | 最多2次，3秒间隔，压力可控 |

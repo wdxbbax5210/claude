@@ -1,0 +1,40 @@
+package com.raycloud.yc.eco.ding.mcp.form.data.request;
+
+import java.util.List;
+import java.util.Map;
+
+import com.raycloud.yc.eco.ding.mcp.common.request.BaseRequest;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * MCP 数据更新参数
+ * 继承 BaseRequest，包含 traceId
+ */
+@Getter
+@Setter
+@ApiModel
+public class FormDataUpdateRequest extends BaseRequest {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "业务对象ID", required = true, example = "customer")
+    private String deployId;
+
+    @ApiModelProperty(value = "数据ID", required = true, example = "12345")
+    private Long dataId;
+
+    @ApiModelProperty(value = "模板ID", example = "template_001")
+    private String templateId;
+
+    @ApiModelProperty(value = "主表单数据，key为字段名，value为字段值", required = true)
+    private Map<String, Object> data;
+
+    @ApiModelProperty(value = "子表单数据，key为子对象ID，value为子表单数据列表")
+    private Map<String, List<Map<String, Object>>> relationDatas;
+
+    @ApiModelProperty(value = "是否增量更新，true时只更新传入的字段，false时全量更新", example = "false")
+    private Boolean incrUpd = false;
+}

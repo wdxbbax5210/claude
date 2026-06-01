@@ -1,0 +1,157 @@
+package com.raycloud.yc.eco.ding.app.visit.plan.dao;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import com.raycloud.yc.eco.ding.app.visit.plan.pojo.CorpVisitPlan;
+import com.raycloud.yc.eco.ding.app.visit.plan.query.CorpVisitPlanBasicQuery;
+import com.raycloud.yc.eco.ding.commons.dao.support.SqlSessionMapClient;
+import org.springframework.stereotype.Repository;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * 拜访计划基础DAO（MySQL）
+ * 提供标准CRUD操作，不包含JOIN关联查询
+ *
+ * 设计思路：
+ * - 分表策略：使用CORP_SHARING_32，基于corpId定位表
+ * - sqlId命名：遵循singleBean前缀规范（MySQL标准）
+ * - 异常处理：DAO层不捕获异常，由Service层统一处理
+ *
+ * @author 管辉俊
+ */
+@Repository("CorpVisitPlanBasicDao")
+public class CorpVisitPlanBasicDao {
+
+    @Resource
+    private SqlSessionMapClient sqlSessionMapClient;
+
+    /**
+     * 新增拜访计划
+     *
+     * @param corpId 企业ID，用于分表定位
+     * @param record 拜访计划实体
+     * @return 插入成功返回记录ID，失败返回-1L
+     */
+    public Long insertSingleBean(String corpId, CorpVisitPlan record) {
+        record.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return (Long) sqlSessionMapClient.insert(corpId, "CorpVisitPlanBasic.insertSingleBean", record);
+    }
+
+    /**
+     * 根据主键查询拜访计划
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param id     记录主键ID
+     * @return 拜访计划实体，不存在返回null
+     */
+    public CorpVisitPlan querySingleBeanByKey(String corpId, Long id) {
+        CorpVisitPlan query = new CorpVisitPlan();
+        query.setCorpId(corpId);
+        query.setId(id);
+        query.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return (CorpVisitPlan) sqlSessionMapClient.queryForObject(corpId, "CorpVisitPlanBasic.querySingleBeanByKey", query);
+    }
+
+    /**
+     * 根据主键批量查询拜访计划
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表
+     * @return 拜访计划列表，不存在返回空列表
+     */
+    public List<CorpVisitPlan> querySingleBeanByKeys(String corpId, List<Long> ids) {
+        CorpVisitPlan query = new CorpVisitPlan();
+        query.setCorpId(corpId);
+        query.setIds(ids);
+        query.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.queryForList(corpId, "CorpVisitPlanBasic.querySingleBeanByKeys", query);
+    }
+
+    /**
+     * 根据主键删除拜访计划
+     *
+     * @param corpId 企业ID
+     * @param id     记录主键ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    public Integer deleteSingleBeanByKey(String corpId, Long id) {
+        CorpVisitPlan query = new CorpVisitPlan();
+        query.setCorpId(corpId);
+        query.setId(id);
+        query.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete(corpId, "CorpVisitPlanBasic.deleteSingleBeanByKey", query);
+    }
+
+    /**
+     * 根据主键批量删除拜访计划
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    public Integer deleteSingleBeanByKeys(String corpId, List<Long> ids) {
+        CorpVisitPlan query = new CorpVisitPlan();
+        query.setCorpId(corpId);
+        query.setIds(ids);
+        query.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete(corpId, "CorpVisitPlanBasic.deleteSingleBeanByKeys", query);
+    }
+
+    /**
+     * 根据企业删除所有拜访计划
+     *
+     * @param corpId 企业ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    public Integer deleteSingleBeanByCorpId(String corpId) {
+        CorpVisitPlan query = new CorpVisitPlan();
+        query.setCorpId(corpId);
+        query.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete(corpId, "CorpVisitPlanBasic.deleteSingleBeanByCorpId", query);
+    }
+
+    /**
+     * 根据主键更新拜访计划
+     *
+     * @param corpId 企业ID
+     * @param record 拜访计划实体
+     * @return 更新成功返回影响行数，异常返回-1
+     */
+    public Integer updateSingleBeanByKey(String corpId, CorpVisitPlan record) {
+        record.setCorpId(corpId);
+        record.setTableId(CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.update(corpId, "CorpVisitPlanBasic.updateSingleBeanByKey", record);
+    }
+
+    /**
+     * 分页查询拜访计划
+     *
+     * @param query 查询条件对象，包含分页参数和过滤条件
+     * @return 分页结果对象
+     */
+    public Result<CorpVisitPlan> querySingleBeanListWithPage(CorpVisitPlanBasicQuery query) {
+        return sqlSessionMapClient.queryForPage(query.getCorpId(), "CorpVisitPlanBasic.querySingleBeanListWithPage", query);
+    }
+
+    /**
+     * 查询拜访计划总数
+     *
+     * @param query 查询条件对象
+     * @return 记录总数
+     */
+    public Integer querySingleBeanListCount(CorpVisitPlanBasicQuery query) {
+        return (Integer) sqlSessionMapClient.queryForObject(query.getCorpId(), "CorpVisitPlanBasic.querySingleBeanListCount", query);
+    }
+
+    /**
+     * 查询拜访计划列表
+     *
+     * @param query 查询条件对象
+     * @return 拜访计划列表，无数据返回空列表
+     */
+    public List<CorpVisitPlan> querySingleBeanList(CorpVisitPlanBasicQuery query) {
+        return sqlSessionMapClient.queryForList(query.getCorpId(), "CorpVisitPlanBasic.querySingleBeanList", query);
+    }
+}

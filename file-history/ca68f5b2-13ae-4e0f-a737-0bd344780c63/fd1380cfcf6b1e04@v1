@@ -1,0 +1,152 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.pojo;
+
+import com.raycloud.ding.commons.model.pojo.BasePojo;
+
+import java.util.Date;
+
+/**
+ *
+ * @author  guozhenbin
+ * @date    2018-07-11
+ */
+public class CorpVisitRecordReceive extends BasePojo {
+
+	private static final long serialVersionUID = 4186932094346750398L;
+	/**
+     * 企业id
+     */
+    private String corpId;
+
+	/**
+     * 签到拜访记录id
+     */
+    private Long recordId;
+
+	/**
+     * 接收人用户id
+     */
+    private String receiverId;
+
+	/**
+     * id
+     */
+    private Long id;
+
+	/**
+     * 读取状态，0未读，1已读
+     */
+    private Long readStatus;
+
+	/**
+     * 读取时间
+     */
+    private Date readTime;
+
+	/**
+     * 创建时间
+     */
+    private Date created;
+
+	/**
+     * 修改时间
+     */
+    private Date modified;
+
+   /**
+    * @return corpId 企业id
+    */
+    public String getCorpId() {
+       return corpId;
+    }
+   /**
+    * @param corpId 企业id
+    */
+    public void setCorpId(String corpId) {
+       this.corpId = corpId;
+    }
+   /**
+    * @return recordId 签到拜访记录id
+    */
+    public Long getRecordId() {
+       return recordId;
+    }
+   /**
+    * @param recordId 签到拜访记录id
+    */
+    public void setRecordId(Long recordId) {
+       this.recordId = recordId;
+    }
+   /**
+    * @return receiverId 接收人用户id
+    */
+    public String getReceiverId() {
+       return receiverId;
+    }
+   /**
+    * @param receiverId 接收人用户id
+    */
+    public void setReceiverId(String receiverId) {
+       this.receiverId = receiverId;
+    }
+   /**
+    * @return id id
+    */
+    public Long getId() {
+       return id;
+    }
+   /**
+    * @param id id
+    */
+    public void setId(Long id) {
+       this.id = id;
+    }
+   /**
+    * @return readStatus 读取状态，0未读，1已读
+    */
+    public Long getReadStatus() {
+       return readStatus;
+    }
+   /**
+    * @param readStatus 读取状态，0未读，1已读
+    */
+    public void setReadStatus(Long readStatus) {
+       this.readStatus = readStatus;
+    }
+   /**
+    * @return readTime 读取时间
+    */
+    public Date getReadTime() {
+       return readTime;
+    }
+   /**
+    * @param readTime 读取时间
+    */
+    public void setReadTime(Date readTime) {
+       this.readTime = readTime;
+    }
+   /**
+    * @return created 创建时间
+    */
+    public Date getCreated() {
+       return created;
+    }
+   /**
+    * @param created 创建时间
+    */
+    public void setCreated(Date created) {
+       this.created = created;
+    }
+   /**
+    * @return modified 修改时间
+    */
+    public Date getModified() {
+       return modified;
+    }
+   /**
+    * @param modified 修改时间
+    */
+    public void setModified(Date modified) {
+       this.modified = modified;
+    }
+
+}

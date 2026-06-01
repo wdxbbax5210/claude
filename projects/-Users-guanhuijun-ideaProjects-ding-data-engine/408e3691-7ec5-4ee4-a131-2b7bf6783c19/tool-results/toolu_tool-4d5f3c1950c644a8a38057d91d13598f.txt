@@ -1,0 +1,252 @@
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-pg-sqlmap.xml:45:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-pg-sqlmap.xml:76:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-pg-sqlmap.xml:112:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-pg-sqlmap.xml:125:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/business_deploy_base-sqlmap.xml:2:<mapper namespace="BusinessDeployBase">
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-pg-sqlmap.xml:60:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-pg-sqlmap.xml:106:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-pg-sqlmap.xml:157:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-pg-sqlmap.xml:175:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml:244:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml:473:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml:708:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml:731:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-sqlmap.xml:7:    <resultMap id="aiSkill" type="AISkill" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-sqlmap.xml:27:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,asst_id,asst_data_id,skill_id,skill_name,belong_id,belong_type,permission_type,permission,skill_type,skill_catg,skill_order,skill_config,skill_status </sql>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-sqlmap.xml:99:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-sqlmap.xml:190:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-sqlmap.xml:233:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-sqlmap.xml:4:    <resultMap id="bxProject" type="BxProject" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-sqlmap.xml:134:[Omitted long matching line]
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-sqlmap.xml:177:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-sqlmap.xml:579:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-sqlmap.xml:958:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-sqlmap.xml:1335:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml:121:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml:227:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml:339:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml:377:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-pg-sqlmap.xml:42:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-pg-sqlmap.xml:70:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-pg-sqlmap.xml:103:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-pg-sqlmap.xml:115:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml:4:    <resultMap id="corpVisitSignRecord" type="CorpVisitSignRecord" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml:45:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,record_creator_id,visit_type,content,customer_id,contactor_id,relation_pictures,sign_address,sign_address_lon,sign_address_lat,sign_address_point,visit_warn,warn_distance,enable_status,likes,comment,sign_in_time,sign_out_time,project_id,dimension_id,sign_out_address,sign_out_address_lon,sign_out_address_lat,sign_out_address_point,visit_duration,visit_status,visit_plan_id </sql>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml:88:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml:195:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml:277:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml:357:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml:4:    <resultMap id="corpContactor" type="CorpContactor" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml:47:        <include refid="BusinessDeployBase.common_col"/>,
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml:106:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml:229:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml:326:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml:421:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml:4:    <resultMap id="corpCustomer" type="CorpCustomer" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml:90:        <include refid="BusinessDeployBase.common_col"/>,
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml:156:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml:384:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml:586:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml:786:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-pg-sqlmap.xml:397:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-pg-sqlmap.xml:776:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-pg-sqlmap.xml:1160:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project-pg-sqlmap.xml:1289:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-pg-sqlmap.xml:58:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-pg-sqlmap.xml:101:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-pg-sqlmap.xml:149:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_skill-pg-sqlmap.xml:166:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-sqlmap.xml:4:    <resultMap id="bxBankCard" type="BxBankCard" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-sqlmap.xml:19:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,bank_name,bank_card_num,bank_full_name,account_type,account_name,account_province,account_city,bank_num,payment_instruction,remark </sql>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-sqlmap.xml:62:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-sqlmap.xml:119:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-sqlmap.xml:153:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-sqlmap.xml:185:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-pg-sqlmap.xml:48:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-pg-sqlmap.xml:82:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-pg-sqlmap.xml:121:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-pg-sqlmap.xml:135:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-sqlmap.xml:4:    <resultMap id="bxProjectBankCard" type="BxProjectBankCard" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-sqlmap.xml:14:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,order_id,order_number,detail_number,pay_account_id,pay_account_name  </sql>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-sqlmap.xml:57:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-sqlmap.xml:101:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-sqlmap.xml:120:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-sqlmap.xml:137:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-sqlmap.xml:5:    <resultMap id="bxAuxiliaryItem" type="BxAuxiliaryItem" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-sqlmap.xml:41:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,item_type,item_name,item_code,external_item_code,full_name,item_level,pay_account_ids,relation_auxiliary_id,crm_deploy_id,crm_data_id,crm_data_name,parent_id_1,parent_id_2,parent_id_3,parent_id_4,parent_id_5,parent_id_6,parent_id_7,parent_id_8,parent_id_9,parent_id_10,parent_name_1,parent_name_2,parent_name_3,parent_name_4,parent_name_5,parent_name_6,parent_name_7,parent_name_8,parent_name_9,parent_name_10 </sql>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-sqlmap.xml:84:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-sqlmap.xml:206:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-sqlmap.xml:303:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-sqlmap.xml:398:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-sqlmap.xml:4:    <resultMap id="bxProjectSub" type="BxProjectSub" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-sqlmap.xml:18:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,detail_number,order_id,order_number,project_id,project_name,project_code,project_status,project_date_from,project_date_to </sql>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-sqlmap.xml:61:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-sqlmap.xml:115:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-sqlmap.xml:146:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_sub-sqlmap.xml:175:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-pg-sqlmap.xml:51:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-pg-sqlmap.xml:88:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-pg-sqlmap.xml:130:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-pg-sqlmap.xml:145:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-pg-sqlmap.xml:36:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-pg-sqlmap.xml:58:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-pg-sqlmap.xml:85:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-pg-sqlmap.xml:95:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml:111:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml:208:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml:310:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml:345:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-pg-sqlmap.xml:33:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-pg-sqlmap.xml:52:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-pg-sqlmap.xml:76:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_bank_card-pg-sqlmap.xml:85:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-pg-sqlmap.xml:48:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-pg-sqlmap.xml:82:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-pg-sqlmap.xml:121:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_bank_card-pg-sqlmap.xml:135:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-sqlmap.xml:4:    <resultMap id="bxProjectTax" type="BxProjectTax" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-sqlmap.xml:17:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,detail_number,order_id,order_number,amount,tax_rate,tax_value,deductiable_tax_value,sub_invoice_type </sql>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-sqlmap.xml:60:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-sqlmap.xml:110:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-sqlmap.xml:138:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_tax-sqlmap.xml:164:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-sqlmap.xml:4:    <resultMap id="bxProjectCtrctPlan" type="BxProjectCtrctPlan" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-sqlmap.xml:23:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,order_id,order_number,detail_number,period_num,rate,amount,plan_date,plan_type,relation_order_id,relation_order_number,invoice_ids,invoice_amount,`status`,remark </sql>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-sqlmap.xml:66:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-sqlmap.xml:137:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-sqlmap.xml:183:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_ctrct_plan-sqlmap.xml:227:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_record-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_record-pg-sqlmap.xml:73:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_record-pg-sqlmap.xml:131:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_record-pg-sqlmap.xml:194:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_record-pg-sqlmap.xml:216:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-sqlmap.xml:4:    <resultMap id="bxCostType" type="BxCostType" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-sqlmap.xml:33:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,cost_type_full_name,cost_type_code,cost_type_name,cost_type_level,parent_id_1,parent_id_2,parent_id_3,parent_id_4,parent_id_5,parent_id_6,parent_id_7,parent_id_8,parent_id_9,parent_id_10,parent_name_1,parent_name_2,parent_name_3,parent_name_4,parent_name_5,parent_name_6,parent_name_7,parent_name_8,parent_name_9,parent_name_10 </sql>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-sqlmap.xml:76:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-sqlmap.xml:177:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-sqlmap.xml:253:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-sqlmap.xml:327:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-sqlmap.xml:4:    <resultMap id="bxAuxiliaryCatg" type="BxAuxiliaryCatg" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-sqlmap.xml:15:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,catg_name,catg_code,full_name,crm_deploy_id,crm_data_id,crm_data_name </sql>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-sqlmap.xml:58:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-sqlmap.xml:105:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-sqlmap.xml:127:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_catg-sqlmap.xml:147:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/bx/user.fee/bx_user_fee_share-sqlmap.xml:4:    <resultMap id="bxUserFeeShare" type="BxUserFeeShare" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/user.fee/bx_user_fee_share-sqlmap.xml:29:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,detail_number,order_id,order_number,user_fee_id,user_fee_number,order_fee_id,order_fee_number,fee_share_rate,fee_share_amount,fee_with_tax_amount,fee_without_tax_amount,fee_deductiable_tax_amount,dimension_user_id,dimension_user_data_id,dimension_department_id,dimension_department_data_id,dimension_cost_center_id,dimension_project_case_id,dimension_project_case_name,remark </sql>
+data-engine-dao/src/main/resources/mappers/bx/user.fee/bx_user_fee_share-sqlmap.xml:72:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/user.fee/bx_user_fee_share-sqlmap.xml:158:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/user.fee/bx_user_fee_share-sqlmap.xml:222:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/user.fee/bx_user_fee_share-sqlmap.xml:284:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-sqlmap.xml:7:    <resultMap id="aiAsst" type="AIAsst" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-sqlmap.xml:22:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,asst_id,asst_name,asst_picture,belong_id,belong_type,permission_type,permission,asst_status </sql>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-sqlmap.xml:85:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-sqlmap.xml:161:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-sqlmap.xml:189:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-sqlmap.xml:4:    <resultMap id="bxProjectFee" type="BxProjectFee" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-sqlmap.xml:20:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,order_id,order_number,detail_number,user_fee_id,user_fee_number,cost_type_id,cost_type_name,date_merge_from,date_merge_to,consumption_for,amount </sql>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-sqlmap.xml:63:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-sqlmap.xml:123:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-sqlmap.xml:160:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/project/bx_project_fee-sqlmap.xml:195:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-pg-sqlmap.xml:49:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-pg-sqlmap.xml:83:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-pg-sqlmap.xml:122:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-pg-sqlmap.xml:136:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-pg-sqlmap.xml:330:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-pg-sqlmap.xml:646:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-pg-sqlmap.xml:967:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-pg-sqlmap.xml:1075:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-pg-sqlmap.xml:90:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-pg-sqlmap.xml:166:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-pg-sqlmap.xml:247:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_cost_type-pg-sqlmap.xml:275:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-sqlmap.xml:4:    <resultMap id="bxPayAccount" type="BxPayAccount" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-sqlmap.xml:19:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,bank_name,bank_card_num,bank_full_name,account_type,account_name,account_province,account_city,bank_num,payment_instruction,remark </sql>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-sqlmap.xml:62:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-sqlmap.xml:118:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-sqlmap.xml:152:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_pay_account-sqlmap.xml:184:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-pg-sqlmap.xml:64:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-pg-sqlmap.xml:113:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-pg-sqlmap.xml:167:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-pg-sqlmap.xml:186:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-pg-sqlmap.xml:111:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-pg-sqlmap.xml:208:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-pg-sqlmap.xml:310:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/other/bx_auxiliary_item-pg-sqlmap.xml:345:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-pg-sqlmap.xml:61:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-pg-sqlmap.xml:107:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-pg-sqlmap.xml:158:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-pg-sqlmap.xml:176:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order_bank_card-sqlmap.xml:4:    <resultMap id="bxOrderBankCard" type="BxOrderBankCard" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order_bank_card-sqlmap.xml:14:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,order_id,order_number,detail_number,pay_account_id,pay_account_name </sql>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order_bank_card-sqlmap.xml:57:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order_bank_card-sqlmap.xml:99:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order_bank_card-sqlmap.xml:118:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order_bank_card-sqlmap.xml:135:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_record-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_record-pg-sqlmap.xml:40:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_record-pg-sqlmap.xml:65:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_record-pg-sqlmap.xml:95:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_record-pg-sqlmap.xml:106:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-sqlmap.xml:7:    <resultMap id="aiMeetingAnalyzerAsstTextRecord" type="AIMeetingAnalyzerAsstTextRecord" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-sqlmap.xml:28:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,cnf_id,cnf_data_id,asst_id,asst_data_id,skill_id,skill_data_id,skill_type,skill_catg,skill_record_id,record_number,risk_type,format_type,preview_content,complete_content </sql>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-sqlmap.xml:74:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-sqlmap.xml:171:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_text_record-sqlmap.xml:217:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-sqlmap.xml:7:    <resultMap id="aiMeetingAnalyzerAsstRecord" type="AIMeetingAnalyzerAsstRecord" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-sqlmap.xml:26:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,user_id,cnf_id,cnf_data_id,asst_id,asst_data_id,skill_id,skill_data_id,skill_type,skill_catg,skill_data,skill_record_id,skill_status </sql>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-sqlmap.xml:72:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-sqlmap.xml:160:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_record-sqlmap.xml:197:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-pg-sqlmap.xml:58:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-pg-sqlmap.xml:101:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-pg-sqlmap.xml:149:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-pg-sqlmap.xml:166:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-sqlmap.xml:4:    <resultMap id="bxOrder" type="BxOrder" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-sqlmap.xml:113:[Omitted long matching line]
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-sqlmap.xml:156:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-sqlmap.xml:497:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-sqlmap.xml:813:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order-sqlmap.xml:1127:        <include refid="BusinessDeployBase.insert_duplicate_update"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-pg-sqlmap.xml:10:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-pg-sqlmap.xml:43:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-pg-sqlmap.xml:71:            <include refid="BusinessDeployBase.pg_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-pg-sqlmap.xml:104:        <include refid="BusinessDeployBase.pg_batch_insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/asst/ai_asst-pg-sqlmap.xml:116:            <include refid="BusinessDeployBase.pg_batch_insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-sqlmap.xml:7:    <resultMap id="aiMeetingAnalyzerAsstDataRecord" type="AIMeetingAnalyzerAsstDataRecord" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-sqlmap.xml:29:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,cnf_id,cnf_data_id,asst_id,asst_data_id,skill_id,skill_data_id,skill_type,skill_catg,skill_record_id,record_number,relation_deploy_id,relation_template_id,relation_data_id,relation_data_content,record_status </sql>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-sqlmap.xml:75:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-sqlmap.xml:175:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/metting/ai_meeting_analyzer_asst_data_record-sqlmap.xml:224:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-sqlmap.xml:7:    <resultMap id="aiReviewAsstTextRecord" type="AIReviewAsstTextRecord" extends="BusinessDeployBase.businessDeployBasePojo">
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-sqlmap.xml:27:    <sql id="base_col"> <include refid="BusinessDeployBase.common_col"/>,review_id,review_data_id,asst_id,asst_data_id,skill_id,skill_data_id,skill_type,skill_catg,record_number,review_risk_type,format_type,preview_content,complete_content </sql>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-sqlmap.xml:73:            <include refid="BusinessDeployBase.update_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-sqlmap.xml:167:            <include refid="BusinessDeployBase.insert_before_trim"/>
+data-engine-dao/src/main/resources/mappers/ai/review/ai_review_asst_text_record-sqlmap.xml:210:            <include refid="BusinessDeployBase.insert_after_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order_fee-pg-sqlmap.xml:9:            <include refid="BusinessDeployBase.pg_update_trim"/>
+data-engine-dao/src/main/resources/mappers/bx/order/bx_order_fee-pg-sqlmap.xml:51:            <include refid="BusinessDeployBase.pg_insert_before_trim"/>
+
+[Showing results with pagination = limit: 250]

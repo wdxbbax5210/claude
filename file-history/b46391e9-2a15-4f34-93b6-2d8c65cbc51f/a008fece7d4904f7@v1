@@ -1,0 +1,292 @@
+# 编码风格规范 - 换行
+
+> 基于5个样本类提炼：SearchEngineQueryService、SearchEngineQueryServiceImpl、CorpQuotation、AIChatHistoryDTO、AIAsstCatg
+
+---
+
+## 一、换行阈值总览
+
+| 场景 | 换行阈值 | 说明 |
+|------|----------|------|
+| **Builder** | 字段 > 10个 或 字符 > 200 | 字段多时换行更清晰 |
+| **Stream** | 字符 > 200 | Lambda内有逻辑时优先单行 |
+| **方法调用** | 参数 > 8个 或 字符 > 200 | 参数多时换行 |
+| **注解参数** | 参数 > 7个 或 字符 > 150 | 注解通常较短 |
+| **返回语句** | 字符 > 200 | 返回值复杂时换行 |
+
+**核心原则**：优先单行，超过阈值才换行
+
+---
+
+## 二、Builder模式换行
+
+**规则**：字段 ≤ 10个 且 字符 ≤ 200 时保持单行；超过阈值时换行
+
+```java
+// ✅ 推荐：字段少、长度短，单行
+AIMeetingRecordConfig config = AIMeetingRecordConfig.builder().deployId(deployId).meetingData(meetingData).build();
+
+// ✅ 推荐：字段 ≤ 10个，长度 ≤ 200，单行
+AIMeetingCreatorContext context = AIMeetingCreatorContext.builder().userInfo(userInfo).recordTitle(recordTitle).conferenceTitle(conferenceTitle).cnfId(cnfId).config(config).analyzerRecord(analyzerRecord).build();
+
+// ✅ 推荐：超过阈值时换行（字段 > 10 或 字符 > 200）
+AIMeetingAnalyzerViewRO result = AIMeetingAnalyzerViewRO.builder()
+    .userInfo(cnfUser)
+    .conferenceTitle(conferenceTitle)
+    .analyzerRecord(new AIMeetingAnalyzerRecordVO(analyzerRecord))
+    .memberList(memberList)
+    .videoList(analyzerVideoList)
+    .asstList(asstDTOList)
+    .asstSkillRecords(asstSkillRecords)
+    .skillRecordList(skillRecordList)
+    .taskList(taskList)
+    .configList(configList)
+    .extraData(extraData)
+    .build();
+
+// ❌ 不推荐：字段少却换行
+AIMeetingRecordConfig config = AIMeetingRecordConfig.builder()
+    .deployId(deployId)
+    .meetingData(meetingData)
+    .build();
+```
+
+---
+
+## 三、Lambda和Stream换行
+
+**规则**：字符 ≤ 200 时保持单行；超过阈值时换行
+
+```java
+// ✅ 推荐：长度 ≤ 200，单行
+List<String> userIdList = ListUtils.stream(userInfoList).map(CorpUserInfo::getUserId).filter(StringUtils::isNotBlank).distinct().collect(Collectors.toList());
+
+// ✅ 推荐：复杂分组，长度 ≤ 200，单行
+Map<String, List<String>> dateRiskGroup = ListUtils.stream(analyzerRecordList).collect(Collectors.groupingBy(analyzerRecord -> JodaDateUtils.format(analyzerRecord.getStartTime(), AppDateUtils.yyyyMMdd2), Collectors.mapping(AIMeetingAnalyzerRecord::getRiskType, Collectors.toList())));
+
+// ✅ 推荐：Lambda内部有逻辑时保持单行（即使稍长）
+List<Pair<String, String>> markList = ListUtils.stream(dateRiskGroup.keySet()).map(dataRiskKey -> {
+    List<String> dataRiskList = dateRiskGroup.get(dataRiskKey);
+    if (dataRiskList.contains(AIRiskType.HAVE_RISK.getKey())) {
+        return Pair.of(dataRiskKey, AIRiskType.HAVE_RISK.getKey());
+    }
+    return Pair.of(dataRiskKey, AIRiskType.NONE_RISK.getKey());
+}).collect(Collectors.toList());
+
+// ✅ 推荐：超过阈值时换行（字符 > 200）
+List<AnalyzerSearchUserItem> userItemList = ListUtils.stream(userInfoList)
+    .map(user -> makeAnalyzerSearchUserItem(user, analyzerRecordGroup, asstTextRecordGroup))
+    .filter(item -> item.getRecordList().size() > 0)
+    .sorted(Comparator.comparing(AnalyzerSearchUserItem::getUserName))
+    .collect(Collectors.toList());
+
+// ❌ 不推荐：长度短却换行
+List<String> userIdList = ListUtils.stream(userInfoList)
+    .map(CorpUserInfo::getUserId)
+    .filter(StringUtils::isNotBlank)
+    .distinct()
+    .collect(Collectors.toList());
+```
+
+---
+
+## 四、注解参数换行
+
+**规则**：参数 ≤ 7个 且 字符 ≤ 150 时保持单行；超过阈值时换行
+
+```java
+// ✅ 推荐：参数少、长度短，单行
+@DubboService(interfaceClass = AIMeetingAnalyzerService.class, registry = {"yc"}, retries = 0, timeout = 180000)
+
+// ✅ 推荐：超过阈值时换行（参数 > 7 或 字符 > 150）
+@DubboService(
+    interfaceClass = AIMeetingAnalyzerService.class,
+    registry = {"yc", "internal"},
+    retries = 0,
+    timeout = 180000,
+    check = false,
+    async = true,
+    loadbalance = "roundrobin",
+    actives = 10
+)
+
+// ❌ 不推荐：参数少却换行
+@DubboService(
+    interfaceClass = AIMeetingAnalyzerService.class,
+    registry = {"yc"}
+)
+```
+
+---
+
+## 五、方法链式调用换行
+
+**规则**：字符 ≤ 200 时保持单行；超过阈值时换行
+
+```java
+// ✅ 推荐：长度 ≤ 200，单行
+genResult.setDeployId(deployId).setTemplateId(templateId).setDataId(dataId).setGenStatus(AIMeetingSkillGenStatus.SUCCESS);
+
+// ✅ 推荐：方法调用单行
+String previewContent = aiMeetingOptionService.makeAnalyzerAsstDataPreviewContent(corpId, userId, deployId, templateId, dataId, updateTime, genDTO);
+
+// ✅ 推荐：超过阈值时换行（字符 > 200）
+asstDataRecord.setRelationDeployId(deployId)
+    .setRelationTemplateId(templateId)
+    .setRelationDataId(dataId)
+    .setRelationDataContent(CastUtils.castJsonString(dataRecordContent))
+    .setRecordStatus(AIRecordStatus.END.getKey())
+    .setChangerId(userId)
+    .setModified(updateTime);
+
+// ❌ 不推荐：长度短却换行
+genResult.setDeployId(deployId)
+    .setTemplateId(templateId)
+    .setDataId(dataId);
+```
+
+---
+
+## 六、返回语句换行
+
+**规则**：字符 ≤ 200 时保持单行；超过阈值时换行
+
+```java
+// ✅ 推荐：长度 ≤ 200，单行
+return AIMeetingAnalyzerViewRO.builder().userInfo(cnfUser).conferenceTitle(conferenceTitle).analyzerRecord(new AIMeetingAnalyzerRecordVO(analyzerRecord)).memberList(memberList).videoList(analyzerVideoList).build();
+
+// ✅ 推荐：简单返回，单行
+return Pair.of(Lists.newArrayList(), Maps.newHashMap());
+
+// ✅ 推荐：超过阈值时换行（字符 > 200）
+return AIMeetingAnalyzerViewRO.builder()
+    .userInfo(cnfUser)
+    .conferenceTitle(conferenceTitle)
+    .analyzerRecord(new AIMeetingAnalyzerRecordVO(analyzerRecord))
+    .memberList(memberList)
+    .videoList(analyzerVideoList)
+    .asstList(asstDTOList)
+    .asstSkillRecords(asstSkillRecords)
+    .skillRecordList(skillRecordList)
+    .taskList(taskList)
+    .configList(configList)
+    .extraData(extraData)
+    .build();
+
+// ❌ 不推荐：长度短却换行
+return AIMeetingAnalyzerViewRO.builder()
+    .userInfo(cnfUser)
+    .conferenceTitle(conferenceTitle)
+    .build();
+```
+
+---
+
+## 七、异常判断不换行
+
+**规则**：if判断内的return/throw保持单行，不单独换行
+
+```java
+// ✅ 推荐：单行处理
+if (CollectionUtils.isEmpty(startRecordList)) {
+    throw new ParameterException("已有进行中的会议");
+}
+
+if (Objects.isNull(genResult)) {
+    return null;
+}
+
+// ❌ 不推荐：return单独换行
+if (Objects.isNull(genResult))
+{
+    return
+        null;
+}
+```
+
+---
+
+## 八、空行规则
+
+**规则**：
+- 方法之间：1个空行
+- 逻辑块之间：无需额外空行（行内注释已分隔）
+- import块之后：1个空行
+- 类定义之前：1个空行
+
+```java
+// ✅ 推荐：紧凑风格
+@Override
+public AIMeetingAnalyzerMarkRO markAnalyzerMeeting(CorpUserInfo userInfo, AIMeetingAnalyzerMarkPO markPO) {
+    // 企业ID
+    String corpId = userInfo.getCorpId();
+    // 用户ID
+    String userId = userInfo.getUserId();
+    // 查询时间From
+    Date dateFrom = markPO.getDateFrom();
+    // 如果日期不给
+    if (Objects.isNull(dateFrom) && Objects.isNull(dateTo)) {
+        // 当前日期
+        Date now = new Date();
+        // 月初
+        dateFrom = AppDateUtils.startOfMonth(now);
+    }
+    // 返回结果
+    return AIMeetingAnalyzerMarkRO.builder().markList(markList).build();
+}
+
+@Override
+public AIMeetingAnalyzerTimelineRO timelineAnalyzerMeeting(CorpUserInfo userInfo, AIMeetingAnalyzerTimelinePO timelinePO) throws ParameterException {
+    // 下一个方法...
+}
+```
+
+---
+
+## 九、多参数方法调用换行
+
+**规则**：参数 ≤ 8个 且 字符 ≤ 200 时保持单行；超过阈值时换行
+
+```java
+// ✅ 推荐：参数 ≤ 8个，长度 ≤ 200，单行
+List<AIMeetingAnalyzerRecord> analyzerRecordList = aiMeetingQueryService.queryAnalyzerRecordList(corpId, dateFrom, dateTo, null, null, Lists.newArrayList(userId));
+
+// ✅ 推荐：参数多但长度 ≤ 200，单行
+List<AIMeetingAnalyzerAsstTextRecord> asstTextRecordList = aiMeetingQueryService.queryAnalyzerAsstTextRecordList(corpId, null, cnfIds, null, null, AISkillType.ANALY.getKey(), AISkillCatg.REMIND.getKey(), null);
+
+// ✅ 推荐：超过阈值时换行（参数 > 8 或 字符 > 200）
+List<AIMeetingAnalyzerAsstDataRecord> dataRecordList = aiMeetingQueryService.queryAnalyzerAsstDataRecordList(
+    corpId,
+    cnfId,
+    null,
+    null,
+    AISkillType.ANALY.getKey(),
+    null,
+    null,
+    null,
+    null,
+    CommonConstants.FIRST_PAGE,
+    CommonConstants.DEFAULT_PAGE_SIZE
+);
+
+// ❌ 不推荐：参数少却换行
+List<AIMeetingAnalyzerRecord> analyzerRecordList = aiMeetingQueryService.queryAnalyzerRecordList(
+    corpId,
+    dateFrom,
+    dateTo
+);
+```
+
+---
+
+## 换行规范速查表
+
+| 类别 | 规范 |
+|------|------|
+| **Builder换行** | **字段 > 10 或 字符 > 200 时换行** |
+| **Stream换行** | **字符 > 200 时换行** |
+| **注解参数换行** | **参数 > 7 或 字符 > 150 时换行** |
+| **方法链换行** | **字符 > 200 时换行** |
+| **返回语句换行** | **字符 > 200 时换行** |
+| **多参数调用换行** | **参数 > 8 或 字符 > 200 时换行** |
+| **空行规则** | **方法间1空行，逻辑块间无需空行** |

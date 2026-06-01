@@ -1,0 +1,64 @@
+package com.raycloud.yc.eco.ding.app.mcp.service.impl;
+
+import com.raycloud.yc.eco.ding.app.mcp.dao.McpApiSwitchDao;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiSwitchService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.sql.SQLException;
+import java.util.Date;
+import java.util.Objects;
+
+/**
+ * MCP 企业开关 Service 实现类
+ */
+@Service("McpApiSwitchService")
+public class McpApiSwitchServiceImpl implements McpApiSwitchService {
+
+    private static Logger logger = LoggerFactory.getLogger(McpApiSwitchServiceImpl.class);
+
+    @Resource
+    private McpApiSwitchDao mcpApiSwitchDao;
+
+    @Override
+    public Long addMcpApiSwitch(String corpId, McpApiSwitch record) {
+        try {
+            if (Objects.isNull(record.getStatus())) {
+                record.setStatus(1);
+            }
+            if (Objects.isNull(record.getCreated())) {
+                record.setCreated(new Date());
+            }
+            if (Objects.isNull(record.getModified())) {
+                record.setModified(new Date());
+            }
+            return mcpApiSwitchDao.addMcpApiSwitch(corpId, record);
+        } catch (SQLException e) {
+            logger.error("dao addMcpApiSwitch error: " + e.getMessage(), e);
+        }
+        return -1L;
+    }
+
+    @Override
+    public McpApiSwitch getMcpApiSwitchByCorpId(String corpId) {
+        try {
+            return mcpApiSwitchDao.getMcpApiSwitchByCorpId(corpId);
+        } catch (SQLException e) {
+            logger.error("dao getMcpApiSwitchByCorpId error: " + e.getMessage(), e);
+        }
+        return null;
+    }
+
+    @Override
+    public Integer updateMcpApiSwitchByCorpId(String corpId, Integer status, String changerId) {
+        try {
+            return mcpApiSwitchDao.updateMcpApiSwitchByCorpId(corpId, status, changerId);
+        } catch (SQLException e) {
+            logger.error("dao updateMcpApiSwitchByCorpId error: " + e.getMessage(), e);
+        }
+        return -1;
+    }
+}

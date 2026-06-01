@@ -1,0 +1,24 @@
+package com.raycloud.yc.eco.ding.app.mcp.service;
+
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiSwitch;
+
+/**
+ * MCP 企业开关 Service 接口
+ */
+public interface McpApiSwitchService {
+
+    /**
+     * 新增开关记录
+     */
+    Long addMcpApiSwitch(String corpId, McpApiSwitch record);
+
+    /**
+     * 根据企业ID查询开关
+     */
+    McpApiSwitch getMcpApiSwitchByCorpId(String corpId);
+
+    /**
+     * 根据企业ID更新开关状态
+     */
+    Integer updateMcpApiSwitchByCorpId(String corpId, Integer status, String changerId);
+}

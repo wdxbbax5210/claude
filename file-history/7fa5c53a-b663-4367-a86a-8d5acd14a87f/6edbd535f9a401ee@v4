@@ -1,0 +1,51 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.enums.FormApiType;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.AbsApiHandler;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.ApiContext;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.model.req.FieldListReq;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.model.rsp.FieldListRsp;
+import org.springframework.stereotype.Component;
+
+import java.util.Map;
+
+/**
+ * 查询完整字段列表 Handler
+ * 返回字段完整信息，包含校验规则、默认值等
+ * <p>
+ * 设计思路：
+ * - 继承抽象基类：复用 Header 构建、URL 拼接、响应解析
+ * - 单一职责：只处理完整字段列表 API
+ * - 自动注册：通过 @Component 注解注册到 Factory
+ */
+@Component
+public class FieldListHandler extends AbsApiHandler<ApiContext, FieldListReq, FieldListRsp> {
+
+    @Override
+    public FormApiType api() {
+        return FormApiType.FIELD_LIST;
+    }
+
+    @Override
+    public String apiUrl() {
+        return "/api/form/engine/field/list";
+    }
+
+    @Override
+    public Class<FieldListReq> reqClass() {
+        return FieldListReq.class;
+    }
+
+    @Override
+    public Class<FieldListRsp> rspClass() {
+        return FieldListRsp.class;
+    }
+
+    @Override
+    protected FieldListRsp execute(ApiContext context, FieldListReq req, Map<String, String> headers) {
+        // 构建完整 URL
+        String url = buildUrl();
+        // 发起 POST 请求
+        return httpUtils.post(url, req, headers, getDefaultTimeout(), FieldListRsp.class);
+    }
+}

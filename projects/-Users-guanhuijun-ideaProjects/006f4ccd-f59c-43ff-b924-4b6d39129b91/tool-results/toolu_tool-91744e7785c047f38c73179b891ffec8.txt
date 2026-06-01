@@ -1,0 +1,229 @@
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchDelCollaboratorRequest.java-27-    @ApiModelProperty(value = "表单ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchDelCollaboratorRequest.java-28-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchDelCollaboratorRequest.java:29:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchDelCollaboratorRequest.java-30-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchDelCollaboratorRequest.java-31-    @ApiModelProperty(value = "用户ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchAddCollaboratorRequest.java-27-    @ApiModelProperty(value = "表单ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchAddCollaboratorRequest.java-28-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchAddCollaboratorRequest.java:29:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchAddCollaboratorRequest.java-30-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiBatchAddCollaboratorRequest.java-31-    @ApiModelProperty(value = "用户ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataBatchUpdRequest.java-31-    @ApiModelProperty(value = "表单ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataBatchUpdRequest.java-32-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataBatchUpdRequest.java:33:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataBatchUpdRequest.java-34-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataBatchUpdRequest.java-35-    @ApiModelProperty(value = "用户ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-38-        OapiCheckUtils.checkOapiBean(request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-39-        // 数据列表
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java:40:        return Response.success(oapiDataHandlerFactory.getOptHandler(request.getDeployId()).dataList(request));
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-41-    }
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-42-
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-48-        OapiCheckUtils.checkOapiBean(request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-49-        // 数据详情
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java:50:        return Response.success(oapiDataHandlerFactory.getOptHandler(request.getDeployId()).dataDtl(request));
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-51-    }
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-52-
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-59-        OapiCheckUtils.checkOapiBean(request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-60-        // 新增数据
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java:61:        return oapiDataHandlerFactory.getOptHandler(request.getDeployId()).dataAdd(request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-62-    }
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-63-
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-65-    @RequestMapping(value = "/update", method = RequestMethod.POST, produces = {"application/json;charset=UTF-8"})
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-66-    @ResponseBody
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java:67:    public Response dataUpd(@RequestBody OapiDataUpdRequest request) throws OapiParameterException {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-68-        // 参数校验
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-69-        OapiCheckUtils.checkOapiBean(request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-70-        // 编辑数据
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java:71:        return oapiDataHandlerFactory.getOptHandler(request.getDeployId()).dataUpd(request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-72-    }
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-73-
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-79-        OapiCheckUtils.checkOapiBean(request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-80-        // 删除数据
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java:81:        return oapiDataHandlerFactory.getOptHandler(request.getDeployId()).dataDel(request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-82-    }
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/controller/OapiCorpDataV2Controller.java-83-
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataAddRequest.java-28-    @ApiModelProperty(value = "表单ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataAddRequest.java-29-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataAddRequest.java:30:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataAddRequest.java-31-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataAddRequest.java-32-    @ApiModelProperty(value = "用户ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataListRequest.java-30-    @ApiModelProperty(value = "表单ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataListRequest.java-31-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataListRequest.java:32:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataListRequest.java-33-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataListRequest.java-34-    @ApiModelProperty(value = "用户ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataUpdRequest.java-31-    @ApiModelProperty(value = "表单ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataUpdRequest.java-32-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataUpdRequest.java:33:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataUpdRequest.java-34-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataUpdRequest.java-35-    @ApiModelProperty(value = "用户ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDelRequest.java-30-    @ApiModelProperty(value = "表单ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDelRequest.java-31-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDelRequest.java:32:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDelRequest.java-33-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDelRequest.java-34-    @ApiModelProperty(value = "用户ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiUpdChargerRequest.java-23-    @ApiModelProperty(value = "对象ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiUpdChargerRequest.java-24-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiUpdChargerRequest.java:25:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiUpdChargerRequest.java-26-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiUpdChargerRequest.java-27-    @ApiModelProperty(value = "用户ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDtlRequest.java-30-    @ApiModelProperty(value = "表单ID")
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDtlRequest.java-31-    @OapiFieldNotNull(name = OapiResultCode.LACK_DEPLOY_ID)
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDtlRequest.java:32:    private String deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDtlRequest.java-33-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/model/OapiDataDtlRequest.java-34-    @ApiModelProperty(value = "数据ID")
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandler.java-50-     * @param request
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandler.java-51-     */
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandler.java:52:    Response dataUpd(OapiDataUpdRequest request) throws OapiParameterException;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandler.java-53-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandler.java-54-    /**
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-54-     * 获取处理类的map key
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-55-     *
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java:56:     * @param deployId
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-57-     * @return
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-58-     */
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java:59:    private String getKey(String deployId) {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-60-        // 拼接key
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java:61:        return StringUtils.join(Lists.newArrayList(deployId, "OapiDataOperateHandler"), CommonConstants.STR_UNDERLINE);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-62-    }
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-63-
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-65-     * 获取处理类
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-66-     *
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java:67:     * @param deployId
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-68-     * @param <E>
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-69-     * @return
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-70-     * @throws ParameterException
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-71-     */
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java:72:    public <E extends OapiDataHandler> E getOptHandler(String deployId) throws OapiParameterException {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-73-        // 初始化map
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-74-        Map<String, OapiDataHandler> handlers = this.init();
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-75-        // 如果不是预设对象
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java:76:        DeployObject object = DeployObject.find(deployId);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-77-        // 兼容自定义表单
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java:78:        deployId = null == object ? DeployObjectType.CUSTOM.getKey() : deployId;
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-79-        // 获取对应的处理handler
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java:80:        OapiDataHandler handler = handlers.get(getKey(deployId));
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-81-        // 异常判断
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/OapiDataHandlerFactory.java-82-        if (null == handler) {
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryExpirationOapiDataHandler.java-57-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryExpirationOapiDataHandler.java-58-    @Override
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryExpirationOapiDataHandler.java:59:    public Response dataUpd(OapiDataUpdRequest request) throws OapiParameterException {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryExpirationOapiDataHandler.java-60-        // 中断流程
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryExpirationOapiDataHandler.java-61-        throw new OapiParameterException(DeployObject.INVENTORY_EXPIRATION.getValue() + "对象不支持该接口");
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-67-            FormOptSceneMainListParams params = new FormOptSceneMainListParams();
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-68-            BeanUtils.copyProperties(request, params);
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java:69:            KeepRecordFormOptMainListHandler mainListHandler = formOptHandlerFactory.getOptHandler(FormOptAction.MAIN_LIST.name(), DeployObject.KEEP_RECORD.getKey());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-70-            // 返回对象
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-71-            return mainListHandler.mainList(userInfo, params);
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-82-        BeanUtils.copyProperties(request, params);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-83-        try {
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java:84:            KeepRecordFormOptDtlHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.DTL.name(), DeployObject.KEEP_RECORD.getKey());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-85-            // 返回对象
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-86-            return handler.dtl(userInfo, params);
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-98-        try {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-99-            // 新增跟进记录
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java:100:            KeepRecordFormOptAddHandler addHandler = formOptHandlerFactory.getOptHandler(FormOptAction.ADD.name(), DeployObject.KEEP_RECORD.getKey());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-101-            // 详情参数
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-102-            FormOptAddParams params = HandlerParamUtils.getFormOptAddParam(addHandler, 1);
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-123-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-124-    @Override
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java:125:    public Response dataUpd(OapiDataUpdRequest request) throws OapiParameterException {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-126-        // 查询用户信息
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-127-        CorpUserInfo userInfo = commonProcessService.findUserInfo(request.getCorpId(), request.getUserId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-128-        try {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-129-            // 新增跟进记录
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java:130:            KeepRecordFormOptUpdHandler updHandler = formOptHandlerFactory.getOptHandler(FormOptAction.UPD.name(), DeployObject.KEEP_RECORD.getKey());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-131-            // 过滤更新数据
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/KeepRecordOapiDataHandler.java-132-            filerUpdData(userInfo, request);
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-155-                CorpUserInfo userInfo = new CorpUserInfo(request.getCorpId(), request.getUserId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-156-                // 详情Handler
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java:157:                FormOptDtlHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.DTL.name(), request.getDeployId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-158-                // 详情参数
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-159-                FormOptDtlParams params = HandlerParamUtils.getFormOptDtlParams(handler, 0);
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-170-            }
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-171-            // 查询Handler
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java:172:            FormOptQryHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.QRY.name(), request.getDeployId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-173-            // 查询数据map
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-174-            Map<String, Object> fullData = handler.parseFullData(request.getCorpId(), request.getDeployId(), request.getDataId());
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-216-            CorpUserInfo userInfo = commonProcessService.findUserInfo(request.getCorpId(), request.getUserId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-217-            // 详情Handler
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java:218:            FormOptAddHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.ADD.name(), request.getDeployId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-219-            // 详情参数
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-220-            FormOptAddParams params = HandlerParamUtils.getFormOptAddParam(handler, 1);
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-247-     * @param request
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-248-     */
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java:249:    public Response dataUpd(OapiDataUpdRequest request) throws OapiParameterException {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-250-        // 如果是未铺开对象
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-251-        if (!ReferFieldApplyUtils.isReferFieldApplyDeploy(request.getDeployId())) {
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-259-            filerUpdData(userInfo, request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-260-            // 详情Handler
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java:261:            FormOptUpdHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.UPD.name(), request.getDeployId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-262-            // 详情参数
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-263-            FormOptUpdParams params = CastUtils.cast(handler.getParamsClaz().newInstance());
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-300-            CorpUserInfo userInfo = new CorpUserInfo(request.getCorpId(), request.getUserId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-301-            // 获取操作类
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java:302:            FormOptBatchDelHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.BATCH_DEL.name(), request.getDeployId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-303-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-304-            FormOptDelParams params = HandlerParamUtils.getFormOptBatchDelParams(handler, 0);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-305-            // 设置ID
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-306-            params.setDataIds(request.getDataIds());
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java:307:            // 设置deployId
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-308-            params.setDeployId(request.getDeployId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/DefaultOapiDataHandler.java-309-            // 返回对象
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-58-            CorpUserInfo userInfo = commonProcessService.findUserInfo(request.getCorpId(), request.getUserId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-59-            // 详情Handler
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java:60:            SaleOrderFormOptAddHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.ADD.name(), request.getDeployId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-61-            // 详情参数
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-62-            SaleOrderFormOptAddParams params = new SaleOrderFormOptAddParams();
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-88-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-89-    @Override
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java:90:    public Response dataUpd(OapiDataUpdRequest request) throws OapiParameterException {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-91-        // 如果是未铺开对象
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-92-        if (!ReferFieldApplyUtils.isReferFieldApplyDeploy(request.getDeployId())) {
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-100-            filerUpdData(userInfo, request);
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-101-            // 详情Handler
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java:102:            SaleOrderFormOptUpdHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.UPD.name(), request.getDeployId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-103-            // 详情参数
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleOrderOapiDataHandler.java-104-            SaleOrderFormOptUpdParams params = new SaleOrderFormOptUpdParams();
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleClueOapiDataHandler.java-46-            CorpUserInfo userInfo = commonProcessService.findUserInfo(request.getCorpId(), request.getUserId());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleClueOapiDataHandler.java-47-            // 获取操作类
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleClueOapiDataHandler.java:48:            SaleClueFormOptAddHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.ADD.name(), DeployObject.SALE_CLUE.getKey());
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleClueOapiDataHandler.java-49-            // 详情参数
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/SaleClueOapiDataHandler.java-50-            SaleClueFormOptAddParams params = new SaleClueFormOptAddParams();
+--
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryOapiDataHandler.java-57-
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryOapiDataHandler.java-58-    @Override
+ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryOapiDataHandler.java:59:    public Response dataUpd(OapiDataUpdRequest request) throws OapiParameterException {
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryOapiDataHandler.java-60-        // 中断流程
+/Users/guanhuijun/ideaProjects/ding-openapi-platform/dingcrm-openapi/dingcrm-openapi-web/src/main/java/com/raycloud/dingcrm/openapi/v2/handler/impl/InventoryOapiDataHandler.java-61-        throw new OapiParameterException(DeployObject.INVENTORY.getValue() + "对象不支持该接口");

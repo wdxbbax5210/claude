@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="McpApiKey">
+
+    <resultMap id="mcpApiKey" type="McpApiKey">
+        <result property="id" column="id"/>
+        <result property="corpId" column="corp_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="apiKey" column="api_key"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="created" column="created"/>
+        <result property="changerId" column="changer_id"/>
+        <result property="modified" column="modified"/>
+    </resultMap>
+
+    <sql id="base_col"> id,corp_id,user_id,api_key,status,remark,creator_id,created,changer_id,modified </sql>
+
+    <sql id="base_select">
+        SELECT
+        <include refid="base_col"/>
+        FROM mcp_api_key
+    </sql>
+
+    <sql id="where">
+        <where>
+            <if test="corpId != null">
+                AND corp_id=#{corpId}
+            </if>
+            <if test="userId != null">
+                AND user_id=#{userId}
+            </if>
+            <if test="apiKey != null">
+                AND api_key=#{apiKey}
+            </if>
+            <if test="status != null">
+                AND status=#{status}
+            </if>
+            <if test="id != null">
+                AND id=#{id}
+            </if>
+            <if test="createdStart != null">
+                AND created &gt;= #{createdStart}
+            </if>
+            <if test="createdEnd != null">
+                AND created &lt;= #{createdEnd}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="order">
+        <if test="orderFields != null">
+            <trim prefix=" ORDER BY ">
+                <foreach collection="orderFields" item="item" separator="," close="" open="">
+                    <if test="item != null and item.fieldName == 'id'.toString()">id</if>
+                    <if test="item != null and item.fieldName == 'corp_id'.toString()">corp_id</if>
+                    <if test="item != null and item.fieldName == 'user_id'.toString()">user_id</if>
+                    <if test="item != null and item.fieldName == 'api_key'.toString()">api_key</if>
+                    <if test="item != null and item.fieldName == 'status'.toString()">status</if>
+                    <if test="item != null and item.fieldName == 'created'.toString()">created</if>
+                    <if test="item != null and item.fieldName == 'modified'.toString()">modified</if>
+                    <if test="item != null and item.order.key == 'ASC'.toString()">ASC</if>
+                    <if test="item != null and item.order.key == 'asc'.toString()">asc</if>
+                    <if test="item != null and item.order.key == 'DESC'.toString()">DESC</if>
+                    <if test="item != null and item.order.key == 'desc'.toString()">desc</if>
+                </foreach>
+            </trim>
+        </if>
+    </sql>
+
+    <sql id="limit">
+        <if test="startRow != null ">LIMIT #{startRow},#{pageSize}</if>
+    </sql>
+
+    <!-- 根据 API Key 查询 -->
+    <select id="getMcpApiKeyByApiKey" resultMap="mcpApiKey" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE api_key=#{apiKey}
+    </select>
+
+    <!-- 根据企业ID和用户ID查询列表 -->
+    <select id="getMcpApiKeyListByCorpAndUser" resultMap="mcpApiKey" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE corp_id=#{corpId} AND user_id=#{userId}
+        <include refid="order"/>
+    </select>
+
+    <!-- 根据企业ID查询列表 -->
+    <select id="getMcpApiKeyListByCorpId" resultMap="mcpApiKey" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE corp_id=#{corpId}
+        <include refid="order"/>
+    </select>
+
+    <!-- 分页查询 -->
+    <select id="getMcpApiKeyListWithPage" parameterType="hashMap" resultMap="mcpApiKey">
+        <include refid="base_select"/>
+        <include refid="where"/>
+        <include refid="order"/>
+        <include refid="limit"/>
+    </select>
+
+    <select id="getMcpApiKeyListCount" parameterType="hashMap" resultType="int">
+        SELECT count(1) FROM mcp_api_key
+        <include refid="where"/>
+    </select>
+
+    <select id="getMcpApiKeyList" parameterType="hashMap" resultMap="mcpApiKey">
+        <include refid="base_select"/>
+        <include refid="where"/>
+        <include refid="order"/>
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insertMcpApiKey" parameterType="McpApiKey" keyProperty="id" keyColumn="id" useGeneratedKeys="true">
+        INSERT INTO mcp_api_key
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="corpId != null">,corp_id</if>
+            <if test="userId != null">,user_id</if>
+            <if test="apiKey != null">,api_key</if>
+            <if test="status != null">,status</if>
+            <if test="remark != null">,remark</if>
+            <if test="creatorId != null">,creator_id</if>
+            <if test="created != null">,created</if>
+            <if test="changerId != null">,changer_id</if>
+            <if test="modified != null">,modified</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="corpId != null">,#{corpId}</if>
+            <if test="userId != null">,#{userId}</if>
+            <if test="apiKey != null">,#{apiKey}</if>
+            <if test="status != null">,#{status}</if>
+            <if test="remark != null">,#{remark}</if>
+            <if test="creatorId != null">,#{creatorId}</if>
+            <if test="created != null">,#{created}</if>
+            <if test="changerId != null">,#{changerId}</if>
+            <if test="modified != null">,#{modified}</if>
+        </trim>
+    </insert>
+
+    <!-- 更新状态 -->
+    <update id="updateMcpApiKeyStatus" parameterType="hashMap">
+        UPDATE mcp_api_key
+        SET status=#{status}, changer_id=#{changerId}, modified=NOW()
+        WHERE id=#{id}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="deleteMcpApiKeyById" parameterType="hashMap">
+        DELETE FROM mcp_api_key
+        WHERE id=#{id}
+    </delete>
+
+</mapper>

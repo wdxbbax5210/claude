@@ -1,0 +1,53 @@
+package com.raycloud.yc.eco.ding.mcp.org.request;
+
+import java.util.List;
+
+import com.raycloud.yc.eco.ding.mcp.common.request.BaseRequest;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * MCP 用户列表查询请求参数
+ * 继承 BaseRequest，包含用户列表查询特有参数
+ *
+ * 设计思路：
+ * - 继承 BaseRequest：包含 traceId、page、pageSize 等公共参数
+ * - 特有字段：deptId、userName、authorized、needViewData 等
+ * - 不依赖外部 jar 包类，完全自主封装
+ */
+@Getter
+@Setter
+@ApiModel(value = "用户列表查询参数", description = "用于查询企业/部门下的用户列表")
+public class OrgUserListRequest extends BaseRequest {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "部门ID")
+    private String deptId;
+
+    @ApiModelProperty(value = "用户名称，模糊搜索")
+    private String userName;
+
+    @ApiModelProperty(value = "是否授权")
+    private Boolean authorized;
+
+    @ApiModelProperty(value = "是否开启数据权限")
+    private Boolean needViewData;
+
+    @ApiModelProperty(value = "是否在职")
+    private Boolean staffStatus;
+
+    @ApiModelProperty(value = "员工有效状态")
+    private Boolean enableStatus;
+
+    @ApiModelProperty(value = "是否包含下属部门", example = "false")
+    private Boolean needSubDept = false;
+
+    @ApiModelProperty(value = "下属部门ID列表")
+    private List<String> subDeptIds;
+
+    @ApiModelProperty(value = "是否特殊处理", hidden = true)
+    private Boolean specialHanding = false;
+}

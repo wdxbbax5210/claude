@@ -1,0 +1,32 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.rsp;
+
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiRsp;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serial;
+import java.util.Map;
+
+/**
+ * 数据详情查询响应类（Handler 层）
+ * 继承 ApiRsp，data 为字段名到字段值的映射
+ *
+ * 设计思路：
+ * - 继承 ApiRsp：统一响应格式（code、message、success）
+ * - data 类型：Map<String, Object> 字段名 → 字段值
+ * - 使用 @Data：响应类为 DTO，无需特殊 getter 逻辑
+ *
+ * JSON 示例：
+ * {"code":200,"message":"操作成功","success":true,"data":{"name":"张三","phone":"13800138000"}}
+ */
+@Data
+@NoArgsConstructor
+@Schema(description = "数据详情查询响应类（Handler 层）")
+public class FormDataDtlRsp extends ApiRsp<Map<String, Object>> {
+
+    // 序列化版本号
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+}

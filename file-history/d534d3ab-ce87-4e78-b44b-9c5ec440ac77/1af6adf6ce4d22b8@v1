@@ -1,0 +1,62 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.req;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base.OrderField;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base.SelectConditionGroup;
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiReq;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serial;
+import java.util.List;
+
+/**
+ * 数据列表查询请求类（Handler 层）
+ * 用于 HTTP API 请求参数封装
+ *
+ * 设计思路：
+ * - 继承 ApiReq：统一请求基类
+ * - 字段与 Params 对齐：便于 Params 转 Req
+ * - 使用 @Getter/@Setter：符合 POJO 规范
+ *
+ * JSON 示例：
+ * {"deployId":"customer","templateId":"template001","page":1,"pageSize":20}
+ */
+@Getter
+@Setter
+@Schema(description = "数据列表查询请求类（Handler 层）")
+public class FormDataListReq extends ApiReq {
+
+    // 序列化版本号
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    // 业务对象ID
+    @Schema(description = "业务对象ID", example = "customer")
+    private String deployId;
+
+    // 模板ID
+    @Schema(description = "模板ID", example = "template001")
+    private String templateId;
+
+    // 筛选条件列表
+    @Schema(description = "筛选条件列表")
+    private List<SelectConditionGroup> conditions;
+
+    // 排序字段列表
+    @Schema(description = "排序字段列表")
+    private List<OrderField> orderFields;
+
+    // 页码
+    @Schema(description = "页码", example = "1")
+    private Integer page;
+
+    // 每页条数
+    @Schema(description = "每页条数", example = "20")
+    private Integer pageSize;
+
+    // 是否格式化
+    @Schema(description = "是否格式化数据", example = "false")
+    private Boolean formated;
+}

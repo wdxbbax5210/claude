@@ -1,0 +1,101 @@
+package com.raycloud.yc.eco.search.lts.job;
+
+import com.alibaba.fastjson.JSON;
+import com.raycloud.ding.commons.model.utils.CastUtils;
+import com.raycloud.ding.commons.model.utils.ListUtils;
+import com.raycloud.ding.crm.canal.dao.constants.CanalLtsJobConstant;
+import com.raycloud.ding.crm.canal.dao.pojo.DtsPushData;
+import com.raycloud.ding.crm.canal.dao.vo.PgSyncSubJobQuery;
+import com.raycloud.ding.lts.core.domain.Action;
+import com.raycloud.ding.lts.tasktracker.Result;
+import com.raycloud.ding.lts.tasktracker.runner.JobContext;
+import com.raycloud.ding.lts.tasktracker.runner.JobRunner;
+import com.raycloud.yc.eco.ding.app.com.common.constants.LTSNodeGroups;
+import com.raycloud.yc.eco.ding.app.com.common.constants.LTSRunners;
+import com.raycloud.yc.eco.ding.app.com.deploy.event.center.lts.runner.CommonJobRunner;
+import com.raycloud.yc.eco.search.async.pg.factory.PgAsyncHandlerFactory;
+import com.raycloud.yc.eco.search.async.pg.handler.PgSyncInterface;
+import com.raycloud.yc.eco.search.comparison.enums.OperationTypeEnum;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.StopWatch;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * pg同步job
+ *
+ * @author hutao.hhs
+ * @since 2022/7/26 16:41
+ */
+@Slf4j
+@Component
+public class PgAsyncJob extends CommonJobRunner implements JobRunner {
+
+    @Autowired
+    private PgAsyncHandlerFactory pgAsyncHandlerFactory;
+
+    @Override
+    protected String nodeGroupKey() {
+        return LTSNodeGroups.NODE_GROUP_SEARCH;
+    }
+
+    @Override
+    public String runnerName() {
+        return LTSRunners.DataSync.PG_ASYNC_JOB;
+    }
+
+    @Override
+    public Result run(JobContext jobContext) throws Throwable {
+        StopWatch stopWatch = new StopWatch();
+        stopWatch.start();
+        // 获取参数
+        String param = jobContext.getJob().getParam(CanalLtsJobConstant.PG_ASYNC_QUERY);
+        // 解析对象
+        PgSyncSubJobQuery query = CastUtils.parseJson(param, PgSyncSubJobQuery.class);
+        // 异常判断
+        if (null == query) {
+            // 中断流程
+            return new Result(Action.EXECUTE_FAILED, "参数不正确,param=" + param);
+        }
+        // db表名称
+        String tableName = query.getTableName();
+        // 企业ID
+        String corpId = query.getCorpId();
+        // 操作类型
+        String operationType = query.getOperationType();
+        // 异常判断
+        if (StringUtils.isEmpty(tableName) || StringUtils.isEmpty(corpId) || StringUtils.isEmpty(operationType) || OperationTypeEnum.find(operationType) == null) {
+            // 中断流程
+            return new Result(Action.EXECUTE_FAILED, "参数不正确,param=" + param);
+        }
+        // 解析数据列表
+        List<DtsPushData> dataList = query.getDataList();
+        // 数据ID列表
+        List<Long> dataIds = ListUtils.stream(dataList).map(DtsPushData::getDataId).distinct().collect(Collectors.toList());
+        log.info("PgAsyncJob tableName={} | corpId={} | operationType={} | dataIds={}", tableName, corpId, operationType, JSON.toJSONString(dataIds));
+        // 计算同步延迟
+        List<DtsPushData> validDataList = ListUtils.stream(dataList).filter(d -> d.getOperationTime() != null).collect(Collectors.toList());
+        if (!validDataList.isEmpty()) {
+            long earliestOpTime = ListUtils.stream(validDataList).mapToLong(d -> d.getOperationTime().getTime()).min().orElse(0L);
+            long delayMs = System.currentTimeMillis() - earliestOpTime;
+            log.info("PgSyncDelay tableName={} | corpId={} | operationType={} | dataSize={} | delayMs={}", tableName, corpId, operationType, validDataList.size(), delayMs);
+        }
+        // 获取执行类
+        PgSyncInterface pgSync = pgAsyncHandlerFactory.chooseHandler(query.getTableName());
+        // 异常判断
+        if (pgSync == null) {
+            log.info("PgAsyncJob handler不存在 tableName={} | corpId={} | operationType={} | dataIds={}", tableName, corpId, operationType, JSON.toJSONString(dataIds));
+            // 中断流程
+            return new Result(Action.EXECUTE_FAILED, "handler不存在！" + query.getTableName());
+        }
+        log.info("PgAsyncJob handler存在，准备处理 tableName={} | corpId={} | operationType={} | dataList={}", tableName, corpId, operationType, JSON.toJSONString(dataList));
+        // 批量处理
+        pgSync.processBatchSync(query.getDataList(), query.getCorpId(), OperationTypeEnum.find(query.getOperationType()));
+        stopWatch.stop();
+        return new Result(Action.EXECUTE_SUCCESS, "处理结束，耗时" + stopWatch.getTime() + "ms");
+    }
+}

@@ -1,0 +1,144 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.base;
+
+import com.alibaba.fastjson.JSON;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.UUID;
+
+/**
+ * MCP 工具调用追踪日志工具
+ * <p>
+ * 提供统一的日志格式和追踪能力：
+ * - 生成唯一 traceId 串联调用链路
+ * - 记录入参、出参、耗时
+ * - 异常捕获和错误日志
+ * <p>
+ * 日志格式：[traceId] [toolName] [phase] message
+ */
+public final class TraceLogger {
+
+    private static final Logger logger = LoggerFactory.getLogger(TraceLogger.class);
+
+    private static final String LOG_PREFIX = "[MCP]";
+    private static final String PHASE_START = "START";
+    private static final String PHASE_END = "END";
+    private static final String PHASE_ERROR = "ERROR";
+    private static final String PHASE_API_CALL = "API_CALL";
+    private static final String PHASE_API_RSP = "API_RSP";
+
+    private TraceLogger() {
+    }
+
+    /**
+     * 生成唯一追踪 ID
+     *
+     * @return traceId，格式：mcp-{uuid前8位}
+     */
+    public static String generateTraceId() {
+        return "mcp-" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    /**
+     * 记录工具调用开始日志
+     *
+     * @param traceId  追踪 ID
+     * @param toolName 工具名称
+     * @param params   入参对象
+     */
+    public static void logStart(String traceId, String toolName, Object params) {
+        logger.info("{} [{}] [{}] [{}] params={}", LOG_PREFIX, traceId, toolName, PHASE_START, toJson(params));
+    }
+
+    /**
+     * 记录工具调用结束日志
+     *
+     * @param traceId   追踪 ID
+     * @param toolName  工具名称
+     * @param result    结果对象
+     * @param startTime 开始时间戳（毫秒）
+     */
+    public static void logEnd(String traceId, String toolName, Object result, long startTime) {
+        long duration = System.currentTimeMillis() - startTime;
+        String resultStr = result != null ? truncateResult(toJson(result)) : "null";
+        logger.info("{} [{}] [{}] [{}] result={} duration={}ms", LOG_PREFIX, traceId, toolName, PHASE_END, resultStr, duration);
+    }
+
+    /**
+     * 记录 API 调用日志
+     *
+     * @param traceId  追踪 ID
+     * @param toolName 工具名称
+     * @param apiUrl   API URL
+     * @param req      请求对象
+     */
+    public static void logApiCall(String traceId, String toolName, String apiUrl, Object req) {
+        logger.info("{} [{}] [{}] [{}] url={} req={}", LOG_PREFIX, traceId, toolName, PHASE_API_CALL, apiUrl, toJson(req));
+    }
+
+    /**
+     * 记录 API 响应日志
+     *
+     * @param traceId   追踪 ID
+     * @param toolName  工具名称
+     * @param success   是否成功
+     * @param code      响应码
+     * @param message   响应消息
+     * @param startTime 开始时间戳（毫秒）
+     */
+    public static void logApiRsp(String traceId, String toolName, boolean success, String code, String message, long startTime) {
+        long duration = System.currentTimeMillis() - startTime;
+        logger.info("{} [{}] [{}] [{}] success={} code={} msg={} duration={}ms", LOG_PREFIX, traceId, toolName, PHASE_API_RSP, success, code, message, duration);
+    }
+
+    /**
+     * 记录错误日志
+     *
+     * @param traceId  追踪 ID
+     * @param toolName 工具名称
+     * @param error    错误信息
+     * @param e        异常对象
+     */
+    public static void logError(String traceId, String toolName, String error, Throwable e) {
+        logger.error("{} [{}] [{}] [{}] error={}", LOG_PREFIX, traceId, toolName, PHASE_ERROR, error, e);
+    }
+
+    /**
+     * 记录警告日志
+     *
+     * @param traceId  追踪 ID
+     * @param toolName 工具名称
+     * @param message  警告信息
+     */
+    public static void logWarn(String traceId, String toolName, String message) {
+        logger.warn("{} [{}] [{}] {}", LOG_PREFIX, traceId, toolName, message);
+    }
+
+    /**
+     * 对象转 JSON（空安全）
+     */
+    private static String toJson(Object obj) {
+        if (obj == null) {
+            return "null";
+        }
+        try {
+            return JSON.toJSONString(obj);
+        } catch (Exception e) {
+            return obj.toString();
+        }
+    }
+
+    /**
+     * 截断过长的结果字符串（防止日志过长）
+     */
+    private static String truncateResult(String result) {
+        if (result == null) {
+            return "null";
+        }
+        int maxLength = 500;
+        if (result.length() > maxLength) {
+            return result.substring(0, maxLength) + "...(truncated, total=" + result.length() + ")";
+        }
+        return result;
+    }
+}

@@ -1,0 +1,45 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.org.model.req;
+
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiReq;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+
+import java.io.Serial;
+
+/**
+ * 部门列表查询请求参数
+ * 用于部门列表接口请求，支持多种过滤条件
+ *
+ * JSON 示例：
+ * {"deptParentId":"dept001","deptName":"销售","needSubDept":true,"needUserCount":true}
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "部门列表查询请求参数")
+public class DeptListReq extends ApiReq {
+
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "父部门 ID，可选，查询指定父部门下的子部门")
+    private String deptParentId;
+
+    @Schema(description = "部门名称，可选，模糊搜索")
+    private String deptName;
+
+    @Schema(description = "是否需要企业节点（根部门），默认 false")
+    private Boolean needRoot;
+
+    @Schema(description = "是否需要显示人数，默认 false")
+    private Boolean needUserCount;
+
+    @Schema(description = "是否包含下属部门，默认 false")
+    private Boolean needSubDept;
+
+    @Schema(description = "是否查询部门主管，默认 false")
+    private Boolean needManager;
+}

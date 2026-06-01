@@ -1,0 +1,134 @@
+package com.raycloud.yc.eco.ding.mcp.api.common;
+
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.service.CommonProcessService;
+import com.raycloud.yc.eco.ding.app.com.common.utils.IpUtils;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiKeyService;
+import com.raycloud.yc.eco.ding.app.mcp.service.impl.McpApiKeyServiceImpl;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * MCP API 身份认证拦截器
+ * 支持两种认证方式：内网（corpId/userId）和外网（apiKey）
+ * <p>
+ * 设计思路：
+ * - Header 层传递身份（X-Corp-Id/X-User-Id 或 X-Api-Key），Body 层传递业务参数，职责分离
+ * - 有 X-Api-Key 时用 apiKey 认证，否则用 X-Corp-Id + X-User-Id 认证
+ * - 拦截器负责身份提取和校验，Controller 通过 @RequestAttribute 获取，零 ThreadLocal
+ * - 使用 CommonProcessService.findUserInfo 获取完整用户信息，包含企业配置、权限等
+ * <p>
+ * 配置示例：
+ * 内网调用 Header:
+ * X-Corp-Id: ding123456
+ * X-User-Id: user789
+ * 外网调用 Header:
+ * X-Api-Key: mcp_xxxxxxxx
+ */
+@Component
+public class McpIdentityInterceptor implements HandlerInterceptor {
+
+    /**
+     * 日志记录器，用于记录身份提取和异常信息
+     */
+    private static final Logger logger = LoggerFactory.getLogger(McpIdentityInterceptor.class);
+
+    @Autowired
+    private CommonProcessService commonProcessService;
+
+    @Autowired
+    private McpApiKeyService mcpApiKeyService;
+
+    /**
+     * 请求预处理：从 Header 提取身份并获取 CorpUserInfo
+     * 支持 API Key 认证（X-Api-Key）和 Header 认证（X-Corp-Id + X-User-Id）
+     * 身份信息存入 request attribute，Controller 通过 @RequestAttribute("corpUserInfo") 获取
+     *
+     * @param request  HTTP 请求，包含 X-Api-Key 或 X-Corp-Id + X-User-Id Header
+     * @param response HTTP 响应，身份缺失或无效时返回 400 错误
+     * @param handler  处理器，本次请求的 Controller 方法
+     * @return true 表示继续执行，false 表示中断请求
+     */
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        // 追踪 ID
+        String traceId = request.getHeader("X-Trace-Id");
+        // 缺失时自动生成 16 位 UUID
+        if (StringUtils.isBlank(traceId)) {
+            traceId = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        }
+        // 立即存入 request attribute，确保异常处理器可获取
+        request.setAttribute("traceId", traceId);
+        // 客户端 IP
+        String clientIp = IpUtils.getLocalAddress();
+
+        // 先从 Header 获取 corpId
+        String corpId = request.getHeader("X-Corp-Id");
+        // 先从 Header 获取 userId
+        String userId = request.getHeader("X-User-Id");
+        // 如果有 apiKey，通过 apiKey 获取 corpId/userId（覆盖）
+        String apiKey = request.getHeader("X-Api-Key");
+        // 判断 apiKey 非空
+        if (StringUtils.isNotBlank(apiKey)) {
+            // 获取 Service 实现类
+            McpApiKeyServiceImpl apiKeyServiceImpl = (McpApiKeyServiceImpl) mcpApiKeyService;
+            // 验证 apiKey
+            McpApiKey keyInfo = apiKeyServiceImpl.verifyApiKey(apiKey);
+            // apiKey 无效时拒绝请求
+            if (Objects.isNull(keyInfo)) {
+                // 记录警告日志
+                logger.warn("[{}] API Key 无效或已失效: apiKey={}, ip={}", traceId, apiKey, clientIp);
+                // 设置响应状态
+                response.setStatus(400);
+                // 中断流程
+                return false;
+            }
+            // 覆盖 corpId
+            corpId = keyInfo.getCorpId();
+            // 覆盖 userId
+            userId = keyInfo.getUserId();
+            // 记录认证成功日志
+            logger.info("[{}] ApiKey 认证: apiKey={}, corpId={}, userId={}", traceId, apiKey, corpId, userId);
+        }
+
+        // 校验 corpId 和 userId
+        if (StringUtils.isBlank(corpId) || StringUtils.isBlank(userId)) {
+            // 记录警告日志
+            logger.warn("[{}] 身份信息缺失: corpId={}, userId={}, ip={}", traceId, corpId, userId, clientIp);
+            // 设置响应状态
+            response.setStatus(400);
+            // 中断流程
+            return false;
+        }
+
+        // 获取用户信息
+        CorpUserInfo userInfo = commonProcessService.findUserInfo(corpId, userId);
+        // 用户信息不存在时拒绝请求
+        if (Objects.isNull(userInfo)) {
+            // 记录警告日志
+            logger.warn("[{}] 获取用户信息失败: corpId={}, userId={}", traceId, corpId, userId);
+            // 设置响应状态
+            response.setStatus(400);
+            // 中断流程
+            return false;
+        }
+
+        // 设置用户信息到请求属性
+        request.setAttribute("corpUserInfo", userInfo);
+        // 记录认证成功日志
+        logger.info("[{}] 认证成功: corpId={}, userId={}", traceId, corpId, userId);
+        // 返回认证成功
+        return true;
+    }
+}

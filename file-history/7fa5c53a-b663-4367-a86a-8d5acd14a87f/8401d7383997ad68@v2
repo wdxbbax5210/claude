@@ -1,0 +1,15 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.enums;
+
+/**
+ * API 类型公共接口
+ * 所有模块枚举实现此接口，便于 HandlerFactory 统一处理
+ */
+public interface McpApiType {
+
+    /**
+     * 获取 API 描述
+     *
+     * @return API 描述信息
+     */
+    String getDesc();
+}

@@ -1,0 +1,16 @@
+package com.raycloud.yc.eco.ding.mcp.form.engine.request;
+
+import com.raycloud.ding.form.engine.dubbo.business.deploy.model.request.FieldListParams;
+
+/**
+ * MCP 字段列表查询请求参数
+ * 继承外部 FieldListParams，作为本项目 Controller 层统一入参
+ *
+ * 设计思路：
+ * - Controller 层使用本项目封装的 Request 类，不直接依赖外部 jar 包类
+ * - 继承外部类可复用其所有属性和方法，无需重新定义
+ * - 后续可扩展本项目特有字段，不影响外部接口调用
+ */
+public class FieldListRequest extends FieldListParams {
+
+}

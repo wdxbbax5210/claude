@@ -1,0 +1,62 @@
+package com.raycloud.yc.eco.ding.mcp.common.request;
+
+import java.io.Serializable;
+import java.util.List;
+
+import com.raycloud.ding.commons.model.model.ConditionGroup;
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.yc.eco.ding.app.com.common.model.SelectConditionGroup;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * MCP API 请求参数基类
+ * 包含所有公共参数，不依赖外部 jar 包类
+ *
+ * 设计思路：
+ * - traceId：请求追踪 ID，由拦截器设置，支持 setter
+ * - apiName/apiSource：API 来源信息
+ * - page/pageSize/conditionConfig/orderFields：公共分页和查询参数
+ *
+ * 继承关系：
+ * - FieldListRequest, OrgUserListRequest, OrgDeptListRequest, FormDataListRequest 等继承此类
+ */
+@Getter
+@Setter
+@ApiModel(value = "MCP请求基类", description = "包含公共参数的请求基类")
+public class BaseRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "请求追踪ID", hidden = true)
+    private String traceId;
+
+    @ApiModelProperty(value = "API名称", hidden = true)
+    private String apiName;
+
+    @ApiModelProperty(value = "API来源", hidden = true)
+    private String apiSource;
+
+    @ApiModelProperty(value = "当前页码，默认第1页", example = "1")
+    private Integer page = 1;
+
+    @ApiModelProperty(value = "每页显示条数，默认20条", example = "20")
+    private Integer pageSize = 20;
+
+    @ApiModelProperty(value = "条件列表（已废弃）", hidden = true)
+    private List<ConditionGroup> groups;
+
+    @ApiModelProperty(value = "界面条件列表")
+    private List<SelectConditionGroup> conditionConfig;
+
+    @ApiModelProperty(value = "子对象条件列表")
+    private List<SelectConditionGroup> subConditionConfig;
+
+    @ApiModelProperty(value = "排序字段列表")
+    private List<OrderField> orderFields;
+
+    @ApiModelProperty(value = "搜索关键字（未启用）", hidden = true)
+    private List<String> searchKeyword;
+}

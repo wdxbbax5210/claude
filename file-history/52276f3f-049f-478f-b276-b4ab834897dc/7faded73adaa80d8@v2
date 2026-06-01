@@ -1,0 +1,313 @@
+# 查询业务对象的简单字段列表
+
+## 基本信息
+
+- **工具名称：** 查询业务对象的简单字段列表
+- **工具key：** form.simple_field_list
+- **工具描述：** 查询业务对象的简单字段列表（不校验权限），返回字段基础信息。适用于快速了解业务对象有哪些字段。
+- **接口路径：** http://mcp-api.superboss.cc/api/form/engine/simple/field/list
+
+## HTTP请求头JSON
+
+```json
+{
+  "properties": {
+    "X-User-Id": {
+      "description": "操作人对应的用户ID",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "用户ID",
+      "type": "string",
+      "version": 0,
+      "x-dd-position": "HEAD"
+    },
+    "X-Corp-Id": {
+      "description": "操作人对应的企业ID",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "企业ID",
+      "type": "string",
+      "version": 0,
+      "x-dd-position": "HEAD"
+    }
+  },
+  "required": [
+    "X-Corp-Id",
+    "X-User-Id"
+  ],
+  "sortedProps": [
+    "X-Corp-Id",
+    "X-User-Id"
+  ],
+  "title": "请求头",
+  "type": "object",
+  "version": 0
+}
+```
+
+## HTTP请求体JSON
+
+```json
+{
+  "properties": {
+    "deployId": {
+      "description": "业务对象 ID，如 customer（客户）、opportunity（商机），必填",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "业务对象ID",
+      "type": "string",
+      "version": 0,
+      "x-dd-position": "BODY"
+    },
+    "templateId": {
+      "description": "模板 ID，可选，用于筛选指定模板的字段",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "模板ID",
+      "type": "string",
+      "version": 0,
+      "x-dd-position": "BODY"
+    }
+  },
+  "required": [
+    "deployId"
+  ],
+  "sortedProps": [
+    "deployId",
+    "templateId"
+  ],
+  "title": "请求体",
+  "type": "object",
+  "version": 0
+}
+```
+
+## 响应体JSON
+
+```json
+{
+  "properties": {
+    "code": {
+      "description": "响应码：0=成功，40001-40099=参数错误，40101-40199=身份错误，50000-50099=系统错误",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "code",
+      "type": "number",
+      "version": 0
+    },
+    "message": {
+      "description": "响应描述：成功时为success，失败时为错误描述信息",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "message",
+      "type": "string",
+      "version": 0
+    },
+    "success": {
+      "description": "是否成功",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "success",
+      "type": "boolean",
+      "version": 0
+    },
+    "templateId": {
+      "description": "模板 ID",
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "templateId",
+      "type": "string",
+      "version": 0
+    },
+    "data": {
+      "description": "字段列表数据，查询失败时为null",
+      "items": {
+        "description": "业务对象字段",
+        "properties": {
+          "fieldName": {
+            "description": "字段名称",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "fieldName",
+            "type": "string",
+            "version": 0
+          },
+          "fieldTitle": {
+            "description": "字段标题",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "fieldTitle",
+            "type": "string",
+            "version": 0
+          },
+          "fieldDomType": {
+            "description": "DOM 元素类型，如 TEXT/SELECT/DATE 等",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "fieldDomType",
+            "type": "string",
+            "version": 0
+          },
+          "fieldOrder": {
+            "description": "字段顺序",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "fieldOrder",
+            "type": "number",
+            "version": 0
+          },
+          "isRequired": {
+            "description": "是否必填",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "isRequired",
+            "type": "boolean",
+            "version": 0
+          },
+          "isVisible": {
+            "description": "是否可见",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "isVisible",
+            "type": "boolean",
+            "version": 0
+          },
+          "isSensitive": {
+            "description": "是否脱敏",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "isSensitive",
+            "type": "boolean",
+            "version": 0
+          },
+          "defaultValue": {
+            "description": "默认值",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "defaultValue",
+            "type": "string",
+            "version": 0
+          },
+          "description": {
+            "description": "字段描述",
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "description",
+            "type": "string",
+            "version": 0
+          },
+          "dicOptions": {
+            "description": "字典选项列表",
+            "items": {
+              "description": "字典选项",
+              "properties": {
+                "value": {
+                  "description": "选项值",
+                  "properties": {},
+                  "required": [],
+                  "sortedProps": [],
+                  "title": "value",
+                  "type": "string",
+                  "version": 0
+                },
+                "label": {
+                  "description": "选项标签",
+                  "properties": {},
+                  "required": [],
+                  "sortedProps": [],
+                  "title": "label",
+                  "type": "string",
+                  "version": 0
+                }
+              },
+              "required": [],
+              "sortedProps": [
+                "value",
+                "label"
+              ],
+              "title": "DicOption",
+              "type": "object",
+              "version": 0
+            },
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "dicOptions",
+            "type": "array",
+            "version": 0
+          },
+          "childFieldList": {
+            "description": "子字段列表（子表单专用）",
+            "items": {
+              "description": "子字段",
+              "properties": {},
+              "required": [],
+              "sortedProps": [],
+              "title": "BusinessDeployField",
+              "type": "object",
+              "version": 0
+            },
+            "properties": {},
+            "required": [],
+            "sortedProps": [],
+            "title": "childFieldList",
+            "type": "array",
+            "version": 0
+          }
+        },
+        "required": [],
+        "sortedProps": [
+          "fieldName",
+          "fieldTitle",
+          "fieldDomType",
+          "fieldOrder",
+          "isRequired",
+          "isVisible",
+          "isSensitive",
+          "defaultValue",
+          "description",
+          "dicOptions",
+          "childFieldList"
+        ],
+        "title": "BusinessDeployField",
+        "type": "object",
+        "version": 0
+      },
+      "properties": {},
+      "required": [],
+      "sortedProps": [],
+      "title": "data",
+      "type": "array",
+      "version": 0
+    }
+  },
+  "required": [],
+  "sortedProps": [
+    "code",
+    "message",
+    "success",
+    "templateId",
+    "data"
+  ],
+  "title": "root",
+  "type": "object",
+  "version": 0
+}
+```

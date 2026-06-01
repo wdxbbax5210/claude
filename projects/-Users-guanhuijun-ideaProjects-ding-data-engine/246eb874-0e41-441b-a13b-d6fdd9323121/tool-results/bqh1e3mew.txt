@@ -1,0 +1,1663 @@
+diff --git a/data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml b/data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml
+index 1a878d69..ccc171e0 100644
+--- a/data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml
++++ b/data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-pg-sqlmap.xml
+@@ -2,18 +2,6 @@
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="CorpContactor">
+ 
+-    <!-- 表名定义 -->
+-    <sql id="table_name">corp_contactor_${tableId}</sql>
+-
+-    <!-- 全部字段列（直接来自原始pg-sqlmap，不含SO扩展字段，不引用BusinessDeployBase） -->
+-    <sql id="all_col">id,instance_id,template_id,corp_id,contactor_name,customer_id,contactor_mobile,decision_maker,contactor_tele,contactor_email,contactor_wechat,contactor_wangwang,
+-contactor_address,contactor_department,contactor_position,contactor_sex,contactor_birthday,contactor_age,contactor_hobby,contactor_country,contactor_province,contactor_city,contactor_district,
+-contactor_family,contactor_children,invalid_status,invalid_operator,invalid_time,invalid_reason,invalid_remark,charger_id,charger_department_id,collaborator_id,creator_id,created,changer_id,modified,extend_json,zip,
+-contactor_native_place_address,project_id,print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,relate_sale_clue_id,relate_sale_clue_creator_id</sql>
+-
+-    <!-- SO扩展字段列 -->
+-    <sql id="so_col">custom_name,project_name,relate_sale_clue_name</sql>
+-
+     <!-- 根据主键插入（PostgreSQL）使用ON CONFLICT处理重复 -->
+     <insert id="pg_insertFullBeanByKey" parameterType="CorpContactorSO" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+         INSERT INTO <include refid="table_name"/>
+@@ -129,25 +117,110 @@ contactor_native_place_address,project_id,print_count,wechat_customer_user_id,we
+     <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+         INSERT INTO <include refid="table_name"/>
+         (
+-            id,instance_id,template_id,corp_id,contactor_name,customer_id,contactor_mobile,decision_maker,contactor_tele,contactor_email,contactor_wechat,contactor_wangwang,
+-            contactor_address,contactor_department,contactor_position,contactor_sex,contactor_birthday,contactor_age,contactor_hobby,contactor_country,contactor_province,contactor_city,contactor_district,
+-            contactor_family,contactor_children,invalid_status,invalid_operator,invalid_time,invalid_reason,invalid_remark,charger_id,charger_department_id,collaborator_id,creator_id,created,changer_id,modified,extend_json,zip,
+-            contactor_native_place_address,project_id,print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,relate_sale_clue_id,relate_sale_clue_creator_id,
+-            custom_name,project_name,relate_sale_clue_name
++            id,
++            instance_id,
++            template_id,
++            corp_id,
++            contactor_name,
++            customer_id,
++            contactor_mobile,
++            decision_maker,
++            contactor_tele,
++            contactor_email,
++            contactor_wechat,
++            contactor_wangwang,
++            contactor_address,
++            contactor_department,
++            contactor_position,
++            contactor_sex,
++            contactor_birthday,
++            contactor_age,
++            contactor_hobby,
++            contactor_country,
++            contactor_province,
++            contactor_city,
++            contactor_district,
++            contactor_family,
++            contactor_children,
++            invalid_status,
++            invalid_operator,
++            invalid_time,
++            invalid_reason,
++            invalid_remark,
++            charger_id,
++            charger_department_id,
++            collaborator_id,
++            creator_id,
++            created,
++            changer_id,
++            modified,
++            extend_json,
++            zip,
++            contactor_native_place_address,
++            project_id,
++            print_count,
++            wechat_customer_user_id,
++            wechat_customer_type,
++            wechat_customer_avatar,
++            relate_sale_clue_id,
++            relate_sale_clue_creator_id,
++            custom_name,
++            project_name,
++            relate_sale_clue_name
+         )
+         VALUES
+         <foreach collection="list" item="item" separator=",">
+             (
+-                #{item.id},#{item.instanceId},#{item.templateId},#{item.corpId},#{item.contactorName},#{item.customerId},#{item.contactorMobile},
+-                #{item.decisionMaker},#{item.contactorTele},#{item.contactorEmail},#{item.contactorWechat},#{item.contactorWangwang},
+-                #{item.contactorAddress},#{item.contactorDepartment},#{item.contactorPosition},#{item.contactorSex},#{item.contactorBirthday},
+-                #{item.contactorAge},#{item.contactorHobby},#{item.contactorCountry},#{item.contactorProvince},#{item.contactorCity},#{item.contactorDistrict},
+-                #{item.contactorFamily},#{item.contactorChildren},#{item.invalidStatus},#{item.invalidOperator},#{item.invalidTime},
+-                #{item.invalidReason},#{item.invalidRemark},#{item.chargerId},#{item.chargerDepartmentId},#{item.collaboratorId},
+-                #{item.creatorId},#{item.created},#{item.changerId},#{item.modified},#{item.extendJson},#{item.zip},
+-                #{item.contactorNativePlaceAddress},#{item.projectId},#{item.printCount},#{item.wechatCustomerUserId},
+-                #{item.wechatCustomerType},#{item.wechatCustomerAvatar},#{item.relateSaleClueId},#{item.relateSaleClueCreatorId},
+-                #{item.customName},#{item.projectName},#{item.relateSaleClueName}
++                #{item.id},
++                #{item.instanceId},
++                #{item.templateId},
++                #{item.corpId},
++                #{item.contactorName},
++                #{item.customerId},
++                #{item.contactorMobile},
++                #{item.decisionMaker},
++                #{item.contactorTele},
++                #{item.contactorEmail},
++                #{item.contactorWechat},
++                #{item.contactorWangwang},
++                #{item.contactorAddress},
++                #{item.contactorDepartment},
++                #{item.contactorPosition},
++                #{item.contactorSex},
++                #{item.contactorBirthday},
++                #{item.contactorAge},
++                #{item.contactorHobby},
++                #{item.contactorCountry},
++                #{item.contactorProvince},
++                #{item.contactorCity},
++                #{item.contactorDistrict},
++                #{item.contactorFamily},
++                #{item.contactorChildren},
++                #{item.invalidStatus},
++                #{item.invalidOperator},
++                #{item.invalidTime},
++                #{item.invalidReason},
++                #{item.invalidRemark},
++                #{item.chargerId},
++                #{item.chargerDepartmentId},
++                #{item.collaboratorId},
++                #{item.creatorId},
++                #{item.created},
++                #{item.changerId},
++                #{item.modified},
++                #{item.extendJson},
++                #{item.zip},
++                #{item.contactorNativePlaceAddress},
++                #{item.projectId},
++                #{item.printCount},
++                #{item.wechatCustomerUserId},
++                #{item.wechatCustomerType},
++                #{item.wechatCustomerAvatar},
++                #{item.relateSaleClueId},
++                #{item.relateSaleClueCreatorId},
++                #{item.customName},
++                #{item.projectName},
++                #{item.relateSaleClueName}
+             )
+         </foreach>
+         ON CONFLICT (corp_id,id) DO NOTHING
+@@ -156,91 +229,58 @@ contactor_native_place_address,project_id,print_count,wechat_customer_user_id,we
+     <!-- 根据主键更新（PostgreSQL）支持选择性更新 -->
+     <update id="pg_updateFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+         UPDATE <include refid="table_name"/>
+-        <choose>
+-            <!-- 选择性更新：仅更新非null字段 -->
+-            <when test="selective == true">
+-                <trim prefix="SET" prefixOverrides=",">
+-                    <if test="record.instanceId != null">,instance_id=#{record.instanceId}</if>
+-                    <if test="record.templateId != null">,template_id=#{record.templateId}</if>
+-                    <if test="record.corpId != null">,corp_id=#{record.corpId}</if>
+-                    <if test="record.contactorName != null">,contactor_name=#{record.contactorName}</if>
+-                    <if test="record.customerId != null">,customer_id=#{record.customerId}</if>
+-                    <if test="record.contactorMobile != null">,contactor_mobile=#{record.contactorMobile}</if>
+-                    <if test="record.decisionMaker != null">,decision_maker=#{record.decisionMaker}</if>
+-                    <if test="record.contactorTele != null">,contactor_tele=#{record.contactorTele}</if>
+-                    <if test="record.contactorEmail != null">,contactor_email=#{record.contactorEmail}</if>
+-                    <if test="record.contactorWechat != null">,contactor_wechat=#{record.contactorWechat}</if>
+-                    <if test="record.contactorWangwang != null">,contactor_wangwang=#{record.contactorWangwang}</if>
+-                    <if test="record.contactorAddress != null">,contactor_address=#{record.contactorAddress}</if>
+-                    <if test="record.contactorDepartment != null">,contactor_department=#{record.contactorDepartment}</if>
+-                    <if test="record.contactorPosition != null">,contactor_position=#{record.contactorPosition}</if>
+-                    <if test="record.contactorSex != null">,contactor_sex=#{record.contactorSex}</if>
+-                    <if test="record.contactorBirthday != null">,contactor_birthday=#{record.contactorBirthday}</if>
+-                    <if test="record.contactorAge != null">,contactor_age=#{record.contactorAge}</if>
+-                    <if test="record.contactorHobby != null">,contactor_hobby=#{record.contactorHobby}</if>
+-                    <if test="record.contactorCountry != null">,contactor_country=#{record.contactorCountry}</if>
+-                    <if test="record.contactorProvince != null">,contactor_province=#{record.contactorProvince}</if>
+-                    <if test="record.contactorCity != null">,contactor_city=#{record.contactorCity}</if>
+-                    <if test="record.contactorDistrict != null">,contactor_district=#{record.contactorDistrict}</if>
+-                    <if test="record.contactorFamily != null">,contactor_family=#{record.contactorFamily}</if>
+-                    <if test="record.contactorChildren != null">,contactor_children=#{record.contactorChildren}</if>
+-                    <if test="record.invalidStatus != null">,invalid_status=#{record.invalidStatus}</if>
+-                    <if test="record.invalidOperator != null">,invalid_operator=#{record.invalidOperator}</if>
+-                    <if test="record.invalidTime != null">,invalid_time=#{record.invalidTime}</if>
+-                    <if test="record.invalidReason != null">,invalid_reason=#{record.invalidReason}</if>
+-                    <if test="record.invalidRemark != null">,invalid_remark=#{record.invalidRemark}</if>
+-                    <if test="record.chargerId != null">,charger_id=#{record.chargerId}</if>
+-                    <if test="record.chargerDepartmentId != null">,charger_department_id=#{record.chargerDepartmentId}</if>
+-                    <if test="record.collaboratorId != null">,collaborator_id=#{record.collaboratorId}</if>
+-                    <if test="record.creatorId != null">,creator_id=#{record.creatorId}</if>
+-                    <if test="record.created != null">,created=#{record.created}</if>
+-                    <if test="record.changerId != null">,changer_id=#{record.changerId}</if>
+-                    <if test="record.modified != null">,modified=#{record.modified}</if>
+-                    <if test="record.extendJson != null">,extend_json=#{record.extendJson}</if>
+-                    <if test="record.zip != null">,zip=#{record.zip}</if>
+-                    <if test="record.contactorNativePlaceAddress != null">,contactor_native_place_address=#{record.contactorNativePlaceAddress}</if>
+-                    <if test="record.projectId != null">,project_id=#{record.projectId}</if>
+-                    <if test="record.printCount != null">,print_count=#{record.printCount}</if>
+-                    <if test="record.wechatCustomerUserId != null">,wechat_customer_user_id=#{record.wechatCustomerUserId}</if>
+-                    <if test="record.wechatCustomerType != null">,wechat_customer_type=#{record.wechatCustomerType}</if>
+-                    <if test="record.wechatCustomerAvatar != null">,wechat_customer_avatar=#{record.wechatCustomerAvatar}</if>
+-                    <if test="record.relateSaleClueId != null">,relate_sale_clue_id=#{record.relateSaleClueId}</if>
+-                    <if test="record.relateSaleClueCreatorId != null">,relate_sale_clue_creator_id=#{record.relateSaleClueCreatorId}</if>
+-                    <if test="record.customName != null">,custom_name=#{record.customName}</if>
+-                    <if test="record.projectName != null">,project_name=#{record.projectName}</if>
+-                    <if test="record.relateSaleClueName != null">,relate_sale_clue_name=#{record.relateSaleClueName}</if>
+-                </trim>
+-            </when>
+-            <!-- 全量更新：更新所有字段，包括null值 -->
+-            <otherwise>
+-                SET
+-                instance_id=#{record.instanceId},template_id=#{record.templateId},corp_id=#{record.corpId},
+-                contactor_name=#{record.contactorName},customer_id=#{record.customerId},contactor_mobile=#{record.contactorMobile},
+-                decision_maker=#{record.decisionMaker},contactor_tele=#{record.contactorTele},contactor_email=#{record.contactorEmail},
+-                contactor_wechat=#{record.contactorWechat},contactor_wangwang=#{record.contactorWangwang},
+-                contactor_address=#{record.contactorAddress},contactor_department=#{record.contactorDepartment},
+-                contactor_position=#{record.contactorPosition},contactor_sex=#{record.contactorSex},
+-                contactor_birthday=#{record.contactorBirthday},contactor_age=#{record.contactorAge},
+-                contactor_hobby=#{record.contactorHobby},contactor_country=#{record.contactorCountry},
+-                contactor_province=#{record.contactorProvince},contactor_city=#{record.contactorCity},
+-                contactor_district=#{record.contactorDistrict},contactor_family=#{record.contactorFamily},
+-                contactor_children=#{record.contactorChildren},invalid_status=#{record.invalidStatus},
+-                invalid_operator=#{record.invalidOperator},invalid_time=#{record.invalidTime},
+-                invalid_reason=#{record.invalidReason},invalid_remark=#{record.invalidRemark},
+-                charger_id=#{record.chargerId},charger_department_id=#{record.chargerDepartmentId},
+-                collaborator_id=#{record.collaboratorId},creator_id=#{record.creatorId},
+-                created=#{record.created},changer_id=#{record.changerId},modified=#{record.modified},
+-                extend_json=#{record.extendJson},zip=#{record.zip},
+-                contactor_native_place_address=#{record.contactorNativePlaceAddress},
+-                project_id=#{record.projectId},print_count=#{record.printCount},
+-                wechat_customer_user_id=#{record.wechatCustomerUserId},wechat_customer_type=#{record.wechatCustomerType},
+-                wechat_customer_avatar=#{record.wechatCustomerAvatar},relate_sale_clue_id=#{record.relateSaleClueId},
+-                relate_sale_clue_creator_id=#{record.relateSaleClueCreatorId},
+-                custom_name=#{record.customName},project_name=#{record.projectName},
+-                relate_sale_clue_name=#{record.relateSaleClueName}
+-            </otherwise>
+-        </choose>
+-        WHERE id=#{record.id}
++        <trim prefix="SET" prefixOverrides=",">
++            <if test="selective == false or instanceId != null">,instance_id=#{instanceId}</if>
++            <if test="selective == false or templateId != null">,template_id=#{templateId}</if>
++            <if test="selective == false or corpId != null">,corp_id=#{corpId}</if>
++            <if test="selective == false or contactorName != null">,contactor_name=#{contactorName}</if>
++            <if test="selective == false or customerId != null">,customer_id=#{customerId}</if>
++            <if test="selective == false or contactorMobile != null">,contactor_mobile=#{contactorMobile}</if>
++            <if test="selective == false or decisionMaker != null">,decision_maker=#{decisionMaker}</if>
++            <if test="selective == false or contactorTele != null">,contactor_tele=#{contactorTele}</if>
++            <if test="selective == false or contactorEmail != null">,contactor_email=#{contactorEmail}</if>
++            <if test="selective == false or contactorWechat != null">,contactor_wechat=#{contactorWechat}</if>
++            <if test="selective == false or contactorWangwang != null">,contactor_wangwang=#{contactorWangwang}</if>
++            <if test="selective == false or contactorAddress != null">,contactor_address=#{contactorAddress}</if>
++            <if test="selective == false or contactorDepartment != null">,contactor_department=#{contactorDepartment}</if>
++            <if test="selective == false or contactorPosition != null">,contactor_position=#{contactorPosition}</if>
++            <if test="selective == false or contactorSex != null">,contactor_sex=#{contactorSex}</if>
++            <if test="selective == false or contactorBirthday != null">,contactor_birthday=#{contactorBirthday}</if>
++            <if test="selective == false or contactorAge != null">,contactor_age=#{contactorAge}</if>
++            <if test="selective == false or contactorHobby != null">,contactor_hobby=#{contactorHobby}</if>
++            <if test="selective == false or contactorCountry != null">,contactor_country=#{contactorCountry}</if>
++            <if test="selective == false or contactorProvince != null">,contactor_province=#{contactorProvince}</if>
++            <if test="selective == false or contactorCity != null">,contactor_city=#{contactorCity}</if>
++            <if test="selective == false or contactorDistrict != null">,contactor_district=#{contactorDistrict}</if>
++            <if test="selective == false or contactorFamily != null">,contactor_family=#{contactorFamily}</if>
++            <if test="selective == false or contactorChildren != null">,contactor_children=#{contactorChildren}</if>
++            <if test="selective == false or invalidStatus != null">,invalid_status=#{invalidStatus}</if>
++            <if test="selective == false or invalidOperator != null">,invalid_operator=#{invalidOperator}</if>
++            <if test="selective == false or invalidTime != null">,invalid_time=#{invalidTime}</if>
++            <if test="selective == false or invalidReason != null">,invalid_reason=#{invalidReason}</if>
++            <if test="selective == false or invalidRemark != null">,invalid_remark=#{invalidRemark}</if>
++            <if test="selective == false or chargerId != null">,charger_id=#{chargerId}</if>
++            <if test="selective == false or chargerDepartmentId != null">,charger_department_id=#{chargerDepartmentId}</if>
++            <if test="selective == false or collaboratorId != null">,collaborator_id=#{collaboratorId}</if>
++            <if test="selective == false or creatorId != null">,creator_id=#{creatorId}</if>
++            <if test="selective == false or created != null">,created=#{created}</if>
++            <if test="selective == false or changerId != null">,changer_id=#{changerId}</if>
++            <if test="selective == false or modified != null">,modified=#{modified}</if>
++            <if test="selective == false or extendJson != null">,extend_json=#{extendJson}</if>
++            <if test="selective == false or zip != null">,zip=#{zip}</if>
++            <if test="selective == false or contactorNativePlaceAddress != null">,contactor_native_place_address=#{contactorNativePlaceAddress}</if>
++            <if test="selective == false or projectId != null">,project_id=#{projectId}</if>
++            <if test="selective == false or printCount != null">,print_count=#{printCount}</if>
++            <if test="selective == false or wechatCustomerUserId != null">,wechat_customer_user_id=#{wechatCustomerUserId}</if>
++            <if test="selective == false or wechatCustomerType != null">,wechat_customer_type=#{wechatCustomerType}</if>
++            <if test="selective == false or wechatCustomerAvatar != null">,wechat_customer_avatar=#{wechatCustomerAvatar}</if>
++            <if test="selective == false or relateSaleClueId != null">,relate_sale_clue_id=#{relateSaleClueId}</if>
++            <if test="selective == false or relateSaleClueCreatorId != null">,relate_sale_clue_creator_id=#{relateSaleClueCreatorId}</if>
++            <if test="selective == false or customName != null">,custom_name=#{customName}</if>
++            <if test="selective == false or projectName != null">,project_name=#{projectName}</if>
++            <if test="selective == false or relateSaleClueName != null">,relate_sale_clue_name=#{relateSaleClueName}</if>
++        </trim>
++        WHERE corp_id=#{corpId} AND id=#{id}
+     </update>
+ 
+ </mapper>
+\ No newline at end of file
+diff --git a/data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml b/data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml
+index 576f3dcd..0340bbc2 100644
+--- a/data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml
++++ b/data-engine-dao/src/main/resources/mappers/customer/corp_contactor-basic-sqlmap.xml
+@@ -2,19 +2,74 @@
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="CorpContactor">
+ 
+-    <!-- 表名定义 -->
+-    <sql id="table_name">corp_contactor_${tableId}</sql>
++    <resultMap id="corpContactor" type="CorpContactor">
++        <result property="id" column="id"/>
++        <result property="instanceId" column="instance_id"/>
++        <result property="templateId" column="template_id"/>
++        <result property="corpId" column="corp_id"/>
++        <result property="contactorName" column="contactor_name"/>
++        <result property="customerId" column="customer_id"/>
++        <result property="contactorMobile" column="contactor_mobile"/>
++        <result property="decisionMaker" column="decision_maker"/>
++        <result property="contactorTele" column="contactor_tele"/>
++        <result property="contactorEmail" column="contactor_email"/>
++        <result property="contactorWechat" column="contactor_wechat"/>
++        <result property="contactorWangwang" column="contactor_wangwang"/>
++        <result property="contactorAddress" column="contactor_address"/>
++        <result property="contactorDepartment" column="contactor_department"/>
++        <result property="contactorPosition" column="contactor_position"/>
++        <result property="contactorSex" column="contactor_sex"/>
++        <result property="contactorBirthday" column="contactor_birthday"/>
++        <result property="contactorAge" column="contactor_age"/>
++        <result property="contactorHobby" column="contactor_hobby"/>
++        <result property="contactorCountry" column="contactor_country"/>
++        <result property="contactorProvince" column="contactor_province"/>
++        <result property="contactorCity" column="contactor_city"/>
++        <result property="contactorDistrict" column="contactor_district"/>
++        <result property="contactorFamily" column="contactor_family"/>
++        <result property="contactorChildren" column="contactor_children"/>
++        <result property="invalidStatus" column="invalid_status"/>
++        <result property="invalidOperator" column="invalid_operator"/>
++        <result property="invalidTime" column="invalid_time"/>
++        <result property="invalidReason" column="invalid_reason"/>
++        <result property="invalidRemark" column="invalid_remark"/>
++        <result property="chargerId" column="charger_id"/>
++        <result property="chargerDepartmentId" column="charger_department_id"/>
++        <result property="collaboratorId" column="collaborator_id"/>
++        <result property="creatorId" column="creator_id"/>
++        <result property="created" column="created"/>
++        <result property="changerId" column="changer_id"/>
++        <result property="modified" column="modified"/>
++        <result property="extendJson" column="extend_json"/>
++        <result property="zip" column="zip"/>
++        <result property="contactorNativePlaceAddress" column="contactor_native_place_address"/>
++        <result property="projectId" column="project_id"/>
++        <result property="printCount" column="print_count"/>
++        <result property="wechatCustomerUserId" column="wechat_customer_user_id"/>
++        <result property="wechatCustomerType" column="wechat_customer_type"/>
++        <result property="wechatCustomerAvatar" column="wechat_customer_avatar"/>
++        <result property="relateSaleClueId" column="relate_sale_clue_id"/>
++        <result property="relateSaleClueCreatorId" column="relate_sale_clue_creator_id"/>
++    </resultMap>
+ 
+-    <!-- 全部字段列（直接来自原始sqlmap，不含SO扩展字段，不引用BusinessDeployBase） -->
+-    <sql id="all_col">id,instance_id,template_id,corp_id,contactor_name,customer_id,contactor_mobile,decision_maker,contactor_tele,contactor_email,contactor_wechat,contactor_wangwang,
+-contactor_address,contactor_department,contactor_position,contactor_sex,contactor_birthday,contactor_age,contactor_hobby,contactor_country,contactor_province,contactor_city,contactor_district,
+-contactor_family,contactor_children,invalid_status,invalid_operator,invalid_time,invalid_reason,invalid_remark,charger_id,charger_department_id,collaborator_id,creator_id,created,changer_id,modified,extend_json,zip,
+-contactor_native_place_address,project_id,print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,relate_sale_clue_id,relate_sale_clue_creator_id</sql>
++    <resultMap id="corpContactorSO" type="CorpContactorSO" extends="corpContactor">
++        <result property="customName" column="custom_name"/>
++        <result property="projectName" column="project_name"/>
++        <result property="relateSaleClueName" column="relate_sale_clue_name"/>
++    </resultMap>
++
++    <sql id="table_name"> corp_contactor_${tableId} </sql>
++
++    <sql id="base_col"> id,instance_id,template_id,corp_id,contactor_name,customer_id,contactor_mobile,decision_maker,contactor_tele,contactor_email,contactor_wechat,contactor_wangwang,
++        contactor_address,contactor_department,contactor_position,contactor_sex,contactor_birthday,contactor_age,contactor_hobby,contactor_country,contactor_province,contactor_city,contactor_district,
++        contactor_family,contactor_children,invalid_status,invalid_operator,invalid_time,invalid_reason,invalid_remark,charger_id,charger_department_id,collaborator_id,creator_id,created,changer_id,modified,extend_json,zip,
++        contactor_native_place_address,project_id,print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,relate_sale_clue_id,relate_sale_clue_creator_id </sql>
+ 
+-    <!-- 标准查询片段 -->
+     <sql id="base_select">
+-        SELECT <include refid="all_col"/>
+-        FROM <include refid="table_name"/>
++        SELECT
++        <include refid="base_col"/>
++        FROM
++        <include refid="table_name"/>
+     </sql>
+ 
+     <!-- 根据主键查询 -->
+diff --git a/data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml b/data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml
+index 0ab62c6e..740c8d80 100644
+--- a/data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml
++++ b/data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-pg-sqlmap.xml
+@@ -2,30 +2,6 @@
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="CorpCustomer">
+ 
+-    <!-- 表名定义 -->
+-    <sql id="table_name">corp_customer_${tableId}</sql>
+-
+-    <!-- 全部字段列（直接来自原始sqlmap，不引用BusinessDeployBase） -->
+-    <sql id="all_col">id,instance_id,corp_id,template_id,seas_id,join_time,receive_time,expired_time,undeal_expired_time,unsign_expired_time,
+-recycle_rule,custom_name,custom_nick,unc_id,custom_level,custom_industry,custom_source,
+-custom_country,custom_province,custom_city,custom_district,custom_address,
+-custom_address_point,custom_address_lon,custom_address_lat,custom_tele,custom_fax,custom_url,custom_email,custom_remark,
+-charger_id,charger_data_id,charger_department_id,creator_id,created,changer_id,modified,
+-keep_id,relate_sale_clue_id,sign_status,deal_status,last_traded_time,allocation_status,
+-invalid_status,invalid_time,invalid_operator,invalid_reason,invalid_remark,
+-extend_json,flow_status,flow_remark,last_charger_id,charger_change_time,superior_id,if_b_searched,custom_birthday,project_id,
+-collaborator_id,stage_flow_snapshot_id,stage_flow_code,stage_code,dimension_id,
+-print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,
+-flow_cur_node_approver_id,flow_cur_node_name,flow_last_approve_time,restore_reason,restore_remark,
+-collaborator_data_id,creator_data_id,changer_data_id,invalid_operator_data_id,last_charger_data_id,
+-flow_cur_node_approver_data_id,charger_department_data_id,
+-ai_meeting_record_id,ai_meeting_time,ai_meeting_cnf_method,ai_meeting_review_id,ai_meeting_review_risk_type,ai_meeting_review_preview</sql>
+-
+-    <!-- SO扩展字段列（来自pg-sqlmap） -->
+-    <sql id="so_col">keep_type,keep_time,keep_content,keep_record_user_id,keep_record_status,
+-relate_sale_clue_name,relate_sale_clue_creator_id,superior_name,project_name,dimension_name,
+-relate_sale_clue_creator_data_id,last_charger_data_id</sql>
+-
+     <!-- 根据主键插入（PostgreSQL）使用ON CONFLICT处理重复 -->
+     <insert id="pg_insertFullBeanByKey" parameterType="CorpCustomerSO" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+         INSERT INTO <include refid="table_name"/>
+@@ -114,7 +90,6 @@ relate_sale_clue_creator_data_id,last_charger_data_id</sql>
+             <if test="aiMeetingReviewId != null">,ai_meeting_review_id</if>
+             <if test="aiMeetingReviewRiskType != null">,ai_meeting_review_risk_type</if>
+             <if test="aiMeetingReviewPreview != null">,ai_meeting_review_preview</if>
+-            <!-- SO扩展字段 -->
+             <if test="keepType != null">,keep_type</if>
+             <if test="keepTime != null">,keep_time</if>
+             <if test="keepContent != null">,keep_content</if>
+@@ -213,7 +188,6 @@ relate_sale_clue_creator_data_id,last_charger_data_id</sql>
+             <if test="aiMeetingReviewId != null">,#{aiMeetingReviewId}</if>
+             <if test="aiMeetingReviewRiskType != null">,#{aiMeetingReviewRiskType}</if>
+             <if test="aiMeetingReviewPreview != null">,#{aiMeetingReviewPreview}</if>
+-            <!-- SO扩展字段 -->
+             <if test="keepType != null">,#{keepType}</if>
+             <if test="keepTime != null">,#{keepTime}</if>
+             <if test="keepContent != null">,#{keepContent}</if>
+@@ -233,45 +207,199 @@ relate_sale_clue_creator_data_id,last_charger_data_id</sql>
+     <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+         INSERT INTO <include refid="table_name"/>
+         (
+-            id,instance_id,corp_id,template_id,seas_id,join_time,receive_time,expired_time,undeal_expired_time,unsign_expired_time,
+-            recycle_rule,custom_name,custom_nick,unc_id,custom_level,custom_industry,custom_source,
+-            custom_country,custom_province,custom_city,custom_district,custom_address,
+-            custom_address_point,custom_address_lon,custom_address_lat,custom_tele,custom_fax,custom_url,custom_email,custom_remark,
+-            charger_id,charger_data_id,charger_department_id,creator_id,created,changer_id,modified,
+-            keep_id,relate_sale_clue_id,sign_status,deal_status,last_traded_time,allocation_status,
+-            invalid_status,invalid_time,invalid_operator,invalid_reason,invalid_remark,
+-            extend_json,flow_status,flow_remark,last_charger_id,charger_change_time,superior_id,if_b_searched,custom_birthday,project_id,
+-            collaborator_id,stage_flow_snapshot_id,stage_flow_code,stage_code,dimension_id,
+-            print_count,wechat_customer_user_id,wechat_customer_type,wechat_customer_avatar,
+-            flow_cur_node_approver_id,flow_cur_node_name,flow_last_approve_time,restore_reason,restore_remark,
+-            collaborator_data_id,creator_data_id,changer_data_id,invalid_operator_data_id,last_charger_data_id,
+-            flow_cur_node_approver_data_id,charger_department_data_id,
+-            ai_meeting_record_id,ai_meeting_time,ai_meeting_cnf_method,ai_meeting_review_id,ai_meeting_review_risk_type,ai_meeting_review_preview,
+-            keep_type,keep_time,keep_content,keep_record_user_id,keep_record_status,
+-            relate_sale_clue_name,relate_sale_clue_creator_id,superior_name,project_name,dimension_name,
++            id,
++            instance_id,
++            corp_id,
++            template_id,
++            seas_id,
++            join_time,
++            receive_time,
++            expired_time,
++            undeal_expired_time,
++            unsign_expired_time,
++            recycle_rule,
++            custom_name,
++            custom_nick,
++            unc_id,
++            custom_level,
++            custom_industry,
++            custom_source,
++            custom_country,
++            custom_province,
++            custom_city,
++            custom_district,
++            custom_address,
++            custom_address_point,
++            custom_address_lon,
++            custom_address_lat,
++            custom_tele,
++            custom_fax,
++            custom_url,
++            custom_email,
++            custom_remark,
++            charger_id,
++            charger_data_id,
++            charger_department_id,
++            creator_id,
++            created,
++            changer_id,
++            modified,
++            keep_id,
++            relate_sale_clue_id,
++            sign_status,
++            deal_status,
++            last_traded_time,
++            allocation_status,
++            invalid_status,
++            invalid_time,
++            invalid_operator,
++            invalid_reason,
++            invalid_remark,
++            extend_json,
++            flow_status,
++            flow_remark,
++            last_charger_id,
++            charger_change_time,
++            superior_id,
++            if_b_searched,
++            custom_birthday,
++            project_id,
++            collaborator_id,
++            stage_flow_snapshot_id,
++            stage_flow_code,
++            stage_code,
++            dimension_id,
++            print_count,
++            wechat_customer_user_id,
++            wechat_customer_type,
++            wechat_customer_avatar,
++            flow_cur_node_approver_id,
++            flow_cur_node_name,
++            flow_last_approve_time,
++            restore_reason,
++            restore_remark,
++            collaborator_data_id,
++            creator_data_id,
++            changer_data_id,
++            invalid_operator_data_id,
++            last_charger_data_id,
++            flow_cur_node_approver_data_id,
++            charger_department_data_id,
++            ai_meeting_record_id,
++            ai_meeting_time,
++            ai_meeting_cnf_method,
++            ai_meeting_review_id,
++            ai_meeting_review_risk_type,
++            ai_meeting_review_preview,
++            keep_type,
++            keep_time,
++            keep_content,
++            keep_record_user_id,
++            keep_record_status,
++            relate_sale_clue_name,
++            relate_sale_clue_creator_id,
++            superior_name,
++            project_name,
++            dimension_name,
+             relate_sale_clue_creator_data_id
+         )
+         VALUES
+         <foreach collection="list" item="item" separator=",">
+             (
+-                #{item.id},#{item.instanceId},#{item.corpId},#{item.templateId},#{item.seasId},#{item.joinTime},#{item.receiveTime},
+-                #{item.expiredTime},#{item.undealExpiredTime},#{item.unsignExpiredTime},#{item.recycleRule},#{item.customName},#{item.customNick},
+-                #{item.uncId},#{item.customLevel},#{item.customIndustry},#{item.customSource},#{item.customCountry},#{item.customProvince},
+-                #{item.customCity},#{item.customDistrict},#{item.customAddress},#{item.customAddressPoint},#{item.customAddressLon},
+-                #{item.customAddressLat},#{item.customTele},#{item.customFax},#{item.customUrl},#{item.customEmail},#{item.customRemark},
+-                #{item.chargerId},#{item.chargerDataId},#{item.chargerDepartmentId},#{item.creatorId},#{item.created},#{item.changerId},
+-                #{item.modified},#{item.keepId},#{item.relateSaleClueId},#{item.signStatus},#{item.dealStatus},#{item.lastTradedTime},
+-                #{item.allocationStatus},#{item.invalidStatus},#{item.invalidTime},#{item.invalidOperator},#{item.invalidReason},
+-                #{item.invalidRemark},#{item.extendJson},#{item.flowStatus},#{item.flowRemark},#{item.lastChargerId},#{item.chargerChangeTime},
+-                #{item.superiorId},#{item.ifBSearched},#{item.customBirthday},#{item.projectId},#{item.collaboratorId},#{item.stageFlowSnapshotId},
+-                #{item.stageFlowCode},#{item.stageCode},#{item.dimensionId},#{item.printCount},#{item.wechatCustomerUserId},
+-                #{item.wechatCustomerType},#{item.wechatCustomerAvatar},#{item.flowCurNodeApproverId},#{item.flowCurNodeName},
+-                #{item.flowLastApproveTime},#{item.restoreReason},#{item.restoreRemark},#{item.collaboratorDataId},#{item.creatorDataId},
+-                #{item.changerDataId},#{item.invalidOperatorDataId},#{item.lastChargerDataId},#{item.flowCurNodeApproverDataId},
+-                #{item.chargerDepartmentDataId},#{item.aiMeetingRecordId},#{item.aiMeetingTime},#{item.aiMeetingCnfMethod},
+-                #{item.aiMeetingReviewId},#{item.aiMeetingReviewRiskType},#{item.aiMeetingReviewPreview},
+-                #{item.keepType},#{item.keepTime},#{item.keepContent},#{item.keepRecordUserId},#{item.keepRecordStatus},
+-                #{item.relateSaleClueName},#{item.relateSaleClueCreatorId},#{item.superiorName},#{item.projectName},#{item.dimensionName},
++                #{item.id},
++                #{item.instanceId},
++                #{item.corpId},
++                #{item.templateId},
++                #{item.seasId},
++                #{item.joinTime},
++                #{item.receiveTime},
++                #{item.expiredTime},
++                #{item.undealExpiredTime},
++                #{item.unsignExpiredTime},
++                #{item.recycleRule},
++                #{item.customName},
++                #{item.customNick},
++                #{item.uncId},
++                #{item.customLevel},
++                #{item.customIndustry},
++                #{item.customSource},
++                #{item.customCountry},
++                #{item.customProvince},
++                #{item.customCity},
++                #{item.customDistrict},
++                #{item.customAddress},
++                #{item.customAddressPoint},
++                #{item.customAddressLon},
++                #{item.customAddressLat},
++                #{item.customTele},
++                #{item.customFax},
++                #{item.customUrl},
++                #{item.customEmail},
++                #{item.customRemark},
++                #{item.chargerId},
++                #{item.chargerDataId},
++                #{item.chargerDepartmentId},
++                #{item.creatorId},
++                #{item.created},
++                #{item.changerId},
++                #{item.modified},
++                #{item.keepId},
++                #{item.relateSaleClueId},
++                #{item.signStatus},
++                #{item.dealStatus},
++                #{item.lastTradedTime},
++                #{item.allocationStatus},
++                #{item.invalidStatus},
++                #{item.invalidTime},
++                #{item.invalidOperator},
++                #{item.invalidReason},
++                #{item.invalidRemark},
++                #{item.extendJson},
++                #{item.flowStatus},
++                #{item.flowRemark},
++                #{item.lastChargerId},
++                #{item.chargerChangeTime},
++                #{item.superiorId},
++                #{item.ifBSearched},
++                #{item.customBirthday},
++                #{item.projectId},
++                #{item.collaboratorId},
++                #{item.stageFlowSnapshotId},
++                #{item.stageFlowCode},
++                #{item.stageCode},
++                #{item.dimensionId},
++                #{item.printCount},
++                #{item.wechatCustomerUserId},
++                #{item.wechatCustomerType},
++                #{item.wechatCustomerAvatar},
++                #{item.flowCurNodeApproverId},
++                #{item.flowCurNodeName},
++                #{item.flowLastApproveTime},
++                #{item.restoreReason},
++                #{item.restoreRemark},
++                #{item.collaboratorDataId},
++                #{item.creatorDataId},
++                #{item.changerDataId},
++                #{item.invalidOperatorDataId},
++                #{item.lastChargerDataId},
++                #{item.flowCurNodeApproverDataId},
++                #{item.chargerDepartmentDataId},
++                #{item.aiMeetingRecordId},
++                #{item.aiMeetingTime},
++                #{item.aiMeetingCnfMethod},
++                #{item.aiMeetingReviewId},
++                #{item.aiMeetingReviewRiskType},
++                #{item.aiMeetingReviewPreview},
++                #{item.keepType},
++                #{item.keepTime},
++                #{item.keepContent},
++                #{item.keepRecordUserId},
++                #{item.keepRecordStatus},
++                #{item.relateSaleClueName},
++                #{item.relateSaleClueCreatorId},
++                #{item.superiorName},
++                #{item.projectName},
++                #{item.dimensionName},
+                 #{item.relateSaleClueCreatorDataId}
+             )
+         </foreach>
+@@ -281,151 +409,103 @@ relate_sale_clue_creator_data_id,last_charger_data_id</sql>
+     <!-- 根据主键更新（PostgreSQL）支持选择性更新 -->
+     <update id="pg_updateFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+         UPDATE <include refid="table_name"/>
+-        <choose>
+-            <!-- 选择性更新：仅更新非null字段 -->
+-            <when test="selective == true">
+-                <trim prefix="SET" prefixOverrides=",">
+-                    <if test="record.instanceId != null">,instance_id=#{record.instanceId}</if>
+-                    <if test="record.corpId != null">,corp_id=#{record.corpId}</if>
+-                    <if test="record.templateId != null">,template_id=#{record.templateId}</if>
+-                    <if test="record.seasId != null">,seas_id=#{record.seasId}</if>
+-                    <if test="record.joinTime != null">,join_time=#{record.joinTime}</if>
+-                    <if test="record.receiveTime != null">,receive_time=#{record.receiveTime}</if>
+-                    <if test="record.expiredTime != null">,expired_time=#{record.expiredTime}</if>
+-                    <if test="record.undealExpiredTime != null">,undeal_expired_time=#{record.undealExpiredTime}</if>
+-                    <if test="record.unsignExpiredTime != null">,unsign_expired_time=#{record.unsignExpiredTime}</if>
+-                    <if test="record.recycleRule != null">,recycle_rule=#{record.recycleRule}</if>
+-                    <if test="record.customName != null">,custom_name=#{record.customName}</if>
+-                    <if test="record.customNick != null">,custom_nick=#{record.customNick}</if>
+-                    <if test="record.uncId != null">,unc_id=#{record.uncId}</if>
+-                    <if test="record.customLevel != null">,custom_level=#{record.customLevel}</if>
+-                    <if test="record.customIndustry != null">,custom_industry=#{record.customIndustry}</if>
+-                    <if test="record.customSource != null">,custom_source=#{record.customSource}</if>
+-                    <if test="record.customCountry != null">,custom_country=#{record.customCountry}</if>
+-                    <if test="record.customProvince != null">,custom_province=#{record.customProvince}</if>
+-                    <if test="record.customCity != null">,custom_city=#{record.customCity}</if>
+-                    <if test="record.customDistrict != null">,custom_district=#{record.customDistrict}</if>
+-                    <if test="record.customAddress != null">,custom_address=#{record.customAddress}</if>
+-                    <if test="record.customAddressPoint != null">,custom_address_point=#{record.customAddressPoint}</if>
+-                    <if test="record.customAddressLon != null">,custom_address_lon=#{record.customAddressLon}</if>
+-                    <if test="record.customAddressLat != null">,custom_address_lat=#{record.customAddressLat}</if>
+-                    <if test="record.customTele != null">,custom_tele=#{record.customTele}</if>
+-                    <if test="record.customFax != null">,custom_fax=#{record.customFax}</if>
+-                    <if test="record.customUrl != null">,custom_url=#{record.customUrl}</if>
+-                    <if test="record.customEmail != null">,custom_email=#{record.customEmail}</if>
+-                    <if test="record.customRemark != null">,custom_remark=#{record.customRemark}</if>
+-                    <if test="record.chargerId != null">,charger_id=#{record.chargerId}</if>
+-                    <if test="record.chargerDataId != null">,charger_data_id=#{record.chargerDataId}</if>
+-                    <if test="record.chargerDepartmentId != null">,charger_department_id=#{record.chargerDepartmentId}</if>
+-                    <if test="record.creatorId != null">,creator_id=#{record.creatorId}</if>
+-                    <if test="record.created != null">,created=#{record.created}</if>
+-                    <if test="record.changerId != null">,changer_id=#{record.changerId}</if>
+-                    <if test="record.modified != null">,modified=#{record.modified}</if>
+-                    <if test="record.keepId != null">,keep_id=#{record.keepId}</if>
+-                    <if test="record.relateSaleClueId != null">,relate_sale_clue_id=#{record.relateSaleClueId}</if>
+-                    <if test="record.signStatus != null">,sign_status=#{record.signStatus}</if>
+-                    <if test="record.dealStatus != null">,deal_status=#{record.dealStatus}</if>
+-                    <if test="record.lastTradedTime != null">,last_traded_time=#{record.lastTradedTime}</if>
+-                    <if test="record.allocationStatus != null">,allocation_status=#{record.allocationStatus}</if>
+-                    <if test="record.invalidStatus != null">,invalid_status=#{record.invalidStatus}</if>
+-                    <if test="record.invalidTime != null">,invalid_time=#{record.invalidTime}</if>
+-                    <if test="record.invalidOperator != null">,invalid_operator=#{record.invalidOperator}</if>
+-                    <if test="record.invalidReason != null">,invalid_reason=#{record.invalidReason}</if>
+-                    <if test="record.invalidRemark != null">,invalid_remark=#{record.invalidRemark}</if>
+-                    <if test="record.extendJson != null">,extend_json=#{record.extendJson}</if>
+-                    <if test="record.flowStatus != null">,flow_status=#{record.flowStatus}</if>
+-                    <if test="record.flowRemark != null">,flow_remark=#{record.flowRemark}</if>
+-                    <if test="record.lastChargerId != null">,last_charger_id=#{record.lastChargerId}</if>
+-                    <if test="record.chargerChangeTime != null">,charger_change_time=#{record.chargerChangeTime}</if>
+-                    <if test="record.superiorId != null">,superior_id=#{record.superiorId}</if>
+-                    <if test="record.ifBSearched != null">,if_b_searched=#{record.ifBSearched}</if>
+-                    <if test="record.customBirthday != null">,custom_birthday=#{record.customBirthday}</if>
+-                    <if test="record.projectId != null">,project_id=#{record.projectId}</if>
+-                    <if test="record.collaboratorId != null">,collaborator_id=#{record.collaboratorId}</if>
+-                    <if test="record.stageFlowSnapshotId != null">,stage_flow_snapshot_id=#{record.stageFlowSnapshotId}</if>
+-                    <if test="record.stageFlowCode != null">,stage_flow_code=#{record.stageFlowCode}</if>
+-                    <if test="record.stageCode != null">,stage_code=#{record.stageCode}</if>
+-                    <if test="record.dimensionId != null">,dimension_id=#{record.dimensionId}</if>
+-                    <if test="record.printCount != null">,print_count=#{record.printCount}</if>
+-                    <if test="record.wechatCustomerUserId != null">,wechat_customer_user_id=#{record.wechatCustomerUserId}</if>
+-                    <if test="record.wechatCustomerType != null">,wechat_customer_type=#{record.wechatCustomerType}</if>
+-                    <if test="record.wechatCustomerAvatar != null">,wechat_customer_avatar=#{record.wechatCustomerAvatar}</if>
+-                    <if test="record.flowCurNodeApproverId != null">,flow_cur_node_approver_id=#{record.flowCurNodeApproverId}</if>
+-                    <if test="record.flowCurNodeName != null">,flow_cur_node_name=#{record.flowCurNodeName}</if>
+-                    <if test="record.flowLastApproveTime != null">,flow_last_approve_time=#{record.flowLastApproveTime}</if>
+-                    <if test="record.restoreReason != null">,restore_reason=#{record.restoreReason}</if>
+-                    <if test="record.restoreRemark != null">,restore_remark=#{record.restoreRemark}</if>
+-                    <if test="record.collaboratorDataId != null">,collaborator_data_id=#{record.collaboratorDataId}</if>
+-                    <if test="record.creatorDataId != null">,creator_data_id=#{record.creatorDataId}</if>
+-                    <if test="record.changerDataId != null">,changer_data_id=#{record.changerDataId}</if>
+-                    <if test="record.invalidOperatorDataId != null">,invalid_operator_data_id=#{record.invalidOperatorDataId}</if>
+-                    <if test="record.lastChargerDataId != null">,last_charger_data_id=#{record.lastChargerDataId}</if>
+-                    <if test="record.flowCurNodeApproverDataId != null">,flow_cur_node_approver_data_id=#{record.flowCurNodeApproverDataId}</if>
+-                    <if test="record.chargerDepartmentDataId != null">,charger_department_data_id=#{record.chargerDepartmentDataId}</if>
+-                    <if test="record.aiMeetingRecordId != null">,ai_meeting_record_id=#{record.aiMeetingRecordId}</if>
+-                    <if test="record.aiMeetingTime != null">,ai_meeting_time=#{record.aiMeetingTime}</if>
+-                    <if test="record.aiMeetingCnfMethod != null">,ai_meeting_cnf_method=#{record.aiMeetingCnfMethod}</if>
+-                    <if test="record.aiMeetingReviewId != null">,ai_meeting_review_id=#{record.aiMeetingReviewId}</if>
+-                    <if test="record.aiMeetingReviewRiskType != null">,ai_meeting_review_risk_type=#{record.aiMeetingReviewRiskType}</if>
+-                    <if test="record.aiMeetingReviewPreview != null">,ai_meeting_review_preview=#{record.aiMeetingReviewPreview}</if>
+-                    <!-- SO扩展字段 -->
+-                    <if test="record.keepType != null">,keep_type=#{record.keepType}</if>
+-                    <if test="record.keepTime != null">,keep_time=#{record.keepTime}</if>
+-                    <if test="record.keepContent != null">,keep_content=#{record.keepContent}</if>
+-                    <if test="record.keepRecordUserId != null">,keep_record_user_id=#{record.keepRecordUserId}</if>
+-                    <if test="record.keepRecordStatus != null">,keep_record_status=#{record.keepRecordStatus}</if>
+-                    <if test="record.relateSaleClueName != null">,relate_sale_clue_name=#{record.relateSaleClueName}</if>
+-                    <if test="record.relateSaleClueCreatorId != null">,relate_sale_clue_creator_id=#{record.relateSaleClueCreatorId}</if>
+-                    <if test="record.superiorName != null">,superior_name=#{record.superiorName}</if>
+-                    <if test="record.projectName != null">,project_name=#{record.projectName}</if>
+-                    <if test="record.dimensionName != null">,dimension_name=#{record.dimensionName}</if>
+-                    <if test="record.relateSaleClueCreatorDataId != null">,relate_sale_clue_creator_data_id=#{record.relateSaleClueCreatorDataId}</if>
+-                </trim>
+-            </when>
+-            <!-- 全量更新：更新所有字段，包括null值 -->
+-            <otherwise>
+-                SET
+-                instance_id=#{record.instanceId},template_id=#{record.templateId},seas_id=#{record.seasId},
+-                join_time=#{record.joinTime},receive_time=#{record.receiveTime},expired_time=#{record.expiredTime},
+-                undeal_expired_time=#{record.undealExpiredTime},unsign_expired_time=#{record.unsignExpiredTime},
+-                recycle_rule=#{record.recycleRule},custom_name=#{record.customName},custom_nick=#{record.customNick},
+-                unc_id=#{record.uncId},custom_level=#{record.customLevel},custom_industry=#{record.customIndustry},
+-                custom_source=#{record.customSource},custom_country=#{record.customCountry},custom_province=#{record.customProvince},
+-                custom_city=#{record.customCity},custom_district=#{record.customDistrict},custom_address=#{record.customAddress},
+-                custom_address_point=#{record.customAddressPoint},custom_address_lon=#{record.customAddressLon},
+-                custom_address_lat=#{record.customAddressLat},custom_tele=#{record.customTele},custom_fax=#{record.customFax},
+-                custom_url=#{record.customUrl},custom_email=#{record.customEmail},custom_remark=#{record.customRemark},
+-                charger_id=#{record.chargerId},charger_data_id=#{record.chargerDataId},
+-                charger_department_id=#{record.chargerDepartmentId},creator_id=#{record.creatorId},created=#{record.created},
+-                changer_id=#{record.changerId},modified=#{record.modified},keep_id=#{record.keepId},
+-                relate_sale_clue_id=#{record.relateSaleClueId},sign_status=#{record.signStatus},deal_status=#{record.dealStatus},
+-                last_traded_time=#{record.lastTradedTime},allocation_status=#{record.allocationStatus},
+-                invalid_status=#{record.invalidStatus},invalid_time=#{record.invalidTime},invalid_operator=#{record.invalidOperator},
+-                invalid_reason=#{record.invalidReason},invalid_remark=#{record.invalidRemark},extend_json=#{record.extendJson},
+-                flow_status=#{record.flowStatus},flow_remark=#{record.flowRemark},last_charger_id=#{record.lastChargerId},
+-                charger_change_time=#{record.chargerChangeTime},superior_id=#{record.superiorId},if_b_searched=#{record.ifBSearched},
+-                custom_birthday=#{record.customBirthday},project_id=#{record.projectId},collaborator_id=#{record.collaboratorId},
+-                stage_flow_snapshot_id=#{record.stageFlowSnapshotId},stage_flow_code=#{record.stageFlowCode},
+-                stage_code=#{record.stageCode},dimension_id=#{record.dimensionId},print_count=#{record.printCount},
+-                wechat_customer_user_id=#{record.wechatCustomerUserId},wechat_customer_type=#{record.wechatCustomerType},
+-                wechat_customer_avatar=#{record.wechatCustomerAvatar},flow_cur_node_approver_id=#{record.flowCurNodeApproverId},
+-                flow_cur_node_name=#{record.flowCurNodeName},flow_last_approve_time=#{record.flowLastApproveTime},
+-                restore_reason=#{record.restoreReason},restore_remark=#{record.restoreRemark},
+-                collaborator_data_id=#{record.collaboratorDataId},creator_data_id=#{record.creatorDataId},
+-                changer_data_id=#{record.changerDataId},invalid_operator_data_id=#{record.invalidOperatorDataId},
+-                last_charger_data_id=#{record.lastChargerDataId},flow_cur_node_approver_data_id=#{record.flowCurNodeApproverDataId},
+-                charger_department_data_id=#{record.chargerDepartmentDataId},
+-                ai_meeting_record_id=#{record.aiMeetingRecordId},ai_meeting_time=#{record.aiMeetingTime},
+-                ai_meeting_cnf_method=#{record.aiMeetingCnfMethod},ai_meeting_review_id=#{record.aiMeetingReviewId},
+-                ai_meeting_review_risk_type=#{record.aiMeetingReviewRiskType},ai_meeting_review_preview=#{record.aiMeetingReviewPreview},
+-                keep_type=#{record.keepType},keep_time=#{record.keepTime},keep_content=#{record.keepContent},
+-                keep_record_user_id=#{record.keepRecordUserId},keep_record_status=#{record.keepRecordStatus},
+-                relate_sale_clue_name=#{record.relateSaleClueName},relate_sale_clue_creator_id=#{record.relateSaleClueCreatorId},
+-                superior_name=#{record.superiorName},project_name=#{record.projectName},dimension_name=#{record.dimensionName},
+-                relate_sale_clue_creator_data_id=#{record.relateSaleClueCreatorDataId}
+-            </otherwise>
+-        </choose>
+-        WHERE id=#{record.id}
++        <trim prefix="SET" prefixOverrides=",">
++            <if test="selective == false or instanceId != null">,instance_id=#{instanceId}</if>
++            <if test="selective == false or corpId != null">,corp_id=#{corpId}</if>
++            <if test="selective == false or templateId != null">,template_id=#{templateId}</if>
++            <if test="selective == false or seasId != null">,seas_id=#{seasId}</if>
++            <if test="selective == false or joinTime != null">,join_time=#{joinTime}</if>
++            <if test="selective == false or receiveTime != null">,receive_time=#{receiveTime}</if>
++            <if test="selective == false or expiredTime != null">,expired_time=#{expiredTime}</if>
++            <if test="selective == false or undealExpiredTime != null">,undeal_expired_time=#{undealExpiredTime}</if>
++            <if test="selective == false or unsignExpiredTime != null">,unsign_expired_time=#{unsignExpiredTime}</if>
++            <if test="selective == false or recycleRule != null">,recycle_rule=#{recycleRule}</if>
++            <if test="selective == false or customName != null">,custom_name=#{customName}</if>
++            <if test="selective == false or customNick != null">,custom_nick=#{customNick}</if>
++            <if test="selective == false or uncId != null">,unc_id=#{uncId}</if>
++            <if test="selective == false or customLevel != null">,custom_level=#{customLevel}</if>
++            <if test="selective == false or customIndustry != null">,custom_industry=#{customIndustry}</if>
++            <if test="selective == false or customSource != null">,custom_source=#{customSource}</if>
++            <if test="selective == false or customCountry != null">,custom_country=#{customCountry}</if>
++            <if test="selective == false or customProvince != null">,custom_province=#{customProvince}</if>
++            <if test="selective == false or customCity != null">,custom_city=#{customCity}</if>
++            <if test="selective == false or customDistrict != null">,custom_district=#{customDistrict}</if>
++            <if test="selective == false or customAddress != null">,custom_address=#{customAddress}</if>
++            <if test="selective == false or customAddressPoint != null">,custom_address_point=#{customAddressPoint}</if>
++            <if test="selective == false or customAddressLon != null">,custom_address_lon=#{customAddressLon}</if>
++            <if test="selective == false or customAddressLat != null">,custom_address_lat=#{customAddressLat}</if>
++            <if test="selective == false or customTele != null">,custom_tele=#{customTele}</if>
++            <if test="selective == false or customFax != null">,custom_fax=#{customFax}</if>
++            <if test="selective == false or customUrl != null">,custom_url=#{customUrl}</if>
++            <if test="selective == false or customEmail != null">,custom_email=#{customEmail}</if>
++            <if test="selective == false or customRemark != null">,custom_remark=#{customRemark}</if>
++            <if test="selective == false or chargerId != null">,charger_id=#{chargerId}</if>
++            <if test="selective == false or chargerDataId != null">,charger_data_id=#{chargerDataId}</if>
++            <if test="selective == false or chargerDepartmentId != null">,charger_department_id=#{chargerDepartmentId}</if>
++            <if test="selective == false or creatorId != null">,creator_id=#{creatorId}</if>
++            <if test="selective == false or created != null">,created=#{created}</if>
++            <if test="selective == false or changerId != null">,changer_id=#{changerId}</if>
++            <if test="selective == false or modified != null">,modified=#{modified}</if>
++            <if test="selective == false or keepId != null">,keep_id=#{keepId}</if>
++            <if test="selective == false or relateSaleClueId != null">,relate_sale_clue_id=#{relateSaleClueId}</if>
++            <if test="selective == false or signStatus != null">,sign_status=#{signStatus}</if>
++            <if test="selective == false or dealStatus != null">,deal_status=#{dealStatus}</if>
++            <if test="selective == false or lastTradedTime != null">,last_traded_time=#{lastTradedTime}</if>
++            <if test="selective == false or allocationStatus != null">,allocation_status=#{allocationStatus}</if>
++            <if test="selective == false or invalidStatus != null">,invalid_status=#{invalidStatus}</if>
++            <if test="selective == false or invalidTime != null">,invalid_time=#{invalidTime}</if>
++            <if test="selective == false or invalidOperator != null">,invalid_operator=#{invalidOperator}</if>
++            <if test="selective == false or invalidReason != null">,invalid_reason=#{invalidReason}</if>
++            <if test="selective == false or invalidRemark != null">,invalid_remark=#{invalidRemark}</if>
++            <if test="selective == false or extendJson != null">,extend_json=#{extendJson}</if>
++            <if test="selective == false or flowStatus != null">,flow_status=#{flowStatus}</if>
++            <if test="selective == false or flowRemark != null">,flow_remark=#{flowRemark}</if>
++            <if test="selective == false or lastChargerId != null">,last_charger_id=#{lastChargerId}</if>
++            <if test="selective == false or chargerChangeTime != null">,charger_change_time=#{chargerChangeTime}</if>
++            <if test="selective == false or superiorId != null">,superior_id=#{superiorId}</if>
++            <if test="selective == false or ifBSearched != null">,if_b_searched=#{ifBSearched}</if>
++            <if test="selective == false or customBirthday != null">,custom_birthday=#{customBirthday}</if>
++            <if test="selective == false or projectId != null">,project_id=#{projectId}</if>
++            <if test="selective == false or collaboratorId != null">,collaborator_id=#{collaboratorId}</if>
++            <if test="selective == false or stageFlowSnapshotId != null">,stage_flow_snapshot_id=#{stageFlowSnapshotId}</if>
++            <if test="selective == false or stageFlowCode != null">,stage_flow_code=#{stageFlowCode}</if>
++            <if test="selective == false or stageCode != null">,stage_code=#{stageCode}</if>
++            <if test="selective == false or dimensionId != null">,dimension_id=#{dimensionId}</if>
++            <if test="selective == false or printCount != null">,print_count=#{printCount}</if>
++            <if test="selective == false or wechatCustomerUserId != null">,wechat_customer_user_id=#{wechatCustomerUserId}</if>
++            <if test="selective == false or wechatCustomerType != null">,wechat_customer_type=#{wechatCustomerType}</if>
++            <if test="selective == false or wechatCustomerAvatar != null">,wechat_customer_avatar=#{wechatCustomerAvatar}</if>
++            <if test="selective == false or flowCurNodeApproverId != null">,flow_cur_node_approver_id=#{flowCurNodeApproverId}</if>
++            <if test="selective == false or flowCurNodeName != null">,flow_cur_node_name=#{flowCurNodeName}</if>
++            <if test="selective == false or flowLastApproveTime != null">,flow_last_approve_time=#{flowLastApproveTime}</if>
++            <if test="selective == false or restoreReason != null">,restore_reason=#{restoreReason}</if>
++            <if test="selective == false or restoreRemark != null">,restore_remark=#{restoreRemark}</if>
++            <if test="selective == false or collaboratorDataId != null">,collaborator_data_id=#{collaboratorDataId}</if>
++            <if test="selective == false or creatorDataId != null">,creator_data_id=#{creatorDataId}</if>
++            <if test="selective == false or changerDataId != null">,changer_data_id=#{changerDataId}</if>
++            <if test="selective == false or invalidOperatorDataId != null">,invalid_operator_data_id=#{invalidOperatorDataId}</if>
++            <if test="selective == false or lastChargerDataId != null">,last_charger_data_id=#{lastChargerDataId}</if>
++            <if test="selective == false or flowCurNodeApproverDataId != null">,flow_cur_node_approver_data_id=#{flowCurNodeApproverDataId}</if>
++            <if test="selective == false or chargerDepartmentDataId != null">,charger_department_data_id=#{chargerDepartmentDataId}</if>
++            <if test="selective == false or aiMeetingRecordId != null">,ai_meeting_record_id=#{aiMeetingRecordId}</if>
++            <if test="selective == false or aiMeetingTime != null">,ai_meeting_time=#{aiMeetingTime}</if>
++            <if test="selective == false or aiMeetingCnfMethod != null">,ai_meeting_cnf_method=#{aiMeetingCnfMethod}</if>
++            <if test="selective == false or aiMeetingReviewId != null">,ai_meeting_review_id=#{aiMeetingReviewId}</if>
++            <if test="selective == false or aiMeetingReviewRiskType != null">,ai_meeting_review_risk_type=#{aiMeetingReviewRiskType}</if>
++            <if test="selective == false or aiMeetingReviewPreview != null">,ai_meeting_review_preview=#{aiMeetingReviewPreview}</if>
++            <if test="selective == false or keepType != null">,keep_type=#{keepType}</if>
++            <if test="selective == false or keepTime != null">,keep_time=#{keepTime}</if>
++            <if test="selective == false or keepContent != null">,keep_content=#{keepContent}</if>
++            <if test="selective == false or keepRecordUserId != null">,keep_record_user_id=#{keepRecordUserId}</if>
++            <if test="selective == false or keepRecordStatus != null">,keep_record_status=#{keepRecordStatus}</if>
++            <if test="selective == false or relateSaleClueName != null">,relate_sale_clue_name=#{relateSaleClueName}</if>
++            <if test="selective == false or relateSaleClueCreatorId != null">,relate_sale_clue_creator_id=#{relateSaleClueCreatorId}</if>
++            <if test="selective == false or superiorName != null">,superior_name=#{superiorName}</if>
++            <if test="selective == false or projectName != null">,project_name=#{projectName}</if>
++            <if test="selective == false or dimensionName != null">,dimension_name=#{dimensionName}</if>
++            <if test="selective == false or relateSaleClueCreatorDataId != null">,relate_sale_clue_creator_data_id=#{relateSaleClueCreatorDataId}</if>
++        </trim>
++        WHERE corp_id=#{corpId} AND id=#{id}
+     </update>
+ 
+ </mapper>
+\ No newline at end of file
+diff --git a/data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml b/data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml
+index 1ff2d1fe..ec5496c8 100644
+--- a/data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml
++++ b/data-engine-dao/src/main/resources/mappers/customer/corp_customer-basic-sqlmap.xml
+@@ -2,11 +2,112 @@
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="CorpCustomer">
+ 
++    <resultMap id="corpCustomer" type="CorpCustomer">
++        <result property="id" column="id"/>
++        <result property="instanceId" column="instance_id"/>
++        <result property="corpId" column="corp_id"/>
++        <result property="templateId" column="template_id"/>
++        <result property="seasId" column="seas_id"/>
++        <result property="joinTime" column="join_time"/>
++        <result property="receiveTime" column="receive_time"/>
++        <result property="expiredTime" column="expired_time"/>
++        <result property="undealExpiredTime" column="undeal_expired_time"/>
++        <result property="unsignExpiredTime" column="unsign_expired_time"/>
++        <result property="recycleRule" column="recycle_rule"/>
++        <result property="customName" column="custom_name"/>
++        <result property="customNick" column="custom_nick"/>
++        <result property="uncId" column="unc_id"/>
++        <result property="customLevel" column="custom_level"/>
++        <result property="customIndustry" column="custom_industry"/>
++        <result property="customSource" column="custom_source"/>
++        <result property="customCountry" column="custom_country"/>
++        <result property="customProvince" column="custom_province"/>
++        <result property="customCity" column="custom_city"/>
++        <result property="customDistrict" column="custom_district"/>
++        <result property="customAddress" column="custom_address"/>
++        <result property="customAddressPoint" column="custom_address_point"/>
++        <result property="customAddressLon" column="custom_address_lon"/>
++        <result property="customAddressLat" column="custom_address_lat"/>
++        <result property="customTele" column="custom_tele"/>
++        <result property="customFax" column="custom_fax"/>
++        <result property="customUrl" column="custom_url"/>
++        <result property="customEmail" column="custom_email"/>
++        <result property="customRemark" column="custom_remark"/>
++        <result property="chargerId" column="charger_id"/>
++        <result property="chargerDataId" column="charger_data_id"/>
++        <result property="chargerDepartmentId" column="charger_department_id"/>
++        <result property="creatorId" column="creator_id"/>
++        <result property="created" column="created"/>
++        <result property="changerId" column="changer_id"/>
++        <result property="modified" column="modified"/>
++        <result property="keepId" column="keep_id"/>
++        <result property="relateSaleClueId" column="relate_sale_clue_id"/>
++        <result property="signStatus" column="sign_status"/>
++        <result property="dealStatus" column="deal_status"/>
++        <result property="lastTradedTime" column="last_traded_time"/>
++        <result property="allocationStatus" column="allocation_status"/>
++        <result property="invalidStatus" column="invalid_status"/>
++        <result property="invalidTime" column="invalid_time"/>
++        <result property="invalidOperator" column="invalid_operator"/>
++        <result property="invalidReason" column="invalid_reason"/>
++        <result property="invalidRemark" column="invalid_remark"/>
++        <result property="extendJson" column="extend_json"/>
++        <result property="flowStatus" column="flow_status"/>
++        <result property="flowRemark" column="flow_remark"/>
++        <result property="lastChargerId" column="last_charger_id"/>
++        <result property="chargerChangeTime" column="charger_change_time"/>
++        <result property="superiorId" column="superior_id"/>
++        <result property="ifBSearched" column="if_b_searched"/>
++        <result property="customBirthday" column="custom_birthday"/>
++        <result property="projectId" column="project_id"/>
++        <result property="collaboratorId" column="collaborator_id"/>
++        <result property="stageFlowSnapshotId" column="stage_flow_snapshot_id"/>
++        <result property="stageFlowCode" column="stage_flow_code"/>
++        <result property="stageCode" column="stage_code"/>
++        <result property="dimensionId" column="dimension_id"/>
++        <result property="printCount" column="print_count"/>
++        <result property="wechatCustomerUserId" column="wechat_customer_user_id"/>
++        <result property="wechatCustomerType" column="wechat_customer_type"/>
++        <result property="wechatCustomerAvatar" column="wechat_customer_avatar"/>
++        <result property="flowCurNodeApproverId" column="flow_cur_node_approver_id"/>
++        <result property="flowCurNodeName" column="flow_cur_node_name"/>
++        <result property="flowLastApproveTime" column="flow_last_approve_time"/>
++        <result property="restoreReason" column="restore_reason"/>
++        <result property="restoreRemark" column="restore_remark"/>
++        <result property="collaboratorDataId" column="collaborator_data_id"/>
++        <result property="creatorDataId" column="creator_data_id"/>
++        <result property="changerDataId" column="changer_data_id"/>
++        <result property="invalidOperatorDataId" column="invalid_operator_data_id"/>
++        <result property="lastChargerDataId" column="last_charger_data_id"/>
++        <result property="flowCurNodeApproverDataId" column="flow_cur_node_approver_data_id"/>
++        <result property="chargerDepartmentDataId" column="charger_department_data_id"/>
++        <result property="aiMeetingRecordId" column="ai_meeting_record_id"/>
++        <result property="aiMeetingTime" column="ai_meeting_time"/>
++        <result property="aiMeetingCnfMethod" column="ai_meeting_cnf_method"/>
++        <result property="aiMeetingReviewId" column="ai_meeting_review_id"/>
++        <result property="aiMeetingReviewRiskType" column="ai_meeting_review_risk_type"/>
++        <result property="aiMeetingReviewPreview" column="ai_meeting_review_preview"/>
++    </resultMap>
++
++    <resultMap id="corpCustomerSO" type="CorpCustomerSO" extends="corpCustomer">
++        <result property="keepType" column="keep_type"/>
++        <result property="keepTime" column="keep_time"/>
++        <result property="keepContent" column="keep_content"/>
++        <result property="keepRecordUserId" column="keep_record_user_id"/>
++        <result property="keepRecordStatus" column="keep_record_status"/>
++        <result property="relateSaleClueName" column="relate_sale_clue_name"/>
++        <result property="relateSaleClueCreatorId" column="relate_sale_clue_creator_id"/>
++        <result property="superiorName" column="superior_name"/>
++        <result property="projectName" column="project_name"/>
++        <result property="dimensionName" column="dimension_name"/>
++        <result property="relateSaleClueCreatorDataId" column="relate_sale_clue_creator_data_id"/>
++    </resultMap>
++
+     <!-- 表名定义 -->
+-    <sql id="table_name">corp_customer_${tableId}</sql>
++    <sql id="table_name"> corp_customer_${tableId} </sql>
+ 
+     <!-- 全部字段列（直接来自原始sqlmap，不引用BusinessDeployBase） -->
+-    <sql id="all_col">id,instance_id,corp_id,template_id,seas_id,join_time,receive_time,expired_time,undeal_expired_time,unsign_expired_time,
++    <sql id="base_col">id,instance_id,corp_id,template_id,seas_id,join_time,receive_time,expired_time,undeal_expired_time,unsign_expired_time,
+ recycle_rule,custom_name,custom_nick,unc_id,custom_level,custom_industry,custom_source,
+ custom_country,custom_province,custom_city,custom_district,custom_address,
+ custom_address_point,custom_address_lon,custom_address_lat,custom_tele,custom_fax,custom_url,custom_email,custom_remark,
+@@ -23,8 +124,10 @@ ai_meeting_record_id,ai_meeting_time,ai_meeting_cnf_method,ai_meeting_review_id,
+ 
+     <!-- 标准查询片段 -->
+     <sql id="base_select">
+-        SELECT <include refid="all_col"/>
+-        FROM <include refid="table_name"/>
++        SELECT
++        <include refid="base_col"/>
++        FROM
++        <include refid="table_name"/>
+     </sql>
+ 
+     <!-- 根据主键查询 -->
+diff --git a/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_plan-basic-pg-sqlmap.xml b/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_plan-basic-pg-sqlmap.xml
+index 434bda87..207a6428 100644
+--- a/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_plan-basic-pg-sqlmap.xml
++++ b/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_plan-basic-pg-sqlmap.xml
+@@ -2,22 +2,12 @@
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="CorpVisitPlanBasicPG">
+ 
+-    <!-- 表名定义 -->
+-    <sql id="table_name">corp_visit_plan_record_${tableId}</sql>
+-
+-    <!-- 全部字段列（直接来自原始pg-sqlmap，不含custom_name，不引用BusinessDeployBase） -->
+-    <sql id="all_col">id,corp_id,template_id,content,customer_id,begin_time,end_time,spend_mins,status,remind,remind_time,
+-flow_status,flow_remark,flow_pass_time,flow_cur_node_name,flow_cur_node_approver_id,charger_id,changer_id,charger_department_id,
+-collaborator_id,creator_id,created,modified,extend_json,print_count,plan_no,keep_type,schedule_remind</sql>
+-
+-    <!-- SO扩展字段列 -->
+-    <sql id="so_col">custom_name</sql>
+-
+     <!-- 根据主键插入（PostgreSQL）使用ON CONFLICT处理重复 -->
+     <insert id="pg_insertFullBeanByKey" parameterType="CorpVisitPlanSO" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+         INSERT INTO <include refid="table_name"/>
+         <trim prefix="(" suffix=")" prefixOverrides=",">
+             <if test="id != null">,id</if>
++            <if test="id != null">,inst_id</if>
+             <if test="corpId != null">,corp_id</if>
+             <if test="templateId != null">,template_id</if>
+             <if test="content != null">,content</if>
+@@ -49,6 +39,7 @@ collaborator_id,creator_id,created,modified,extend_json,print_count,plan_no,keep
+         </trim>
+         VALUES
+         <trim prefix="(" suffix=")" prefixOverrides=",">
++            <if test="id != null">,#{id}</if>
+             <if test="id != null">,#{id}</if>
+             <if test="corpId != null">,#{corpId}</if>
+             <if test="templateId != null">,#{templateId}</if>
+@@ -86,18 +77,70 @@ collaborator_id,creator_id,created,modified,extend_json,print_count,plan_no,keep
+     <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+         INSERT INTO <include refid="table_name"/>
+         (
+-            id,corp_id,template_id,content,customer_id,begin_time,end_time,spend_mins,status,remind,remind_time,
+-            flow_status,flow_remark,flow_pass_time,flow_cur_node_name,flow_cur_node_approver_id,charger_id,changer_id,charger_department_id,
+-            collaborator_id,creator_id,created,modified,extend_json,print_count,plan_no,keep_type,schedule_remind,custom_name
++            id,
++            inst_id,
++            corp_id,
++            template_id,
++            content,
++            customer_id,
++            begin_time,
++            end_time,
++            spend_mins,
++            status,
++            remind,
++            remind_time,
++            flow_status,
++            flow_remark,
++            flow_pass_time,
++            flow_cur_node_name,
++            flow_cur_node_approver_id,
++            charger_id,
++            changer_id,
++            charger_department_id,
++            collaborator_id,
++            creator_id,
++            created,
++            modified,
++            extend_json,
++            print_count,
++            plan_no,
++            keep_type,
++            schedule_remind,
++            custom_name
+         )
+         VALUES
+         <foreach collection="list" item="item" separator=",">
+             (
+-                #{item.id},#{item.corpId},#{item.templateId},#{item.content},#{item.customerId},#{item.beginTime},#{item.endTime},
+-                #{item.spendMins},#{item.status},#{item.remind},#{item.remindTime},#{item.flowStatus},#{item.flowRemark},
+-                #{item.flowPassTime},#{item.flowCurNodeName},#{item.flowCurNodeApproverId},#{item.chargerId},#{item.changerId},
+-                #{item.chargerDepartmentId},#{item.collaboratorId},#{item.creatorId},#{item.created},#{item.modified},
+-                #{item.extendJson},#{item.printCount},#{item.planNo},#{item.keepType},#{item.scheduleRemind},#{item.customName}
++                #{item.id},
++                #{item.id},
++                #{item.corpId},
++                #{item.templateId},
++                #{item.content},
++                #{item.customerId},
++                #{item.beginTime},
++                #{item.endTime},
++                #{item.spendMins},
++                #{item.status},
++                #{item.remind},
++                #{item.remindTime},
++                #{item.flowStatus},
++                #{item.flowRemark},
++                #{item.flowPassTime},
++                #{item.flowCurNodeName},
++                #{item.flowCurNodeApproverId},
++                #{item.chargerId},
++                #{item.changerId},
++                #{item.chargerDepartmentId},
++                #{item.collaboratorId},
++                #{item.creatorId},
++                #{item.created},
++                #{item.modified},
++                #{item.extendJson},
++                #{item.printCount},
++                #{item.planNo},
++                #{item.keepType},
++                #{item.scheduleRemind},
++                #{item.customName}
+             )
+         </foreach>
+         ON CONFLICT (corp_id,id) DO NOTHING
+@@ -106,56 +149,39 @@ collaborator_id,creator_id,created,modified,extend_json,print_count,plan_no,keep
+     <!-- 根据主键更新（PostgreSQL）支持选择性更新 -->
+     <update id="pg_updateFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+         UPDATE <include refid="table_name"/>
+-        <choose>
+-            <!-- 选择性更新：仅更新非null字段 -->
+-            <when test="selective == true">
+-                <trim prefix="SET" prefixOverrides=",">
+-                    <if test="record.corpId != null">,corp_id=#{record.corpId}</if>
+-                    <if test="record.templateId != null">,template_id=#{record.templateId}</if>
+-                    <if test="record.content != null">,content=#{record.content}</if>
+-                    <if test="record.customerId != null">,customer_id=#{record.customerId}</if>
+-                    <if test="record.beginTime != null">,begin_time=#{record.beginTime}</if>
+-                    <if test="record.endTime != null">,end_time=#{record.endTime}</if>
+-                    <if test="record.spendMins != null">,spend_mins=#{record.spendMins}</if>
+-                    <if test="record.status != null">,status=#{record.status}</if>
+-                    <if test="record.remind != null">,remind=#{record.remind}</if>
+-                    <if test="record.remindTime != null">,remind_time=#{record.remindTime}</if>
+-                    <if test="record.flowStatus != null">,flow_status=#{record.flowStatus}</if>
+-                    <if test="record.flowRemark != null">,flow_remark=#{record.flowRemark}</if>
+-                    <if test="record.flowPassTime != null">,flow_pass_time=#{record.flowPassTime}</if>
+-                    <if test="record.flowCurNodeName != null">,flow_cur_node_name=#{record.flowCurNodeName}</if>
+-                    <if test="record.flowCurNodeApproverId != null">,flow_cur_node_approver_id=#{record.flowCurNodeApproverId}</if>
+-                    <if test="record.chargerId != null">,charger_id=#{record.chargerId}</if>
+-                    <if test="record.changerId != null">,changer_id=#{record.changerId}</if>
+-                    <if test="record.chargerDepartmentId != null">,charger_department_id=#{record.chargerDepartmentId}</if>
+-                    <if test="record.collaboratorId != null">,collaborator_id=#{record.collaboratorId}</if>
+-                    <if test="record.creatorId != null">,creator_id=#{record.creatorId}</if>
+-                    <if test="record.created != null">,created=#{record.created}</if>
+-                    <if test="record.modified != null">,modified=#{record.modified}</if>
+-                    <if test="record.extendJson != null">,extend_json=#{record.extendJson}</if>
+-                    <if test="record.printCount != null">,print_count=#{record.printCount}</if>
+-                    <if test="record.planNo != null">,plan_no=#{record.planNo}</if>
+-                    <if test="record.keepType != null">,keep_type=#{record.keepType}</if>
+-                    <if test="record.scheduleRemind != null">,schedule_remind=#{record.scheduleRemind}</if>
+-                    <if test="record.customName != null">,custom_name=#{record.customName}</if>
+-                </trim>
+-            </when>
+-            <!-- 全量更新：更新所有字段，包括null值 -->
+-            <otherwise>
+-                SET
+-                template_id=#{record.templateId},content=#{record.content},customer_id=#{record.customerId},
+-                begin_time=#{record.beginTime},end_time=#{record.endTime},spend_mins=#{record.spendMins},
+-                status=#{record.status},remind=#{record.remind},remind_time=#{record.remindTime},
+-                flow_status=#{record.flowStatus},flow_remark=#{record.flowRemark},flow_pass_time=#{record.flowPassTime},
+-                flow_cur_node_name=#{record.flowCurNodeName},flow_cur_node_approver_id=#{record.flowCurNodeApproverId},
+-                charger_id=#{record.chargerId},changer_id=#{record.changerId},charger_department_id=#{record.chargerDepartmentId},
+-                collaborator_id=#{record.collaboratorId},creator_id=#{record.creatorId},created=#{record.created},
+-                modified=#{record.modified},extend_json=#{record.extendJson},print_count=#{record.printCount},
+-                plan_no=#{record.planNo},keep_type=#{record.keepType},schedule_remind=#{record.scheduleRemind},
+-                custom_name=#{record.customName}
+-            </otherwise>
+-        </choose>
+-        WHERE id=#{record.id}
++        <trim prefix="SET" prefixOverrides=",">
++            <if test="selective == false or id != null">,id=#{id}</if>
++            <if test="selective == false or id != null">,inst_id=#{id}</if>
++            <if test="selective == false or corpId != null">,corp_id=#{corpId}</if>
++            <if test="selective == false or templateId != null">,template_id=#{templateId}</if>
++            <if test="selective == false or content != null">,content=#{content}</if>
++            <if test="selective == false or customerId != null">,customer_id=#{customerId}</if>
++            <if test="selective == false or beginTime != null">,begin_time=#{beginTime}</if>
++            <if test="selective == false or endTime != null">,end_time=#{endTime}</if>
++            <if test="selective == false or spendMins != null">,spend_mins=#{spendMins}</if>
++            <if test="selective == false or status != null">,status=#{status}</if>
++            <if test="selective == false or remind != null">,remind=#{remind}</if>
++            <if test="selective == false or remindTime != null">,remind_time=#{remindTime}</if>
++            <if test="selective == false or flowStatus != null">,flow_status=#{flowStatus}</if>
++            <if test="selective == false or flowRemark != null">,flow_remark=#{flowRemark}</if>
++            <if test="selective == false or flowPassTime != null">,flow_pass_time=#{flowPassTime}</if>
++            <if test="selective == false or flowCurNodeName != null">,flow_cur_node_name=#{flowCurNodeName}</if>
++            <if test="selective == false or flowCurNodeApproverId != null">,flow_cur_node_approver_id=#{flowCurNodeApproverId}</if>
++            <if test="selective == false or chargerId != null">,charger_id=#{chargerId}</if>
++            <if test="selective == false or changerId != null">,changer_id=#{changerId}</if>
++            <if test="selective == false or chargerDepartmentId != null">,charger_department_id=#{chargerDepartmentId}</if>
++            <if test="selective == false or collaboratorId != null">,collaborator_id=#{collaboratorId}</if>
++            <if test="selective == false or creatorId != null">,creator_id=#{creatorId}</if>
++            <if test="selective == false or created != null">,created=#{created}</if>
++            <if test="selective == false or modified != null">,modified=#{modified}</if>
++            <if test="selective == false or extendJson != null">,extend_json=#{extendJson}</if>
++            <if test="selective == false or printCount != null">,print_count=#{printCount}</if>
++            <if test="selective == false or planNo != null">,plan_no=#{planNo}</if>
++            <if test="selective == false or keepType != null">,keep_type=#{keepType}</if>
++            <if test="selective == false or scheduleRemind != null">,schedule_remind=#{scheduleRemind}</if>
++            <if test="selective == false or customName != null">,custom_name=#{customName}</if>
++        </trim>
++        WHERE corp_id=#{corpId} AND id=#{id}
+     </update>
+ 
+ </mapper>
+\ No newline at end of file
+diff --git a/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_plan-basic-sqlmap.xml b/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_plan-basic-sqlmap.xml
+index 146b6538..171d699e 100644
+--- a/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_plan-basic-sqlmap.xml
++++ b/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_plan-basic-sqlmap.xml
+@@ -2,18 +2,52 @@
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="CorpVisitPlanBasic">
+ 
+-    <!-- 表名定义 -->
+-    <sql id="table_name">corp_visit_plan_record_${tableId}</sql>
++    <resultMap id="corpVisitPlan" type="CorpVisitPlan">
++        <result property="id" column="id"/>
++        <result property="corpId" column="corp_id"/>
++        <result property="templateId" column="template_id"/>
++        <result property="content" column="content"/>
++        <result property="customerId" column="customer_id"/>
++        <result property="beginTime" column="begin_time"/>
++        <result property="endTime" column="end_time"/>
++        <result property="spendMins" column="spend_mins"/>
++        <result property="status" column="status"/>
++        <result property="remind" column="remind"/>
++        <result property="remindTime" column="remind_time"/>
++        <result property="flowStatus" column="flow_status"/>
++        <result property="flowRemark" column="flow_remark"/>
++        <result property="flowPassTime" column="flow_pass_time"/>
++        <result property="flowCurNodeName" column="flow_cur_node_name"/>
++        <result property="flowCurNodeApproverId" column="flow_cur_node_approver_id"/>
++        <result property="chargerId" column="charger_id"/>
++        <result property="changerId" column="changer_id"/>
++        <result property="chargerDepartmentId" column="charger_department_id"/>
++        <result property="collaboratorId" column="collaborator_id"/>
++        <result property="creatorId" column="creator_id"/>
++        <result property="created" column="created"/>
++        <result property="modified" column="modified"/>
++        <result property="extendJson" column="extend_json"/>
++        <result property="printCount" column="print_count"/>
++        <result property="planNo" column="plan_no"/>
++        <result property="keepType" column="keep_type"/>
++        <result property="scheduleRemind" column="schedule_remind"/>
++    </resultMap>
++
++    <resultMap id="corpVisitPlanSO" type="CorpVisitPlanSO" extends="corpVisitPlan">
++        <result property="customName" column="custom_name"/>
++    </resultMap>
++
++    <sql id="table_name"> corp_visit_plan_record_${tableId} </sql>
++
++    <sql id="base_col"> id,corp_id,template_id,content,customer_id,begin_time,end_time,spend_mins,status,remind,remind_time,
++        flow_status,flow_remark,flow_pass_time,flow_cur_node_name,flow_cur_node_approver_id,charger_id,changer_id,charger_department_id,
++        collaborator_id,creator_id,created,modified,extend_json,print_count,plan_no,keep_type,schedule_remind </sql>
+ 
+-    <!-- 全部字段列（直接来自原始sqlmap，不引用BusinessDeployBase） -->
+-    <sql id="all_col">id,corp_id,template_id,content,customer_id,begin_time,end_time,spend_mins,status,remind,remind_time,
+-flow_status,flow_remark,flow_pass_time,flow_cur_node_name,flow_cur_node_approver_id,charger_id,changer_id,charger_department_id,
+-collaborator_id,creator_id,created,modified,extend_json,print_count,plan_no,keep_type,schedule_remind</sql>
+-
+-    <!-- 标准查询片段 -->
+     <sql id="base_select">
+-        SELECT <include refid="all_col"/>
+-        FROM <include refid="table_name"/>
++        SELECT
++        <include refid="base_col"/>
++        FROM
++        <include refid="table_name"/>
+     </sql>
+ 
+     <!-- 根据主键查询 -->
+diff --git a/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml b/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml
+index 0a7c1bd0..df47fce2 100644
+--- a/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml
++++ b/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-pg-sqlmap.xml
+@@ -2,23 +2,12 @@
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="CorpVisitSignRecord">
+ 
+-    <!-- 表名定义 -->
+-    <sql id="table_name">corp_visit_sign_record_${tableId}</sql>
+-
+-    <!-- 全部字段列（直接来自原始pg-sqlmap，不含SO扩展字段，不引用BusinessDeployBase） -->
+-    <sql id="all_col">id,corp_id,template_id,record_creator_id,visit_type,content,customer_id,contactor_id,relation_pictures,
+-sign_address,sign_address_lon,sign_address_lat,sign_address_point,visit_warn,warn_distance,extend_json,created,modified,enable_status,
+-likes,comment,sign_in_time,sign_out_time,project_id,dimension_id,print_count,
+-sign_out_address,sign_out_address_lon,sign_out_address_lat,sign_out_address_point,visit_duration,visit_status,visit_plan_id</sql>
+-
+-    <!-- SO扩展字段列 -->
+-    <sql id="so_col">custom_name,contactor_name,receiver_id,record_creator_department_id,project_name,dimension_name,plan_no</sql>
+-
+     <!-- 根据主键插入（PostgreSQL）使用ON CONFLICT处理重复 -->
+     <insert id="pg_insertFullBeanByKey" parameterType="CorpVisitSignRecordSO" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+         INSERT INTO <include refid="table_name"/>
+         <trim prefix="(" suffix=")" prefixOverrides=",">
+             <if test="id != null">,id</if>
++            <if test="id != null">,inst_id</if>
+             <if test="corpId != null">,corp_id</if>
+             <if test="templateId != null">,template_id</if>
+             <if test="recordCreatorId != null">,record_creator_id</if>
+@@ -61,6 +50,7 @@ sign_out_address,sign_out_address_lon,sign_out_address_lat,sign_out_address_poin
+         </trim>
+         VALUES
+         <trim prefix="(" suffix=")" prefixOverrides=",">
++            <if test="id != null">,#{id}</if>
+             <if test="id != null">,#{id}</if>
+             <if test="corpId != null">,#{corpId}</if>
+             <if test="templateId != null">,#{templateId}</if>
+@@ -109,23 +99,92 @@ sign_out_address,sign_out_address_lon,sign_out_address_lat,sign_out_address_poin
+     <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+         INSERT INTO <include refid="table_name"/>
+         (
+-            id,corp_id,template_id,record_creator_id,visit_type,content,customer_id,contactor_id,relation_pictures,
+-            sign_address,sign_address_lon,sign_address_lat,sign_address_point,visit_warn,warn_distance,extend_json,created,modified,enable_status,
+-            likes,comment,sign_in_time,sign_out_time,project_id,dimension_id,print_count,
+-            sign_out_address,sign_out_address_lon,sign_out_address_lat,sign_out_address_point,visit_duration,visit_status,visit_plan_id,
+-            custom_name,contactor_name,receiver_id,record_creator_department_id,project_name,dimension_name,plan_no
++            id,
++            inst_id,
++            corp_id,
++            template_id,
++            record_creator_id,
++            visit_type,
++            content,
++            customer_id,
++            contactor_id,
++            relation_pictures,
++            sign_address,
++            sign_address_lon,
++            sign_address_lat,
++            sign_address_point,
++            visit_warn,
++            warn_distance,
++            extend_json,
++            created,
++            modified,
++            enable_status,
++            likes,
++            comment,
++            sign_in_time,
++            sign_out_time,
++            project_id,
++            dimension_id,
++            print_count,
++            sign_out_address,
++            sign_out_address_lon,
++            sign_out_address_lat,
++            sign_out_address_point,
++            visit_duration,
++            visit_status,
++            visit_plan_id,
++            custom_name,
++            contactor_name,
++            receiver_id,
++            record_creator_department_id,
++            project_name,
++            dimension_name,
++            plan_no
+         )
+         VALUES
+         <foreach collection="list" item="item" separator=",">
+             (
+-                #{item.id},#{item.corpId},#{item.templateId},#{item.recordCreatorId},#{item.visitType},#{item.content},#{item.customerId},
+-                #{item.contactorId},#{item.relationPictures},#{item.signAddress},#{item.signAddressLon},#{item.signAddressLat},
+-                #{item.signAddressPoint},#{item.visitWarn},#{item.warnDistance},#{item.extendJson},#{item.created},#{item.modified},
+-                #{item.enableStatus},#{item.likes},#{item.comment},#{item.signInTime},#{item.signOutTime},#{item.projectId},
+-                #{item.dimensionId},#{item.printCount},#{item.signOutAddress},#{item.signOutAddressLon},#{item.signOutAddressLat},
+-                #{item.signOutAddressPoint},#{item.visitDuration},#{item.visitStatus},#{item.visitPlanId},
+-                #{item.customName},#{item.contactorName},#{item.receiverId},#{item.recordCreatorDepartmentId},
+-                #{item.projectName},#{item.dimensionName},#{item.planNo}
++                #{item.id},
++                #{item.id},
++                #{item.corpId},
++                #{item.templateId},
++                #{item.recordCreatorId},
++                #{item.visitType},
++                #{item.content},
++                #{item.customerId},
++                #{item.contactorId},
++                #{item.relationPictures},
++                #{item.signAddress},
++                #{item.signAddressLon},
++                #{item.signAddressLat},
++                #{item.signAddressPoint},
++                #{item.visitWarn},
++                #{item.warnDistance},
++                #{item.extendJson},
++                #{item.created},
++                #{item.modified},
++                #{item.enableStatus},
++                #{item.likes},
++                #{item.comment},
++                #{item.signInTime},
++                #{item.signOutTime},
++                #{item.projectId},
++                #{item.dimensionId},
++                #{item.printCount},
++                #{item.signOutAddress},
++                #{item.signOutAddressLon},
++                #{item.signOutAddressLat},
++                #{item.signOutAddressPoint},
++                #{item.visitDuration},
++                #{item.visitStatus},
++                #{item.visitPlanId},
++                #{item.customName},
++                #{item.contactorName},
++                #{item.receiverId},
++                #{item.recordCreatorDepartmentId},
++                #{item.projectName},
++                #{item.dimensionName},
++                #{item.planNo}
+             )
+         </foreach>
+         ON CONFLICT (corp_id,id) DO NOTHING
+@@ -134,72 +193,50 @@ sign_out_address,sign_out_address_lon,sign_out_address_lat,sign_out_address_poin
+     <!-- 根据主键更新（PostgreSQL）支持选择性更新 -->
+     <update id="pg_updateFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+         UPDATE <include refid="table_name"/>
+-        <choose>
+-            <!-- 选择性更新：仅更新非null字段 -->
+-            <when test="selective == true">
+-                <trim prefix="SET" prefixOverrides=",">
+-                    <if test="record.corpId != null">,corp_id=#{record.corpId}</if>
+-                    <if test="record.templateId != null">,template_id=#{record.templateId}</if>
+-                    <if test="record.recordCreatorId != null">,record_creator_id=#{record.recordCreatorId}</if>
+-                    <if test="record.visitType != null">,visit_type=#{record.visitType}</if>
+-                    <if test="record.content != null">,content=#{record.content}</if>
+-                    <if test="record.customerId != null">,customer_id=#{record.customerId}</if>
+-                    <if test="record.contactorId != null">,contactor_id=#{record.contactorId}</if>
+-                    <if test="record.relationPictures != null">,relation_pictures=#{record.relationPictures}</if>
+-                    <if test="record.signAddress != null">,sign_address=#{record.signAddress}</if>
+-                    <if test="record.signAddressLon != null">,sign_address_lon=#{record.signAddressLon}</if>
+-                    <if test="record.signAddressLat != null">,sign_address_lat=#{record.signAddressLat}</if>
+-                    <if test="record.signAddressPoint != null">,sign_address_point=#{record.signAddressPoint}</if>
+-                    <if test="record.visitWarn != null">,visit_warn=#{record.visitWarn}</if>
+-                    <if test="record.warnDistance != null">,warn_distance=#{record.warnDistance}</if>
+-                    <if test="record.extendJson != null">,extend_json=#{record.extendJson}</if>
+-                    <if test="record.created != null">,created=#{record.created}</if>
+-                    <if test="record.modified != null">,modified=#{record.modified}</if>
+-                    <if test="record.enableStatus != null">,enable_status=#{record.enableStatus}</if>
+-                    <if test="record.likes != null">,likes=#{record.likes}</if>
+-                    <if test="record.comment != null">,comment=#{record.comment}</if>
+-                    <if test="record.signInTime != null">,sign_in_time=#{record.signInTime}</if>
+-                    <if test="record.signOutTime != null">,sign_out_time=#{record.signOutTime}</if>
+-                    <if test="record.projectId != null">,project_id=#{record.projectId}</if>
+-                    <if test="record.dimensionId != null">,dimension_id=#{record.dimensionId}</if>
+-                    <if test="record.printCount != null">,print_count=#{record.printCount}</if>
+-                    <if test="record.signOutAddress != null">,sign_out_address=#{record.signOutAddress}</if>
+-                    <if test="record.signOutAddressLon != null">,sign_out_address_lon=#{record.signOutAddressLon}</if>
+-                    <if test="record.signOutAddressLat != null">,sign_out_address_lat=#{record.signOutAddressLat}</if>
+-                    <if test="record.signOutAddressPoint != null">,sign_out_address_point=#{record.signOutAddressPoint}</if>
+-                    <if test="record.visitDuration != null">,visit_duration=#{record.visitDuration}</if>
+-                    <if test="record.visitStatus != null">,visit_status=#{record.visitStatus}</if>
+-                    <if test="record.visitPlanId != null">,visit_plan_id=#{record.visitPlanId}</if>
+-                    <if test="record.customName != null">,custom_name=#{record.customName}</if>
+-                    <if test="record.contactorName != null">,contactor_name=#{record.contactorName}</if>
+-                    <if test="record.receiverId != null">,receiver_id=#{record.receiverId}</if>
+-                    <if test="record.recordCreatorDepartmentId != null">,record_creator_department_id=#{record.recordCreatorDepartmentId}</if>
+-                    <if test="record.projectName != null">,project_name=#{record.projectName}</if>
+-                    <if test="record.dimensionName != null">,dimension_name=#{record.dimensionName}</if>
+-                    <if test="record.planNo != null">,plan_no=#{record.planNo}</if>
+-                </trim>
+-            </when>
+-            <!-- 全量更新：更新所有字段，包括null值 -->
+-            <otherwise>
+-                SET
+-                template_id=#{record.templateId},record_creator_id=#{record.recordCreatorId},visit_type=#{record.visitType},
+-                content=#{record.content},customer_id=#{record.customerId},contactor_id=#{record.contactorId},
+-                relation_pictures=#{record.relationPictures},sign_address=#{record.signAddress},
+-                sign_address_lon=#{record.signAddressLon},sign_address_lat=#{record.signAddressLat},
+-                sign_address_point=#{record.signAddressPoint},visit_warn=#{record.visitWarn},
+-                warn_distance=#{record.warnDistance},extend_json=#{record.extendJson},created=#{record.created},
+-                modified=#{record.modified},enable_status=#{record.enableStatus},likes=#{record.likes},
+-                comment=#{record.comment},sign_in_time=#{record.signInTime},sign_out_time=#{record.signOutTime},
+-                project_id=#{record.projectId},dimension_id=#{record.dimensionId},print_count=#{record.printCount},
+-                sign_out_address=#{record.signOutAddress},sign_out_address_lon=#{record.signOutAddressLon},
+-                sign_out_address_lat=#{record.signOutAddressLat},sign_out_address_point=#{record.signOutAddressPoint},
+-                visit_duration=#{record.visitDuration},visit_status=#{record.visitStatus},visit_plan_id=#{record.visitPlanId},
+-                custom_name=#{record.customName},contactor_name=#{record.contactorName},receiver_id=#{record.receiverId},
+-                record_creator_department_id=#{record.recordCreatorDepartmentId},project_name=#{record.projectName},
+-                dimension_name=#{record.dimensionName},plan_no=#{record.planNo}
+-            </otherwise>
+-        </choose>
+-        WHERE id=#{record.id}
++        <trim prefix="SET" prefixOverrides=",">
++            <if test="selective == false or id != null">,id=#{id}</if>
++            <if test="selective == false or id != null">,inst_id=#{id}</if>
++            <if test="selective == false or corpId != null">,corp_id=#{corpId}</if>
++            <if test="selective == false or templateId != null">,template_id=#{templateId}</if>
++            <if test="selective == false or recordCreatorId != null">,record_creator_id=#{recordCreatorId}</if>
++            <if test="selective == false or visitType != null">,visit_type=#{visitType}</if>
++            <if test="selective == false or content != null">,content=#{content}</if>
++            <if test="selective == false or customerId != null">,customer_id=#{customerId}</if>
++            <if test="selective == false or contactorId != null">,contactor_id=#{contactorId}</if>
++            <if test="selective == false or relationPictures != null">,relation_pictures=#{relationPictures}</if>
++            <if test="selective == false or signAddress != null">,sign_address=#{signAddress}</if>
++            <if test="selective == false or signAddressLon != null">,sign_address_lon=#{signAddressLon}</if>
++            <if test="selective == false or signAddressLat != null">,sign_address_lat=#{signAddressLat}</if>
++            <if test="selective == false or signAddressPoint != null">,sign_address_point=#{signAddressPoint}</if>
++            <if test="selective == false or visitWarn != null">,visit_warn=#{visitWarn}</if>
++            <if test="selective == false or warnDistance != null">,warn_distance=#{warnDistance}</if>
++            <if test="selective == false or extendJson != null">,extend_json=#{extendJson}</if>
++            <if test="selective == false or created != null">,created=#{created}</if>
++            <if test="selective == false or modified != null">,modified=#{modified}</if>
++            <if test="selective == false or enableStatus != null">,enable_status=#{enableStatus}</if>
++            <if test="selective == false or likes != null">,likes=#{likes}</if>
++            <if test="selective == false or comment != null">,comment=#{comment}</if>
++            <if test="selective == false or signInTime != null">,sign_in_time=#{signInTime}</if>
++            <if test="selective == false or signOutTime != null">,sign_out_time=#{signOutTime}</if>
++            <if test="selective == false or projectId != null">,project_id=#{projectId}</if>
++            <if test="selective == false or dimensionId != null">,dimension_id=#{dimensionId}</if>
++            <if test="selective == false or printCount != null">,print_count=#{printCount}</if>
++            <if test="selective == false or signOutAddress != null">,sign_out_address=#{signOutAddress}</if>
++            <if test="selective == false or signOutAddressLon != null">,sign_out_address_lon=#{signOutAddressLon}</if>
++            <if test="selective == false or signOutAddressLat != null">,sign_out_address_lat=#{signOutAddressLat}</if>
++            <if test="selective == false or signOutAddressPoint != null">,sign_out_address_point=#{signOutAddressPoint}</if>
++            <if test="selective == false or visitDuration != null">,visit_duration=#{visitDuration}</if>
++            <if test="selective == false or visitStatus != null">,visit_status=#{visitStatus}</if>
++            <if test="selective == false or visitPlanId != null">,visit_plan_id=#{visitPlanId}</if>
++            <if test="selective == false or customName != null">,custom_name=#{customName}</if>
++            <if test="selective == false or contactorName != null">,contactor_name=#{contactorName}</if>
++            <if test="selective == false or receiverId != null">,receiver_id=#{receiverId}</if>
++            <if test="selective == false or recordCreatorDepartmentId != null">,record_creator_department_id=#{recordCreatorDepartmentId}</if>
++            <if test="selective == false or projectName != null">,project_name=#{projectName}</if>
++            <if test="selective == false or dimensionName != null">,dimension_name=#{dimensionName}</if>
++            <if test="selective == false or planNo != null">,plan_no=#{planNo}</if>
++        </trim>
++        WHERE corp_id=#{corpId} AND id=#{id}
+     </update>
+ 
+ </mapper>
+\ No newline at end of file
+diff --git a/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml b/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml
+index 74c03f43..49bb7659 100644
+--- a/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml
++++ b/data-engine-dao/src/main/resources/mappers/keep/record/corp_visit_sign_record-basic-sqlmap.xml
+@@ -2,19 +2,64 @@
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="CorpVisitSignRecord">
+ 
+-    <!-- 表名定义 -->
+-    <sql id="table_name">corp_visit_sign_record_${tableId}</sql>
++    <resultMap id="corpVisitSignRecord" type="CorpVisitSignRecord">
++        <result property="id" column="id"/>
++        <result property="corpId" column="corp_id"/>
++        <result property="templateId" column="template_id"/>
++        <result property="recordCreatorId" column="record_creator_id"/>
++        <result property="visitType" column="visit_type"/>
++        <result property="content" column="content"/>
++        <result property="customerId" column="customer_id"/>
++        <result property="contactorId" column="contactor_id"/>
++        <result property="relationPictures" column="relation_pictures"/>
++        <result property="signAddress" column="sign_address"/>
++        <result property="signAddressLon" column="sign_address_lon"/>
++        <result property="signAddressLat" column="sign_address_lat"/>
++        <result property="signAddressPoint" column="sign_address_point"/>
++        <result property="visitWarn" column="visit_warn"/>
++        <result property="warnDistance" column="warn_distance"/>
++        <result property="extendJson" column="extend_json"/>
++        <result property="created" column="created"/>
++        <result property="modified" column="modified"/>
++        <result property="enableStatus" column="enable_status"/>
++        <result property="likes" column="likes"/>
++        <result property="comment" column="comment"/>
++        <result property="signInTime" column="sign_in_time"/>
++        <result property="signOutTime" column="sign_out_time"/>
++        <result property="projectId" column="project_id"/>
++        <result property="dimensionId" column="dimension_id"/>
++        <result property="printCount" column="print_count"/>
++        <result property="signOutAddress" column="sign_out_address"/>
++        <result property="signOutAddressLon" column="sign_out_address_lon"/>
++        <result property="signOutAddressLat" column="sign_out_address_lat"/>
++        <result property="signOutAddressPoint" column="sign_out_address_point"/>
++        <result property="visitDuration" column="visit_duration"/>
++        <result property="visitStatus" column="visit_status"/>
++        <result property="visitPlanId" column="visit_plan_id"/>
++    </resultMap>
+ 
+-    <!-- 全部字段列（直接来自原始sqlmap，不含SO扩展字段，不引用BusinessDeployBase） -->
+-    <sql id="all_col">id,corp_id,template_id,record_creator_id,visit_type,content,customer_id,contactor_id,relation_pictures,
+-sign_address,sign_address_lon,sign_address_lat,sign_address_point,visit_warn,warn_distance,extend_json,created,modified,enable_status,
+-likes,comment,sign_in_time,sign_out_time,project_id,dimension_id,print_count,
+-sign_out_address,sign_out_address_lon,sign_out_address_lat,sign_out_address_point,visit_duration,visit_status,visit_plan_id</sql>
++    <resultMap id="corpVisitSignRecordSO" type="CorpVisitSignRecordSO" extends="corpVisitSignRecord">
++        <result property="receiverId" column="receiver_id"/>
++        <result property="customName" column="custom_name"/>
++        <result property="contactorName" column="contactor_name"/>
++        <result property="recordCreatorDepartmentId" column="record_creator_department_id"/>
++        <result property="projectName" column="project_name"/>
++        <result property="dimensionName" column="dimension_name"/>
++        <result property="planNo" column="plan_no"/>
++    </resultMap>
++
++    <sql id="table_name"> corp_visit_sign_record_${tableId} </sql>
++
++    <sql id="base_col"> id,corp_id,template_id,record_creator_id,visit_type,content,customer_id,contactor_id,relation_pictures,
++        sign_address,sign_address_lon,sign_address_lat,sign_address_point,visit_warn,warn_distance,extend_json,created,modified,enable_status,
++        likes,comment,sign_in_time,sign_out_time,project_id,dimension_id,print_count,
++        sign_out_address,sign_out_address_lon,sign_out_address_lat,sign_out_address_point,visit_duration,visit_status,visit_plan_id </sql>
+ 
+-    <!-- 标准查询片段 -->
+     <sql id="base_select">
+-        SELECT <include refid="all_col"/>
+-        FROM <include refid="table_name"/>
++        SELECT
++        <include refid="base_col"/>
++        FROM
++        <include refid="table_name"/>
+     </sql>
+ 
+     <!-- 根据主键查询 -->

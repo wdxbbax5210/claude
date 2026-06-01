@@ -1,0 +1,44 @@
+package com.raycloud.yc.eco.ding.mcp.form.data.request;
+
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.yc.eco.ding.app.com.common.model.SelectConditionGroup;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * MCP 数据列表查询参数
+ * 用于查询指定业务对象的数据列表，支持分页、筛选和排序
+ */
+@Getter
+@Setter
+@ApiModel
+public class FormDataListRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "业务对象ID", required = true, example = "customer")
+    private String deployId;
+
+    @ApiModelProperty(value = "模板ID", example = "template_001")
+    private String templateId;
+
+    @ApiModelProperty(value = "筛选条件列表，多个条件组之间为AND关系")
+    private List<SelectConditionGroup> conditions;
+
+    @ApiModelProperty(value = "排序字段列表")
+    private List<OrderField> orderFields;
+
+    @ApiModelProperty(value = "页码，默认第1页", example = "1")
+    private Integer page = 1;
+
+    @ApiModelProperty(value = "每页条数，默认20条", example = "20")
+    private Integer pageSize = 20;
+
+    @ApiModelProperty(value = "是否格式化数据，格式化后字段值为显示值而非原始值", example = "false")
+    private Boolean formated = false;
+}

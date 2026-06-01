@@ -1,0 +1,1085 @@
+# dingcrm-mcpapi 表单数据 MCP API 设计文档
+
+> 日期: 2026-05-12
+> 项目: ding-openapi-platform/dingcrm-mcpapi
+> 状态: 待用户审阅
+
+---
+
+## 1. 项目定位
+
+本文档定义表单数据 MCP API 接口，在 dingcrm-mcpapi 中独立实现一套数据操作 Handler 架构，供 MCP 服务调用。
+
+**调用链路**：
+
+```
+MCP服务(SB3/JDK21)
+  │  POST /api/form/data/{action}
+  │  Header: X-Corp-Id, X-User-Id
+  │  Body: 业务参数JSON
+  │
+  ▼ HTTP (内网)
+dingcrm-mcpapi(SB2/JDK8)
+  │  拦截器提取Header → 构造CorpUserInfo → request.setAttribute
+  │  Controller @RequestAttribute取出 → FormDataMcpService调用 → FormDataHandlerFactory → FormDataHandler → 返回ApiResponse
+  │
+  ▼ Spring Bean直调 (同进程)
+ding-calculate-engine / appcom-deploy-complex 等模块服务（已有 pom.xml 依赖）
+```
+
+**核心原则**：
+- dingcrm-mcpapi 独立实现 Handler 接口、工厂类和默认实现，不依赖 dingcrm-openapi-web jar
+- Handler 实现直接注入 ding-calculate-engine、appcom-deploy-complex 等模块的服务 Bean
+
+---
+
+## 2. URL 规范
+
+| 接口 | URL | 说明 |
+|------|-----|------|
+| dataList | POST `/api/form/data/list` | 业务对象数据列表（分页） |
+| dataDtl | POST `/api/form/data/detail` | 业务对象数据详情 |
+| dataInsert | POST `/api/form/data/insert` | 新增业务对象数据 |
+| dataUpdate | POST `/api/form/data/update` | 更新业务对象数据 |
+
+---
+
+## 3. 参数类设计
+
+### 3.1 FormDataListRequest
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.request;
+
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.yc.eco.ding.app.com.common.model.SelectConditionGroup;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * MCP 数据列表查询参数
+ * 用于查询指定业务对象的数据列表，支持分页、筛选和排序
+ */
+@Getter
+@Setter
+@ApiModel
+public class FormDataListRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "业务对象ID", required = true, example = "customer")
+    private String deployId;
+
+    @ApiModelProperty(value = "模板ID", example = "template_001")
+    private String templateId;
+
+    @ApiModelProperty(value = "筛选条件列表，多个条件组之间为AND关系")
+    private List<SelectConditionGroup> conditions;
+
+    @ApiModelProperty(value = "排序字段列表")
+    private List<OrderField> orderFields;
+
+    @ApiModelProperty(value = "页码，默认第1页", example = "1")
+    private Integer page = 1;
+
+    @ApiModelProperty(value = "每页条数，默认20条", example = "20")
+    private Integer pageSize = 20;
+
+    @ApiModelProperty(value = "是否格式化数据，格式化后字段值为显示值而非原始值", example = "false")
+    private Boolean formated = false;
+}
+```
+
+### 3.2 FormDataDtlRequest
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.request;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+
+/**
+ * MCP 数据详情查询参数
+ * 用于查询指定业务对象单条数据的详情
+ */
+@Getter
+@Setter
+@ApiModel
+public class FormDataDtlRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "业务对象ID", required = true, example = "customer")
+    private String deployId;
+
+    @ApiModelProperty(value = "数据ID", required = true, example = "12345")
+    private Long dataId;
+
+    @ApiModelProperty(value = "是否需要子表单数据", example = "false")
+    private Boolean needSubForm = false;
+
+    @ApiModelProperty(value = "是否格式化数据，格式化后字段值为显示值而非原始值", example = "false")
+    private Boolean formated = false;
+}
+```
+
+### 3.3 FormDataInsertRequest
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.request;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * MCP 数据新增参数
+ * 用于新增指定业务对象的数据
+ */
+@Getter
+@Setter
+@ApiModel
+public class FormDataInsertRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "业务对象ID", required = true, example = "customer")
+    private String deployId;
+
+    @ApiModelProperty(value = "模板ID", example = "template_001")
+    private String templateId;
+
+    @ApiModelProperty(value = "主表单数据，key为字段名，value为字段值", required = true)
+    private Map<String, Object> data;
+
+    @ApiModelProperty(value = "子表单数据，key为子对象ID，value为子表单数据列表")
+    private Map<String, List<Map<String, Object>>> relationDatas;
+}
+```
+
+### 3.4 FormDataUpdateRequest
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.request;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * MCP 数据更新参数
+ * 用于更新指定业务对象的数据
+ */
+@Getter
+@Setter
+@ApiModel
+public class FormDataUpdateRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "业务对象ID", required = true, example = "customer")
+    private String deployId;
+
+    @ApiModelProperty(value = "数据ID", required = true, example = "12345")
+    private Long dataId;
+
+    @ApiModelProperty(value = "模板ID", example = "template_001")
+    private String templateId;
+
+    @ApiModelProperty(value = "主表单数据，key为字段名，value为字段值", required = true)
+    private Map<String, Object> data;
+
+    @ApiModelProperty(value = "子表单数据，key为子对象ID，value为子表单数据列表")
+    private Map<String, List<Map<String, Object>>> relationDatas;
+
+    @ApiModelProperty(value = "是否增量更新，true时只更新传入的字段，false时全量更新", example = "false")
+    private Boolean incrUpd = false;
+}
+```
+
+---
+
+## 4. 返回结构设计
+
+### 4.1 分页数据返回
+
+**说明**：根据实际代码实现，dataList 接口直接复用现有的 `Result<Map<String, Object>>` 类型，无需自定义 FormDataListResult。
+
+```java
+// dataList 返回 Result<Map<String, Object>>
+// Result 来自 com.raycloud.ding.commons.model.model.Result
+// 包含: total/page/pageSize/list 字段
+```
+
+### 4.2 其他接口返回
+
+- **dataList**：返回 `Result<Map<String, Object>>`，复用现有 Result 类型，包含 total/page/pageSize/list
+- **dataDtl**：直接返回 `Map<String, Object>`，字段名与字段值的映射
+- **dataInsert**：返回 `Map<String, Object>`，包含 `id` 字段（新增的数据ID）
+- **dataUpdate**：返回 `Map<String, Object>`，包含 `id` 字段（更新的数据ID）
+
+---
+
+## 5. Service 层设计
+
+### 5.1 FormDataMcpService 接口
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.service;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.form.data.request.*;
+
+import java.util.Map;
+
+/**
+ * 表单数据 MCP 服务接口
+ * 提供业务对象数据的增删改查能力供 MCP 服务调用
+ */
+public interface FormDataMcpService {
+
+    /**
+     * 查询业务对象数据列表（分页）
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  列表查询参数，deployId 必填
+     * @return 分页数据结果，包含 total/page/pageSize/list
+     * @throws ParameterException deployId 缺失或业务对象不支持 V2 接口时抛出
+     */
+    Result<Map<String, Object>> dataList(CorpUserInfo userInfo, FormDataListRequest request) throws ParameterException;
+
+    /**
+     * 查询业务对象数据详情
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  详情查询参数，deployId 和 dataId 必填
+     * @return 数据详情，字段名与字段值的 Map，数据不存在时返回 null
+     * @throws ParameterException deployId/dataId 缺失或业务对象不支持 V2 接口时抛出
+     */
+    Map<String, Object> dataDtl(CorpUserInfo userInfo, FormDataDtlRequest request) throws ParameterException;
+
+    /**
+     * 新增业务对象数据
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  新增参数，deployId 和 data 必填
+     * @return 新增结果，包含 id 字段（新创建的数据ID）
+     * @throws ParameterException deployId/data 缺失或业务对象不支持 V2 接口时抛出
+     */
+    Map<String, Object> dataInsert(CorpUserInfo userInfo, FormDataInsertRequest request) throws ParameterException;
+
+    /**
+     * 更新业务对象数据
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  更新参数，deployId/dataId/data 必填
+     * @return 更新结果，包含 id 字段（更新的数据ID）
+     * @throws ParameterException deployId/dataId/data 缺失或业务对象不支持 V2 接口时抛出
+     */
+    Map<String, Object> dataUpdate(CorpUserInfo userInfo, FormDataUpdateRequest request) throws ParameterException;
+}
+```
+
+---
+
+## 6. Controller 设计
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.controller;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.api.common.ApiResponse;
+import com.raycloud.yc.eco.ding.mcp.form.data.request.*;
+import com.raycloud.yc.eco.ding.mcp.form.data.service.FormDataMcpService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+/**
+ * 表单数据 MCP API 控制器
+ * 提供 CRM 业务对象数据的增删改查接口供 MCP 服务调用
+ * <p>
+ * 设计思路：
+ * - Controller 只做参数接收 → Service 调用 → 结果返回，不做业务逻辑
+ * - 身份注入：通过 @RequestAttribute 从拦截器注入的 CorpUserInfo 获取用户身份
+ * - 业务逻辑：全部在 FormDataMcpService 中实现
+ * <p>
+ * 接口列表：
+ * - /api/form/data/list: 业务对象数据列表（分页）
+ * - /api/form/data/detail: 业务对象数据详情
+ * - /api/form/data/insert: 新增业务对象数据
+ * - /api/form/data/update: 更新业务对象数据
+ */
+@RestController
+@RequestMapping("/api/form/data")
+public class DataController {
+
+    @Autowired
+    private FormDataMcpService formDataMcpService;
+
+    /**
+     * 查询业务对象数据列表（分页）
+     * 返回指定业务对象的数据列表，支持分页、筛选和排序
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，包含 corpId/userId
+     * @param request  列表查询参数，deployId 必填，其他参数可选
+     * @return 分页数据结果，包含 total/page/pageSize/list，list 为空表示无数据
+     * @throws ParameterException deployId 缺失或业务对象不支持 V2 接口时抛出，由 McpExceptionHandler 统一处理
+     */
+    @PostMapping("/list")
+    public ApiResponse<Result<Map<String, Object>>> dataList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FormDataListRequest request) throws ParameterException {
+        // 调用 Service 获取数据列表
+        Result<Map<String, Object>> result = formDataMcpService.dataList(userInfo, request);
+        // 返回成功响应
+        return ApiResponse.success(result);
+    }
+
+    /**
+     * 查询业务对象数据详情
+     * 返回指定业务对象单条数据的完整详情，包含所有字段值
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，包含 corpId/userId
+     * @param request  详情查询参数，deployId 和 dataId 必填
+     * @return 数据详情，字段名与字段值的 Map，数据不存在时返回 null
+     * @throws ParameterException deployId/dataId 缺失或业务对象不支持 V2 接口时抛出
+     */
+    @PostMapping("/detail")
+    public ApiResponse<Map<String, Object>> dataDtl(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FormDataDtlRequest request) throws ParameterException {
+        // 调用 Service 获取数据详情
+        Map<String, Object> result = formDataMcpService.dataDtl(userInfo, request);
+        // 返回成功响应
+        return ApiResponse.success(result);
+    }
+
+    /**
+     * 新增业务对象数据
+     * 创建指定业务对象的新数据，返回新增结果（包含 id 字段）
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，包含 corpId/userId
+     * @param request  新增参数，deployId 和 data 必填
+     * @return 新增结果，包含 id 字段（新创建的数据ID）
+     * @throws ParameterException deployId/data 缺失或业务对象不支持 V2 接口时抛出
+     */
+    @PostMapping("/insert")
+    public ApiResponse<Map<String, Object>> dataInsert(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FormDataInsertRequest request) throws ParameterException {
+        // 调用 Service 新增数据
+        Map<String, Object> result = formDataMcpService.dataInsert(userInfo, request);
+        // 返回成功响应
+        return ApiResponse.success(result);
+    }
+
+    /**
+     * 更新业务对象数据
+     * 更新指定业务对象的已有数据，返回更新结果（包含 id 字段）
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，包含 corpId/userId
+     * @param request  更新参数，deployId/dataId/data 必填
+     * @return 更新结果，包含 id 字段（更新的数据ID）
+     * @throws ParameterException deployId/dataId/data 缺失或业务对象不支持 V2 接口时抛出
+     */
+    @PostMapping("/update")
+    public ApiResponse<Map<String, Object>> dataUpdate(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FormDataUpdateRequest request) throws ParameterException {
+        // 调用 Service 更新数据
+        Map<String, Object> result = formDataMcpService.dataUpdate(userInfo, request);
+        // 返回成功响应
+        return ApiResponse.success(result);
+    }
+}
+```
+
+---
+
+## 7. 包结构（完整版）
+
+```
+com.raycloud.yc.eco.ding.mcp.form.data/
+├── controller/
+│   └── DataController.java            # 数据操作控制器
+├── service/
+│   ├── FormDataMcpService.java        # 数据操作服务接口
+│   └── impl/
+│       └── FormDataMcpServiceImpl.java # 数据操作服务实现（调用 HandlerFactory）
+├── handler/
+│   ├── FormDataHandler.java           # 数据操作 Handler 接口
+│   ├── FormDataHandlerFactory.java    # Handler 工厂（按 deployId 获取 Handler）
+│   └── impl/
+│       └── DefaultFormDataHandler.java # 默认 Handler 实现
+├── request/
+│   ├── FormDataListRequest.java        # 列表查询参数
+│   ├── FormDataDtlRequest.java         # 详情查询参数
+│   ├── FormDataInsertRequest.java      # 新增数据参数
+│   └── FormDataUpdateRequest.java      # 更新数据参数
+└── response/
+    └── FormDataListResult.java         # 已废弃，dataList 直接返回 Result<Map<String, Object>>
+```
+
+---
+
+## 8. Handler 架构设计
+
+### 8.1 FormDataHandler 接口
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.handler;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.form.data.request.*;
+
+import java.util.Map;
+
+/**
+ * 表单数据操作 Handler 接口
+ * 定义业务对象数据的增删改查操作
+ */
+public interface FormDataHandler {
+
+    /**
+     * 获取 Handler 支持的业务对象ID
+     *
+     * @return 业务对象ID，"default" 表示通用 Handler
+     */
+    String getDeployId();
+
+    /**
+     * 查询业务对象数据列表（分页）
+     *
+     * @param userInfo 企业用户信息，包含 corpId/userId
+     * @param request 列表查询参数
+     * @return 分页数据结果，包含 total/page/pageSize/list
+     * @throws ParameterException 参数校验失败时抛出
+     */
+    Result<Map<String, Object>> dataList(CorpUserInfo userInfo, FormDataListRequest request) throws ParameterException;
+
+    /**
+     * 查询业务对象数据详情
+     *
+     * @param userInfo 企业用户信息，包含 corpId/userId
+     * @param request 详情查询参数
+     * @return 数据详情，字段名与字段值的 Map
+     * @throws ParameterException 参数校验失败时抛出
+     */
+    Map<String, Object> dataDtl(CorpUserInfo userInfo, FormDataDtlRequest request) throws ParameterException;
+
+    /**
+     * 新增业务对象数据
+     *
+     * @param userInfo 企业用户信息，包含 corpId/userId
+     * @param request 新增参数
+     * @return 新增结果，包含 id 字段
+     * @throws ParameterException 参数校验失败时抛出
+     */
+    Map<String, Object> dataInsert(CorpUserInfo userInfo, FormDataInsertRequest request) throws ParameterException;
+
+    /**
+     * 更新业务对象数据
+     *
+     * @param userInfo 企业用户信息，包含 corpId/userId
+     * @param request 更新参数
+     * @return 更新结果，包含 id 字段
+     * @throws ParameterException 参数校验失败时抛出
+     */
+    Map<String, Object> dataUpdate(CorpUserInfo userInfo, FormDataUpdateRequest request) throws ParameterException;
+}
+```
+
+### 8.2 FormDataHandlerFactory 工厂类
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.handler;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.utils.CastUtils;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObject;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObjectType;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeansException;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
+import org.springframework.stereotype.Component;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+
+/**
+ * 表单数据操作 Handler 工厂
+ * 根据 deployId 获取对应的 Handler 实现
+ *
+ * 设计思路：
+ * - 启动时扫描所有 FormDataHandler Bean，按 deployId 建立映射
+ * - 预设对象（客户、商机等）可能有专属 Handler
+ * - 自定义表单使用 default Handler
+ */
+@Slf4j
+@Component
+public class FormDataHandlerFactory implements ApplicationContextAware {
+
+    // Handler 映射缓存
+    private static final Map<String, FormDataHandler> HANDLER_MAP = new ConcurrentHashMap<>();
+
+    // 业务对象ID前缀
+    private static final String HANDLER_KEY_PREFIX = "FormDataHandler_";
+
+    // ApplicationContext
+    private ApplicationContext applicationContext;
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+        // 设置 ApplicationContext
+        this.applicationContext = applicationContext;
+    }
+
+    /**
+     * 初始化 Handler 映射
+     */
+    private void initHandlers() {
+        // 如果已初始化
+        if (!HANDLER_MAP.isEmpty()) {
+            // 中断流程
+            return;
+        }
+        // 同步锁
+        synchronized (HANDLER_MAP) {
+            // 获取所有 FormDataHandler Bean
+            Map<String, FormDataHandler> beans = applicationContext.getBeansOfType(FormDataHandler.class);
+            // 按 deployId 建立映射
+            HANDLER_MAP.putAll(beans.values().stream()
+                    .collect(Collectors.toMap(
+                            handler -> getHandlerKey(handler.getDeployId()),
+                            handler -> handler,
+                            (h1, h2) -> h2)));
+            // 记录日志
+            log.info("FormDataHandlerFactory 初始化完成，已加载 {} 个 Handler", HANDLER_MAP.size());
+        }
+    }
+
+    /**
+     * 获取 Handler 映射 Key
+     *
+     * @param deployId 业务对象ID
+     * @return Handler Key
+     */
+    private String getHandlerKey(String deployId) {
+        // 拼接 Key
+        return HANDLER_KEY_PREFIX + deployId;
+    }
+
+    /**
+     * 根据 deployId 获取对应的 Handler
+     *
+     * @param deployId 业务对象ID
+     * @return FormDataHandler
+     * @throws ParameterException deployId 为空或不支持时抛出
+     */
+    public FormDataHandler getHandler(String deployId) throws ParameterException {
+        // 初始化 Handler 映射
+        initHandlers();
+        // deployId 必填校验
+        if (null == deployId || deployId.trim().isEmpty()) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // 判断是否为预设对象
+        DeployObject object = DeployObject.find(deployId);
+        // 兼容自定义表单
+        String handlerDeployId = null == object ? DeployObjectType.CUSTOM.getKey() : deployId;
+        // 获取对应的 Handler
+        FormDataHandler handler = HANDLER_MAP.get(getHandlerKey(handlerDeployId));
+        // 如果没有专属 Handler
+        if (null == handler) {
+            // 获取默认 Handler
+            handler = HANDLER_MAP.get(getHandlerKey("default"));
+        }
+        // Handler 必须存在
+        if (null == handler) {
+            // 抛出参数异常
+            throw new ParameterException("未找到对应的 Handler: " + deployId);
+        }
+        // 返回 Handler
+        return handler;
+    }
+}
+```
+
+### 8.3 DefaultFormDataHandler 默认实现
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.handler.impl;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.ConditionArea;
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.ding.form.engine.module.common.enums.DeployObjectLevel;
+import com.raycloud.ding.form.engine.module.common.enums.DeployPages;
+import com.raycloud.ding.form.engine.module.common.pojo.BusinessDeploy;
+import com.raycloud.ding.form.engine.module.correlation.utils.ReferFieldApplyUtils;
+import com.raycloud.ding.form.engine.module.field.model.BusinessDeployFieldVWO;
+import com.raycloud.ding.form.engine.opt.add.FormOptAddHandler;
+import com.raycloud.ding.form.engine.opt.add.FormOptAddTemplate;
+import com.raycloud.ding.form.engine.opt.add.model.FormOptAddParams;
+import com.raycloud.ding.form.engine.opt.base.FormOptAction;
+import com.raycloud.ding.form.engine.opt.base.FormOptHandlerFactory;
+import com.raycloud.ding.form.engine.opt.dtl.FormOptDtlHandler;
+import com.raycloud.ding.form.engine.opt.dtl.model.FormOptDtlParams;
+import com.raycloud.ding.form.engine.opt.upd.FormOptUpdHandler;
+import com.raycloud.ding.form.engine.opt.upd.FormOptUpdTemplate;
+import com.raycloud.ding.form.engine.opt.upd.model.FormOptUpdParams;
+import com.raycloud.ding.form.engine.processor.business.deploy.BusinessDeployProcessor;
+import com.raycloud.ding.form.engine.processor.data.fill.FormDataFillProcessor;
+import com.raycloud.ding.form.engine.processor.field.LayoutFieldProcessor;
+import com.raycloud.ding.form.engine.processor.search.RelationSearchProcessor;
+import com.raycloud.yc.eco.ding.app.com.common.enums.ApiSource;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.utils.CommonConditionUtils;
+import com.raycloud.yc.eco.ding.app.com.deploy.search.SearchEngineService;
+import com.raycloud.yc.eco.ding.mcp.form.data.handler.FormDataHandler;
+import com.raycloud.yc.eco.ding.mcp.form.data.request.*;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 默认表单数据操作 Handler
+ * 实现业务对象数据的增删改查操作
+ * <p>
+ * 设计思路：
+ * - 支持所有已铺开的业务对象（ReferFieldApplyUtils.isReferFieldApplyDeploy）
+ * - 注入 ding-calculate-engine、appcom-deploy-complex 等模块的服务 Bean
+ * - 列表查询：SearchEngineService + FormDataFillProcessor
+ * - 详情查询：FormOptDtlHandler 或 FormOptQryHandler
+ * - 新增/更新：FormOptAddTemplate / FormOptUpdTemplate
+ */
+@Slf4j
+@Service
+public class DefaultFormDataHandler implements FormDataHandler {
+
+    @Autowired
+    private FormOptHandlerFactory formOptHandlerFactory;
+
+    @Autowired
+    private BusinessDeployProcessor businessDeployProcessor;
+
+    @Autowired
+    private RelationSearchProcessor relationSearchProcessor;
+
+    @Autowired
+    private SearchEngineService searchEngineService;
+
+    @Autowired
+    private LayoutFieldProcessor layoutFieldProcessor;
+
+    @Autowired
+    private FormDataFillProcessor formDataFillProcessor;
+
+    @Resource
+    private FormOptAddTemplate formOptAddTemplate;
+
+    @Resource
+    private FormOptUpdTemplate formOptUpdTemplate;
+
+    @Override
+    public String getDeployId() {
+        // 返回 default 表示通用 Handler
+        return "default";
+    }
+
+    @Override
+    public Result<Map<String, Object>> dataList(CorpUserInfo userInfo, FormDataListRequest request) throws ParameterException {
+        // 如果是未铺开对象
+        if (!ReferFieldApplyUtils.isReferFieldApplyDeploy(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("该对象暂不支持V2接口");
+        }
+        // 构造基础条件
+        List<ConditionArea> areaList = CommonConditionUtils.makeConditionAreas(null, null, null, null, null, Lists.newArrayList(), request.getDeployId());
+        // 转义计算字段的排序条件
+        List<OrderField> orderFieldList = request.getOrderFields();
+        try {
+            // 查询分页数据
+            Result<Map<String, Object>> result = searchEngineService.getListWithPage(userInfo.getCorpId(), request.getDeployId(), null, areaList, orderFieldList, request.getPage(), request.getPageSize());
+            // 如果不需要格式化
+            if (BooleanUtils.isNotTrue(request.getFormated())) {
+                // 中断流程
+                return result;
+            }
+            // 格式化结果
+            return formDataFillProcessor.fillDataResult(userInfo.getCorpId(), userInfo.getUserId(), request.getDeployId(), request.getTemplateId(), null, result, null);
+        } catch (Exception e) {
+            // 记录错误日志
+            log.error("==业务对象数据列表==异常: {}", e.getMessage(), e);
+            // 抛出参数异常
+            throw new ParameterException(e.getMessage());
+        }
+    }
+
+    @Override
+    public Map<String, Object> dataDtl(CorpUserInfo userInfo, FormDataDtlRequest request) throws ParameterException {
+        // 如果是未铺开对象
+        if (!ReferFieldApplyUtils.isReferFieldApplyDeploy(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("该对象暂不支持V2接口");
+        }
+        try {
+            // 查询业务对象
+            BusinessDeploy deploy = businessDeployProcessor.findBusinessDeployObject(userInfo.getCorpId(), request.getDeployId());
+            // 异常判断
+            if (null == deploy) {
+                // 抛出参数异常
+                throw new ParameterException("对象不存在");
+            }
+            // 如果是主表单
+            if (StringUtils.equalsIgnoreCase(DeployObjectLevel.MAIN_FORM.getKey(), deploy.getDeployLevel())) {
+                // 获取详情 Handler
+                FormOptDtlHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.DTL.name(), request.getDeployId());
+                // 构造详情参数
+                FormOptDtlParams params = new FormOptDtlParams();
+                // 设置数据ID
+                params.setDataId(request.getDataId());
+                // 设置是否需要子表单
+                params.setNeedSubForm(request.getNeedSubForm());
+                // 设置是否格式化
+                params.setFormated(request.getFormated());
+                // 设置业务对象ID
+                params.setDeployId(request.getDeployId());
+                // 查询详情
+                return handler.dtl(userInfo, params);
+            }
+            // 非主表单使用查询 Handler
+            FormOptQryHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.QRY.name(), request.getDeployId());
+            // 解析完整数据
+            Map<String, Object> fullData = handler.parseFullData(userInfo.getCorpId(), request.getDeployId(), request.getDataId());
+            // 异常判断
+            if (null == fullData) {
+                // 返回空
+                return null;
+            }
+            // 如果不需要格式化
+            if (BooleanUtils.isNotTrue(request.getFormated())) {
+                // 返回原始数据
+                return fullData;
+            }
+            // 获取字段列表
+            List<BusinessDeployFieldVWO> fieldList = layoutFieldProcessor.makeLayoutFieldList(userInfo.getCorpId(), userInfo.getUserId(), request.getDeployId(), null, null);
+            // 查找关联数据
+            Map<String, Map<String, Map<String, Object>>> objDatas = relationSearchProcessor.makeReferDatas(userInfo.getCorpId(), request.getDeployId(), fieldList, Lists.newArrayList(fullData));
+            // 源对象字段列表
+            Map<String, List<BusinessDeployFieldVWO>> sourceFields = Maps.newHashMap();
+            // 回填引用数据
+            fullData = formDataFillProcessor.findReferData(userInfo.getCorpId(), request.getDeployId(), fieldList, sourceFields, objDatas, fullData);
+            // 格式化数据
+            return formDataFillProcessor.fillData(userInfo.getCorpId(), userInfo.getUserId(), request.getDeployId(), null, null, fullData, fieldList);
+        } catch (Exception e) {
+            // 记录错误日志
+            log.error("==业务对象数据详情==异常: {}", e.getMessage(), e);
+            // 抛出参数异常
+            throw new ParameterException(e.getMessage());
+        }
+    }
+
+    @Override
+    public Map<String, Object> dataInsert(CorpUserInfo userInfo, FormDataInsertRequest request) throws ParameterException {
+        // 如果是未铺开对象
+        if (!ReferFieldApplyUtils.isReferFieldApplyDeploy(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("该对象暂不支持V2接口");
+        }
+        try {
+            // 获取新增 Handler
+            FormOptAddHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.ADD.name(), request.getDeployId());
+            // 构造新增参数
+            FormOptAddParams params = new FormOptAddParams();
+            // 设置业务对象ID
+            params.setDeployId(request.getDeployId());
+            // 设置模板ID
+            params.setTemplateId(request.getTemplateId());
+            // 设置提交审批
+            params.setNeedSubmit(true);
+            // 设置主表单数据
+            params.setData(request.getData());
+            // 设置子表单数据
+            params.setRelationDatas(request.getRelationDatas());
+            // 设置 API 来源
+            params.setApiSource(ApiSource.OPEN_API.getValue());
+            // 设置新增页面
+            params.setDeployPageList(DeployPages.ADD_PAGE);
+            // 调用新增模板
+            return formOptAddTemplate.add(userInfo, params, handler);
+        } catch (Exception e) {
+            // 记录错误日志
+            log.error("==业务对象数据新增==异常: {}", e.getMessage(), e);
+            // 抛出参数异常
+            throw new ParameterException(e.getMessage());
+        }
+    }
+
+    @Override
+    public Map<String, Object> dataUpdate(CorpUserInfo userInfo, FormDataUpdateRequest request) throws ParameterException {
+        // 如果是未铺开对象
+        if (!ReferFieldApplyUtils.isReferFieldApplyDeploy(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("该对象暂不支持V2接口");
+        }
+        try {
+            // 获取更新 Handler
+            FormOptUpdHandler handler = formOptHandlerFactory.getOptHandler(FormOptAction.UPD.name(), request.getDeployId());
+            // 构造更新参数
+            FormOptUpdParams params = new FormOptUpdParams();
+            // 设置增量更新
+            params.setIncrUpdate(BooleanUtils.isTrue(request.getIncrUpd()));
+            // 设置业务对象ID
+            params.setDeployId(request.getDeployId());
+            // 设置数据ID
+            params.setDataId(request.getDataId());
+            // 设置提交审批
+            params.setNeedSubmit(true);
+            // 设置主表单数据
+            params.setData(request.getData());
+            // 设置子表单数据
+            params.setRelationDatas(request.getRelationDatas());
+            // 设置 API 来源
+            params.setApiSource(ApiSource.OPEN_API.getValue());
+            // 调用更新模板
+            return formOptUpdTemplate.upd(userInfo, params, handler);
+        } catch (Exception e) {
+            // 记录错误日志
+            log.error("==业务对象数据更新==异常: {}", e.getMessage(), e);
+            // 抛出参数异常
+            throw new ParameterException(e.getMessage());
+        }
+    }
+}
+```
+
+---
+
+## 9. FormDataMcpService 设计（更新版）
+
+Service 层简化为参数校验 + HandlerFactory 调用：
+
+```java
+package com.raycloud.yc.eco.ding.mcp.form.data.service.impl;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.common.service.AbsMcpService;
+import com.raycloud.yc.eco.ding.mcp.form.data.handler.FormDataHandler;
+import com.raycloud.yc.eco.ding.mcp.form.data.handler.FormDataHandlerFactory;
+import com.raycloud.yc.eco.ding.mcp.form.data.request.*;
+import com.raycloud.yc.eco.ding.mcp.form.data.service.FormDataMcpService;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+/**
+ * 表单数据 MCP 服务实现
+ * 将 MCP 请求参数校验后调用 FormDataHandler
+ *
+ * 设计思路：
+ * - 继承 AbsMcpService 复用公共方法
+ * - 参数校验：deployId/dataId/data 必填
+ * - 身份传递：corpId/userId 直接传给 Handler
+ * - Handler 调用：通过 FormDataHandlerFactory 获取对应 Handler
+ */
+@Slf4j
+@Service("FormDataMcpService")
+public class FormDataMcpServiceImpl extends AbsMcpService implements FormDataMcpService {
+
+    @Autowired
+    private FormDataHandlerFactory formDataHandlerFactory;
+
+    /**
+     * 查询业务对象数据列表（分页）
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  列表查询参数，deployId 必填
+     * @return 分页数据结果，包含 total/page/pageSize/list
+     * @throws ParameterException deployId 缺失或不支持时抛出
+     */
+    @Override
+    public Result<Map<String, Object>> dataList(CorpUserInfo userInfo, FormDataListRequest request) throws ParameterException {
+        // deployId 必填校验
+        if (StringUtils.isBlank(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // 获取对应的 Handler
+        FormDataHandler handler = formDataHandlerFactory.getHandler(request.getDeployId());
+        // 调用 Handler 获取数据列表
+        return handler.dataList(userInfo, request);
+    }
+
+    /**
+     * 查询业务对象数据详情
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  详情查询参数，deployId 和 dataId 必填
+     * @return 数据详情，字段名与字段值的 Map，不存在时返回 null
+     * @throws ParameterException deployId/dataId 缺失或不支持时抛出
+     */
+    @Override
+    public Map<String, Object> dataDtl(CorpUserInfo userInfo, FormDataDtlRequest request) throws ParameterException {
+        // deployId 必填校验
+        if (StringUtils.isBlank(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // dataId 必填校验
+        if (null == request.getDataId()) {
+            // 抛出参数异常
+            throw new ParameterException("dataId 不能为空");
+        }
+        // 获取对应的 Handler
+        FormDataHandler handler = formDataHandlerFactory.getHandler(request.getDeployId());
+        // 调用 Handler 获取数据详情
+        return handler.dataDtl(userInfo, request);
+    }
+
+    /**
+     * 新增业务对象数据
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  新增参数，deployId 和 data 必填
+     * @return 新增结果，包含 id 字段
+     * @throws ParameterException deployId/data 缺失或不支持时抛出
+     */
+    @Override
+    public Map<String, Object> dataInsert(CorpUserInfo userInfo, FormDataInsertRequest request) throws ParameterException {
+        // deployId 必填校验
+        if (StringUtils.isBlank(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // data 必填校验
+        if (null == request.getData()) {
+            // 抛出参数异常
+            throw new ParameterException("data 不能为空");
+        }
+        // 获取对应的 Handler
+        FormDataHandler handler = formDataHandlerFactory.getHandler(request.getDeployId());
+        // 调用 Handler 新增数据
+        return handler.dataInsert(userInfo, request);
+    }
+
+    /**
+     * 更新业务对象数据
+     *
+     * @param userInfo 企业用户信息，由拦截器从 Header 注入，必填
+     * @param request  更新参数，deployId/dataId/data 必填
+     * @return 更新结果，包含 id 字段
+     * @throws ParameterException deployId/dataId/data 缺失或不支持时抛出
+     */
+    @Override
+    public Map<String, Object> dataUpdate(CorpUserInfo userInfo, FormDataUpdateRequest request) throws ParameterException {
+        // deployId 必填校验
+        if (StringUtils.isBlank(request.getDeployId())) {
+            // 抛出参数异常
+            throw new ParameterException("deployId 不能为空");
+        }
+        // dataId 必填校验
+        if (null == request.getDataId()) {
+            // 抛出参数异常
+            throw new ParameterException("dataId 不能为空");
+        }
+        // data 必填校验
+        if (null == request.getData()) {
+            // 抛出参数异常
+            throw new ParameterException("data 不能为空");
+        }
+        // 获取对应的 Handler
+        FormDataHandler handler = formDataHandlerFactory.getHandler(request.getDeployId());
+        // 调用 Handler 更新数据
+        return handler.dataUpdate(userInfo, request);
+    }
+}
+```
+
+---
+
+## 10. 编码风格规范
+
+本项目遵循 DingCRM 工作空间的编码风格规范，参照已实现的 `FormEngineController` 和 `FormEngineMcpServiceImpl`，关键要点：
+
+### 8.1 注释风格
+
+| 类别 | 规范 | 示例 |
+|------|------|------|
+| 类注释 | 概述 + 设计思路 + 接口列表 | 见 Controller 类注释 |
+| 方法注释 | 完整 JavaDoc，所有参数有说明，返回值列举可能情况，异常说明 | 见 Service 方法注释 |
+| 行内注释 | **方法内每一行代码都必须有注释**，意图而非实现，紧邻代码无空行 | `// 从身份上下文注入企业ID` |
+
+### 8.2 注解使用规范
+
+| 类别 | 规范 |
+|------|------|
+| 类注解顺序 | `@Slf4j` → `@Service("BeanName")` → 类注释 |
+| Service注解 | 显式指定 BeanName，如 `@Service("FormDataMcpService")` |
+| DTO注解组合 | `@Getter + @Setter + @ApiModel`，不用 `@Data`（便于特殊 getter 逻辑覆盖） |
+| Controller注解 | `@RestController` + `@RequestMapping`，方法用 `@PostMapping` |
+
+### 8.3 本项目特有规范
+
+| 类别 | 规范 | 原因 |
+|------|------|------|
+| Controller 方法 | 每个方法必须有完整 JavaDoc | MCP 服务依赖文档理解接口语义 |
+| 参数填充 | 行内注释标注每个 set 的意图 | `oapiRequest.setCorpId(userInfo.getCorpId())` → `// 从身份上下文注入企业ID` |
+| 方法内代码 | **每一行代码都必须有行内注释** | 即使简单赋值也需要注释说明意图 |
+| 空值判断 | 使用 `null == variable` 风格 | `if (null == request.getDataId())` |
+
+---
+
+## 11. pom.xml 依赖说明
+
+dingcrm-mcpapi 已有的依赖已支持 DefaultFormDataHandler 所需服务：
+- `ding-calculate-engine (sdk, sdk-starter)` 提供 FormOptHandlerFactory、FormOptAddTemplate、FormOptUpdTemplate
+- `appcom-deploy-complex` 提供 BusinessDeployProcessor、LayoutFieldProcessor
+- `dingcrm-search-elasticsearch-boot-starter` 提供 SearchEngineService
+- `appcom-form-engine-biz` 提供 FormDataFillProcessor、RelationSearchProcessor
+
+**说明**：DefaultFormDataHandler 直接使用 CorpUserInfo 参数，不再依赖 CommonProcessService。CorpUserInfo 由拦截器从 Header 注入，包含完整的用户身份信息。

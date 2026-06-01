@@ -1,0 +1,84 @@
+{
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "sk-zoirvBnQZ7KieUdjEFUgEwlI3Ys2QKWJw7jWjUmjbayc6Ojp",
+    "ANTHROPIC_BASE_URL": "http://newapi.raycloud.cn",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5.1",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-5",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  },
+  "model": "sonnet[1m]",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "code-review-graph update --skip-flows",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "code-review-graph status",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "context7@claude-plugins-official": true,
+    "superpowers-chrome@superpowers-marketplace": true,
+    "superpowers-developing-for-claude-code@superpowers-marketplace": true,
+    "superpowers-lab@superpowers-marketplace": true,
+    "superpowers@superpowers-marketplace": true,
+    "claude-mem@thedotmack": true,
+    "mcp-server-dev@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
+    },
+    "thedotmack": {
+      "source": {
+        "source": "github",
+        "repo": "thedotmack/claude-mem"
+      }
+    }
+  },
+  "mcpServers": {
+    "crm-mcp-dev": {
+      "url": "http://crm-mcp-dev.superboss.cc/mcp",
+      "description": "有成CRM测试环境MCP工具",
+      "capabilities": [
+        "tools"
+      ],
+      "type": "http"
+    },
+    "crm-mcp": {
+      "url": "http://crm-mcp.superboss.cc/mcp",
+      "description": "有成CRM-MCP工具",
+      "capabilities": [
+        "tools"
+      ],
+      "type": "http"
+    },
+    "crm-mcp-local": {
+      "command": "java -Dspring.profiles.active\u003dlocal -jar /Users/guanhuijun/ideaProjects/ding-ai-platform/ding-mcp-server/server-start/target/ding-mcp-server.jar",
+      "type": "stdio",
+      "description": "有成CRM MCP工具（本地stdio模式）"
+    }
+  },
+  "disabledMcpServers": []
+}

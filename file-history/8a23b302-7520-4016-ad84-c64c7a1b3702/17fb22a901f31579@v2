@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+重计算企业数据修复脚本
+调用接口: POST /data/repair/cal/field/brush/upd/config/build/task/corps
+数据来源: 重计算企业.xlsx
+"""
+
+import json
+import time
+import openpyxl
+import requests
+from collections import defaultdict
+
+# ======================== 配置区 ========================
+# 接口基础地址，根据环境修改
+BASE_URL = "http://localhost:8070"
+# 请求路径
+API_PATH = "/data/repair/cal/field/brush/upd/config/build/task/corps"
+# Excel 文件路径
+EXCEL_PATH = "/Users/guanhuijun/Desktop/重计算企业.xlsx"
+# 请求间隔（秒），防止请求过快
+REQUEST_INTERVAL = 0.5
+# Cookie / 认证信息，登录后填入
+HEADERS = {
+    "Content-Type": "application/json",
+    "Cookie": ""  # TODO: 填入登录后的Cookie
+}
+# ========================================================
+
+
+def read_excel():
+    """读取Excel数据，按 (corp_id, deploy_id) 分组"""
+    wb = openpyxl.load_workbook(EXCEL_PATH)
+    ws = wb["Sheet1"]
+
+    groups = defaultdict(set)
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        corp_id, deploy_id, field_name = row[0], row[1], row[2]
+        if corp_id and deploy_id and field_name:
+            groups[(corp_id, deploy_id)].add(field_name)
+
+    return groups
+
+
+def call_api(corp_id, deploy_id, field_names):
+    """调用重计算接口"""
+    payload = {
+        "corpId": corp_id,
+        "deployId": deploy_id,
+        "changeFieldNames": sorted(field_names)
+    }
+    url = BASE_URL + API_PATH
+    resp = requests.post(url, json=payload, headers=HEADERS, timeout=30)
+    return resp
+
+
+def main():
+    groups = read_excel()
+    total = len(groups)
+    success = 0
+    fail = 0
+    errors = []
+
+    print(f"共需调用 {total} 次")
+    print(f"接口: POST {BASE_URL}{API_PATH}")
+    print("=" * 60)
+
+    for idx, ((corp_id, deploy_id), field_names) in enumerate(sorted(groups.items()), 1):
+        fields = sorted(field_names)
+        print(f"[{idx}/{total}] corpId={corp_id}, deployId={deploy_id}")
+        print(f"  fields={fields}")
+
+        try:
+            resp = call_api(corp_id, deploy_id, fields)
+            if resp.status_code == 200:
+                resp_json = resp.json()
+                if resp_json.get("success", False) or resp_json.get("code") == 200:
+                    success += 1
+                    print(f"  -> 成功")
+                else:
+                    fail += 1
+                    msg = resp_json.get("message", resp_json.get("msg", str(resp_json)))
+                    errors.append((idx, corp_id, deploy_id, msg))
+                    print(f"  -> 业务失败: {msg}")
+            else:
+                fail += 1
+                errors.append((idx, corp_id, deploy_id, f"HTTP {resp.status_code}"))
+                print(f"  -> HTTP错误: {resp.status_code}")
+        except Exception as e:
+            fail += 1
+            errors.append((idx, corp_id, deploy_id, str(e)))
+            print(f"  -> 异常: {e}")
+
+        if idx < total:
+            time.sleep(REQUEST_INTERVAL)
+
+    print("=" * 60)
+    print(f"执行完毕: 成功 {success}, 失败 {fail}, 总计 {total}")
+    if errors:
+        print("\n失败明细:")
+        for idx, corp_id, deploy_id, msg in errors:
+            print(f"  [{idx}] corpId={corp_id}, deployId={deploy_id}, 原因={msg}")
+
+
+if __name__ == "__main__":
+    main()

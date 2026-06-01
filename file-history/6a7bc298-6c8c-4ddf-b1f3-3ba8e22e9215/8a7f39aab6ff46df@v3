@@ -1,0 +1,40 @@
+package com.raycloud.yc.eco.ding.mcp.server.tool.base;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.ApiContext;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.ApiHandlerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+
+/**
+ * MCP Tool 抽象基类
+ * 封装公共逻辑：Handler 工厂注入、身份上下文构建
+ * <p>
+ * 设计思路：
+ * - 抽象基类：统一处理 Handler 工厂注入和身份上下文构建
+ * - 子类继承：复用公共方法，减少重复代码
+ * - 身份参数：apiKey、corpId、userId 由拦截器决定认证方式
+ * - 日志处理：traceId 在 Handler 层生成，Tool 层不处理日志
+ */
+public abstract class AbsTool {
+
+    /**
+     * Handler 工厂，用于获取具体 API Handler
+     */
+    @Autowired
+    protected ApiHandlerFactory handlerFactory;
+
+    /**
+     * 构建身份上下文
+     * 传递身份参数和工具名称，traceId 由 Handler 层生成
+     *
+     * @param toolName 工具名称
+     * @param apiKey   API Key
+     * @param corpId   企业 ID
+     * @param userId   用户 ID
+     * @return API 上下文
+     */
+    protected ApiContext buildApiContext(String toolName,
+                                          String apiKey, String corpId, String userId) {
+        // 单行 Builder（4 字段，traceId 由 Handler 层设置）
+        return ApiContext.builder().apiKey(apiKey).corpId(corpId).userId(userId).toolName(toolName).build();
+    }
+}

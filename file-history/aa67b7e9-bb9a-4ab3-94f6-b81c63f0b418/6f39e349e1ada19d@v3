@@ -1,0 +1,59 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+import com.google.common.collect.Lists;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.DateModuleData;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 合同订单统计VO
+ *
+ * @author jia ting shuai
+ * @email xunmu.jts@raycloud.com
+ * @date: 2020/7/22
+ */
+@Setter
+@Getter
+@ApiModel("合同订单统计")
+public class SaleOrderStatisticsVO extends HomeStatisticsVO {
+
+    @ApiModelProperty(value = "新增合同订单数")
+    private Integer addSaleOrderCount = 0;
+
+    @ApiModelProperty(value = "新增合同订单金额")
+    private BigDecimal addSaleOrderAmount = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "已回款金额")
+    private BigDecimal realPaymentAmount = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "未回款金额")
+    private BigDecimal notPaymentAmount = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "合同订单数环比")
+    private BigDecimal saleOrderCountMom = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "合同订单数同比")
+    private BigDecimal saleOrderCountYoy = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "合同订单金额环比")
+    private BigDecimal saleOrderAmountMom = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "合同订单金额同比")
+    private BigDecimal saleOrderAmountYoy = BigDecimal.ZERO;
+
+    @ApiModelProperty(value = "新增合同订单数-按日期分组")
+    private List<DateModuleData> addSaleOrderCountList = Lists.newArrayList();
+
+    @ApiModelProperty(value = "新增合同订单金额-按日期分组")
+    private List<DateModuleData> addSaleOrderAmountList = Lists.newArrayList();
+
+    @Override
+    public String toString() {
+        return "SaleOrderStatisticsVO{" + "addSaleOrderCount=" + addSaleOrderCount + ", addSaleOrderAmount=" + addSaleOrderAmount + ", realPaymentAmount=" + realPaymentAmount + ", notPaymentAmount=" + notPaymentAmount + ", saleOrderCountMom=" + saleOrderCountMom + ", saleOrderCountYoy=" + saleOrderCountYoy + ", saleOrderAmountMom=" + saleOrderAmountMom + ", saleOrderAmountYoy=" + saleOrderAmountYoy + ", addSaleOrderCountList=" + addSaleOrderCountList + ", addSaleOrderAmountList=" + addSaleOrderAmountList + '}';
+    }
+}

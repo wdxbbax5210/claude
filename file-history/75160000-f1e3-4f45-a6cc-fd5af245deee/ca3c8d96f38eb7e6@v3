@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpAccountingDimension">
+
+    <resultMap id="corpAccountingDimension" type="CorpAccountingDimension">
+        <result property="id" column="id"/>
+        <result property="corpId" column="corp_id"/>
+        <result property="templateId" column="template_id"/>
+        <result property="dimensionName" column="dimension_name"/>
+        <result property="initStatus" column="init_status"/>
+        <result property="receivableInitStatus" column="receivable_init_status"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="permissionType" column="permission_type"/>
+        <result property="permissionUserId" column="permission_user_id"/>
+        <result property="permissionDeptId" column="permission_dept_id"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="created" column="created"/>
+        <result property="changerId" column="changer_id"/>
+        <result property="modified" column="modified"/>
+        <result property="extendJson" column="extend_json"/>
+        <result property="printCount" column="print_count"/>
+        <result property="accountsReceivable" column="accounts_receivable"/>
+    </resultMap>
+
+    <resultMap id="corpAccountingDimensionSO" type="CorpAccountingDimensionSO" extends="corpAccountingDimension">
+        <result property="warehouseName" column="warehouse_name"/>
+    </resultMap>
+
+    <!-- 表名定义 -->
+    <sql id="table_name">corp_accounting_dimension_${tableId}</sql>
+
+    <!-- 全部字段列 -->
+    <sql id="base_col">id,corp_id,template_id,dimension_name,init_status,receivable_init_status,warehouse_id,permission_type,permission_user_id,permission_dept_id,creator_id,created,changer_id,modified,extend_json,print_count,accounts_receivable</sql>
+
+    <!-- 标准查询片段 -->
+    <sql id="base_select">
+        SELECT <include refid="base_col"/>
+        FROM <include refid="table_name"/>
+    </sql>
+
+    <!-- 根据主键查询 -->
+    <select id="querySingleBeanByKey" resultMap="corpAccountingDimension" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE id=#{id} AND corp_id=#{corpId}
+    </select>
+
+    <!-- 根据主键批量查询 -->
+    <select id="querySingleBeanByKeys" resultMap="corpAccountingDimension" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE corp_id=#{corpId} AND id IN
+        <foreach collection="ids" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <!-- 根据主键删除 -->
+    <delete id="deleteSingleBeanByKey" parameterType="hashMap">
+        DELETE FROM <include refid="table_name"/>
+        WHERE id=#{id} AND corp_id=#{corpId}
+    </delete>
+
+    <!-- 根据主键批量删除 -->
+    <delete id="deleteSingleBeanByKeys" parameterType="hashMap">
+        DELETE FROM <include refid="table_name"/>
+        WHERE corp_id=#{corpId} AND id IN
+        <foreach collection="ids" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </delete>
+
+    <!-- 根据企业删除所有记录 -->
+    <delete id="deleteSingleBeanByCorpId" parameterType="hashMap">
+        DELETE FROM <include refid="table_name"/>
+        WHERE corp_id=#{corpId}
+    </delete>
+
+    <!-- 更新片段（直接定义所有字段，不含id和print_count，与原始文件一致） -->
+    <sql id="update_trim">
+        <if test="selective == false or corpId != null">,corp_id=#{corpId}</if>
+        <if test="selective == false or templateId != null">,template_id=#{templateId}</if>
+        <if test="selective == false or dimensionName != null">,dimension_name=#{dimensionName}</if>
+        <if test="selective == false or initStatus != null">,init_status=#{initStatus}</if>
+        <if test="selective == false or receivableInitStatus != null">,receivable_init_status=#{receivableInitStatus}</if>
+        <if test="selective == false or warehouseId != null">,warehouse_id=#{warehouseId}</if>
+        <if test="selective == false or permissionType != null">,permission_type=#{permissionType}</if>
+        <if test="selective == false or permissionUserId != null">,permission_user_id=#{permissionUserId}</if>
+        <if test="selective == false or permissionDeptId != null">,permission_dept_id=#{permissionDeptId}</if>
+        <if test="selective == false or creatorId != null">,creator_id=#{creatorId}</if>
+        <if test="selective == false or created != null">,created=#{created}</if>
+        <if test="selective == false or changerId != null">,changer_id=#{changerId}</if>
+        <if test="selective == false or modified != null">,modified=#{modified}</if>
+        <if test="selective == false or extendJson != null">,extend_json=#{extendJson}</if>
+        <if test="selective == false or accountsReceivable != null">,accounts_receivable=#{accountsReceivable}</if>
+    </sql>
+
+    <!-- 根据主键更新 -->
+    <update id="updateSingleBeanByKey" parameterType="CorpAccountingDimension">
+        UPDATE <include refid="table_name"/>
+        <trim prefix="SET" prefixOverrides=",">
+            <include refid="update_trim"/>
+        </trim>
+        WHERE id=#{id}
+    </update>
+
+    <!-- 插入前置片段（不含print_count，与原始文件一致） -->
+    <sql id="insert_before_trim">
+        <if test="id != null">,id</if>
+        <if test="corpId != null">,corp_id</if>
+        <if test="templateId != null">,template_id</if>
+        <if test="dimensionName != null">,dimension_name</if>
+        <if test="initStatus != null">,init_status</if>
+        <if test="receivableInitStatus != null">,receivable_init_status</if>
+        <if test="warehouseId != null">,warehouse_id</if>
+        <if test="permissionType != null">,permission_type</if>
+        <if test="permissionUserId != null">,permission_user_id</if>
+        <if test="permissionDeptId != null">,permission_dept_id</if>
+        <if test="creatorId != null">,creator_id</if>
+        <if test="created != null">,created</if>
+        <if test="changerId != null">,changer_id</if>
+        <if test="modified != null">,modified</if>
+        <if test="extendJson != null">,extend_json</if>
+        <if test="accountsReceivable != null">,accounts_receivable</if>
+    </sql>
+
+    <!-- 插入后置片段（不含print_count，与原始文件一致） -->
+    <sql id="insert_after_trim">
+        <if test="id != null">,#{id}</if>
+        <if test="corpId != null">,#{corpId}</if>
+        <if test="templateId != null">,#{templateId}</if>
+        <if test="dimensionName != null">,#{dimensionName}</if>
+        <if test="initStatus != null">,#{initStatus}</if>
+        <if test="receivableInitStatus != null">,#{receivableInitStatus}</if>
+        <if test="warehouseId != null">,#{warehouseId}</if>
+        <if test="permissionType != null">,#{permissionType}</if>
+        <if test="permissionUserId != null">,#{permissionUserId}</if>
+        <if test="permissionDeptId != null">,#{permissionDeptId}</if>
+        <if test="creatorId != null">,#{creatorId}</if>
+        <if test="created != null">,#{created}</if>
+        <if test="changerId != null">,#{changerId}</if>
+        <if test="modified != null">,#{modified}</if>
+        <if test="extendJson != null">,#{extendJson}</if>
+        <if test="accountsReceivable != null">,#{accountsReceivable}</if>
+    </sql>
+
+    <!-- 新增记录 -->
+    <insert id="insertSingleBean" parameterType="CorpAccountingDimension" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO <include refid="table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <include refid="insert_before_trim"/>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <include refid="insert_after_trim"/>
+        </trim>
+    </insert>
+
+    <!-- 分页查询（带条件） -->
+    <select id="querySingleBeanListWithPage" parameterType="hashMap" resultMap="corpAccountingDimension">
+        <include refid="base_select"/>
+        <include refid="BusinessDeployCommon.where_system"/>
+        <include refid="BusinessDeployCommon.order"/>
+        <include refid="BusinessDeployCommon.limit"/>
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="querySingleBeanListCount" parameterType="hashMap" resultType="int">
+        SELECT count(1) FROM <include refid="table_name"/>
+        <include refid="BusinessDeployCommon.where_base"/>
+        <include refid="BusinessDeployCommon.limit"/>
+    </select>
+
+    <!-- 列表查询（带条件） -->
+    <select id="querySingleBeanList" parameterType="hashMap" resultMap="corpAccountingDimension">
+        <include refid="base_select"/>
+        <include refid="BusinessDeployCommon.where_base"/>
+        <include refid="BusinessDeployCommon.order_base"/>
+        <include refid="BusinessDeployCommon.limit"/>
+    </select>
+
+</mapper>

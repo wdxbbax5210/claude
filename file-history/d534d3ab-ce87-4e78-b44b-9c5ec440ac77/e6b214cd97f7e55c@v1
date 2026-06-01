@@ -1,0 +1,73 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.params;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base.OrderField;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base.SelectConditionGroup;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * 数据列表查询参数类（Tool 层）
+ * 用于 MCP Tool 方法的参数封装，供 AI Agent 调用
+ *
+ * 设计思路：
+ * - JSON 注解：@JsonProperty + @JsonPropertyDescription 供 AI 理解参数含义
+ * - 必填标识：required=true 标记必填字段
+ * - 结构化参数：conditions/orderFields 使用实际类型而非 String
+ * - Tool 层与 Handler 层分离：Params 转 Req
+ *
+ * JSON 示例：
+ * {"deployId":"customer","templateId":"template001","page":1,"pageSize":20}
+ */
+@Getter
+@Setter
+@Schema(description = "数据列表查询参数类（Tool 层）")
+public class FormDataListParams implements Serializable {
+
+    // 序列化版本号
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    // 业务对象ID（必填）
+    @JsonProperty(required = true)
+    @JsonPropertyDescription("业务对象ID，如 customer、order、线索等")
+    @Schema(description = "业务对象ID", example = "customer", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String deployId;
+
+    // 模板ID（可选）
+    @JsonPropertyDescription("模板ID，可选，筛选指定模板的数据")
+    @Schema(description = "模板ID", example = "template001")
+    private String templateId;
+
+    // 筛选条件列表
+    @JsonPropertyDescription("筛选条件列表，多个条件组之间为AND关系")
+    @Schema(description = "筛选条件列表")
+    private List<SelectConditionGroup> conditions;
+
+    // 排序字段列表
+    @JsonPropertyDescription("排序字段列表")
+    @Schema(description = "排序字段列表")
+    private List<OrderField> orderFields;
+
+    // 页码
+    @JsonPropertyDescription("页码，默认1")
+    @Schema(description = "页码", example = "1")
+    private Integer page;
+
+    // 每页条数
+    @JsonPropertyDescription("每页条数，默认20")
+    @Schema(description = "每页条数", example = "20")
+    private Integer pageSize;
+
+    // 是否格式化
+    @JsonPropertyDescription("是否格式化数据，true返回显示值而非原始值")
+    @Schema(description = "是否格式化数据", example = "false")
+    private Boolean formated;
+}

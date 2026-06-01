@@ -1,0 +1,236 @@
+package com.raycloud.yc.eco.ding.mcp.server.http;
+
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiReq;
+import com.raycloud.yc.eco.ding.mcp.server.http.model.ApiRsp;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+import java.time.Duration;
+import java.util.Map;
+
+/**
+ * HTTP请求工具类
+ * <p>
+ * 封装WebClient常用请求方法，支持GET/POST/PUT/DELETE等HTTP方法
+ * 提供同步和异步两种调用方式，支持泛型请求和响应对象
+ * WebClient内部使用Jackson自动处理JSON序列化/反序列化
+ * </p>
+ */
+@Component
+public class HttpUtils {
+
+    private static final Logger logger = LoggerFactory.getLogger(HttpUtils.class);
+
+    // 默认超时时间（秒）
+    private static final int DEFAULT_TIMEOUT_SECONDS = 30;
+
+    // 默认连接超时时间（毫秒）
+    private static final int DEFAULT_CONNECT_TIMEOUT_MS = 5000;
+
+    private final WebClient webClient;
+
+    /**
+     * 构造函数，注入WebClient实例
+     *
+     * @param webClient WebClient实例
+     */
+    public HttpUtils(WebClient webClient) {
+        this.webClient = webClient;
+    }
+
+    /**
+     * GET请求（同步，泛型响应）
+     * <p>
+     * 使用默认超时时间30秒，不带自定义请求头
+     * </p>
+     *
+     * @param url      请求URL
+     * @param rspClass 响应类型Class
+     * @param <R>    响应类型，继承BaseRsp
+     * @return 响应对象
+     * @throws WebClientResponseException 当HTTP响应状态码为4xx或5xx时抛出
+     */
+    public <R extends ApiRsp> R get(String url, Class<R> rspClass) {
+        // 调用带参数的方法
+        return get(url, null, Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS), rspClass);
+    }
+
+    /**
+     * GET请求（同步，带请求头和超时时间，泛型响应）
+     * <p>
+     * 支持自定义请求头和超时时间，阻塞等待响应结果
+     * </p>
+     *
+     * @param url      请求URL
+     * @param headers  请求头Map，可为null
+     * @param timeout  超时时间
+     * @param rspClass 响应类型Class
+     * @param <R>    响应类型，继承BaseRsp
+     * @return 响应对象
+     * @throws WebClientResponseException 当HTTP响应状态码为4xx或5xx时抛出
+     */
+    public <R extends ApiRsp> R get(String url, Map<String, String> headers, Duration timeout, Class<R> rspClass) {
+        // 记录请求日志
+        logger.info("==HttpUtils==GET请求==url=={}", url);
+        // 1. 构建请求
+        WebClient.RequestHeadersSpec<?> request = webClient.get().uri(url);
+        // 2. 添加自定义请求头
+        // 异常判断
+        if (headers != null && !headers.isEmpty()) {
+            // 遍历添加
+            headers.forEach(request::header);
+        }
+        // 3. 发起请求并阻塞等待结果
+        R response = request.retrieve().bodyToMono(rspClass).timeout(timeout).block();
+        // 记录响应日志
+        logger.info("==HttpUtils==GET响应==url=={}==success=={}", url, response != null ? response.getSuccess() : null);
+        // 返回响应结果
+        return response;
+    }
+
+    /**
+     * POST请求（同步，泛型请求和响应）
+     * <p>
+     * 使用默认超时时间30秒，不带自定义请求头
+     * </p>
+     *
+     * @param url      请求URL
+     * @param req      请求对象，继承BaseReq
+     * @param rspClass 响应类型Class
+     * @param <Q>    请求类型，继承BaseReq
+     * @param <R>    响应类型，继承BaseRsp
+     * @return 响应对象
+     * @throws WebClientResponseException 当HTTP响应状态码为4xx或5xx时抛出
+     */
+    public <Q extends ApiReq, R extends ApiRsp> R post(String url, Q req, Class<R> rspClass) {
+        // 调用带参数的方法
+        return post(url, req, null, Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS), rspClass);
+    }
+
+    /**
+     * POST请求（同步，带请求头和超时时间，泛型请求和响应）
+     * <p>
+     * 支持自定义请求头和超时时间，阻塞等待响应结果
+     * WebClient自动序列化请求对象为JSON
+     * </p>
+     *
+     * @param url      请求URL
+     * @param req      请求对象，继承BaseReq
+     * @param headers  请求头Map，可为null
+     * @param timeout  超时时间
+     * @param rspClass 响应类型Class
+     * @param <Q>    请求类型，继承BaseReq
+     * @param <R>    响应类型，继承BaseRsp
+     * @return 响应对象
+     * @throws WebClientResponseException 当HTTP响应状态码为4xx或5xx时抛出
+     */
+    public <Q extends ApiReq, R extends ApiRsp> R post(String url, Q req, Map<String, String> headers, Duration timeout, Class<R> rspClass) {
+        // 记录请求日志
+        logger.info("==HttpUtils==POST请求==url=={}==reqClass=={}", url, req != null ? req.getClass().getSimpleName() : null);
+        // 1. 构建请求（WebClient自动序列化req对象）
+        WebClient.RequestHeadersSpec<?> request = webClient.post().uri(url).bodyValue(req != null ? req : "");
+        // 2. 添加自定义请求头
+        // 异常判断
+        if (headers != null && !headers.isEmpty()) {
+            // 遍历添加
+            headers.forEach(request::header);
+        }
+        // 3. 发起请求并阻塞等待结果
+        R response = request.retrieve().bodyToMono(rspClass).timeout(timeout).block();
+        // 记录响应日志
+        logger.info("==HttpUtils==POST响应==url=={}==success=={}", url, response != null ? response.getSuccess() : null);
+        // 返回响应结果
+        return response;
+    }
+
+    /**
+     * PUT请求（同步，泛型请求和响应）
+     *
+     * @param url      请求URL
+     * @param req      请求对象，继承BaseReq
+     * @param rspClass 响应类型Class
+     * @param <Q>    请求类型，继承BaseReq
+     * @param <R>    响应类型，继承BaseRsp
+     * @return 响应对象
+     */
+    public <Q extends ApiReq, R extends ApiRsp> R put(String url, Q req, Class<R> rspClass) {
+        // 调用带参数的方法
+        return put(url, req, null, Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS), rspClass);
+    }
+
+    /**
+     * PUT请求（同步，带请求头和超时时间，泛型请求和响应）
+     *
+     * @param url      请求URL
+     * @param req      请求对象，继承BaseReq
+     * @param headers  请求头Map，可为null
+     * @param timeout  超时时间
+     * @param rspClass 响应类型Class
+     * @param <Q>    请求类型，继承BaseReq
+     * @param <R>    响应类型，继承BaseRsp
+     * @return 响应对象
+     */
+    public <Q extends ApiReq, R extends ApiRsp> R put(String url, Q req, Map<String, String> headers, Duration timeout, Class<R> rspClass) {
+        // 记录请求日志
+        logger.info("==HttpUtils==PUT请求==url=={}", url);
+        // 1. 构建请求
+        WebClient.RequestHeadersSpec<?> request = webClient.put().uri(url).bodyValue(req != null ? req : "");
+        // 2. 添加自定义请求头
+        // 异常判断
+        if (headers != null && !headers.isEmpty()) {
+            // 遍历添加
+            headers.forEach(request::header);
+        }
+        // 3. 发起请求并阻塞等待结果
+        R response = request.retrieve().bodyToMono(rspClass).timeout(timeout).block();
+        // 记录响应日志
+        logger.info("==HttpUtils==PUT响应==url=={}==success=={}", url, response != null ? response.getSuccess() : null);
+        // 返回响应结果
+        return response;
+    }
+
+    /**
+     * DELETE请求（同步，泛型响应）
+     *
+     * @param url      请求URL
+     * @param rspClass 响应类型Class
+     * @param <R>    响应类型，继承BaseRsp
+     * @return 响应对象
+     */
+    public <R extends ApiRsp> R delete(String url, Class<R> rspClass) {
+        // 调用带参数的方法
+        return delete(url, null, Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS), rspClass);
+    }
+
+    /**
+     * DELETE请求（同步，带请求头和超时时间，泛型响应）
+     *
+     * @param url      请求URL
+     * @param headers  请求头Map，可为null
+     * @param timeout  超时时间
+     * @param rspClass 响应类型Class
+     * @param <R>    响应类型，继承BaseRsp
+     * @return 响应对象
+     */
+    public <R extends ApiRsp> R delete(String url, Map<String, String> headers, Duration timeout, Class<R> rspClass) {
+        // 记录请求日志
+        logger.info("==HttpUtils==DELETE请求==url=={}", url);
+        // 1. 构建请求
+        WebClient.RequestHeadersSpec<?> request = webClient.delete().uri(url);
+        // 2. 添加自定义请求头
+        // 异常判断
+        if (headers != null && !headers.isEmpty()) {
+            // 遍历添加
+            headers.forEach(request::header);
+        }
+        // 3. 发起请求并阻塞等待结果
+        R response = request.retrieve().bodyToMono(rspClass).timeout(timeout).block();
+        // 记录响应日志
+        logger.info("==HttpUtils==DELETE响应==url=={}", url);
+        // 返回响应结果
+        return response;
+    }
+}

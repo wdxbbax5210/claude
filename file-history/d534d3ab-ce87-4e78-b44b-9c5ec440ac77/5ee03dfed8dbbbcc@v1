@@ -1,0 +1,111 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+/**
+ * 排序字段类
+ * 用于定义查询结果的排序方式
+ *
+ * 设计思路：
+ * - 字段定位：deployId + fieldName 确定排序字段
+ * - 排序方向：order 定义升序或降序
+ * - 多构造函数：支持不同场景的便捷创建
+ * - 数据类型：dataType 用于特殊类型排序处理
+ *
+ * JSON 示例：
+ * {"deployId":"customer","fieldName":"createTime","dataType":"DATETIME","order":"DESC"}
+ */
+@Getter
+@Setter
+@Schema(description = "排序字段类")
+public class OrderField implements Serializable {
+
+    // 序列化版本号
+    @Schema(description = "序列化ID", hidden = true)
+    @Serial
+    private static final long serialVersionUID = 5907686226047745734L;
+
+    // 表单对象别名
+    @Schema(description = "表单对象别名，用于解决名称过长问题", example = "cust")
+    private String alias;
+
+    // 字段类型编码
+    @Schema(description = "字段类型编码", example = "1")
+    private Integer fieldType;
+
+    // 业务对象ID
+    @Schema(description = "表单对象ID", example = "customer")
+    private String deployId;
+
+    // 字段名称
+    @Schema(description = "字段名称", example = "createTime")
+    private String fieldName;
+
+    // 数据类型
+    @Schema(description = "数据类型，用于特殊排序处理", example = "DATETIME")
+    private DataType dataType;
+
+    // 排序方向
+    @Schema(description = "排序方向，ASC升序/DESC降序", example = "DESC")
+    private SortDirection order;
+
+    /**
+     * 默认构造函数
+     */
+    public OrderField() {
+        // 无参数构造
+    }
+
+    /**
+     * 简单构造函数（仅字段名和排序方向）
+     *
+     * @param fieldName 字段名称
+     * @param order     排序方向
+     */
+    public OrderField(String fieldName, SortDirection order) {
+        // 设置字段名
+        this.fieldName = fieldName;
+        // 设置排序方向
+        this.order = order;
+    }
+
+    /**
+     * 带数据类型的构造函数
+     *
+     * @param fieldName 字段名称
+     * @param dataType  数据类型
+     * @param order     排序方向
+     */
+    public OrderField(String fieldName, DataType dataType, SortDirection order) {
+        // 设置字段名
+        this.fieldName = fieldName;
+        // 设置数据类型
+        this.dataType = dataType;
+        // 设置排序方向
+        this.order = order;
+    }
+
+    /**
+     * 完整构造函数
+     *
+     * @param deployId  业务对象ID
+     * @param fieldName 字段名称
+     * @param dataType  数据类型
+     * @param order     排序方向
+     */
+    public OrderField(String deployId, String fieldName, DataType dataType, SortDirection order) {
+        // 设置业务对象ID
+        this.deployId = deployId;
+        // 设置字段名
+        this.fieldName = fieldName;
+        // 设置数据类型
+        this.dataType = dataType;
+        // 设置排序方向
+        this.order = order;
+    }
+}

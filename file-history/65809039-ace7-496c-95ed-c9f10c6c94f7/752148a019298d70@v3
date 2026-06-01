@@ -1,0 +1,137 @@
+package com.raycloud.yc.eco.ding.mcp.server.tool.form;
+
+import com.raycloud.yc.eco.ding.mcp.server.api.enums.FormApiType;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.AbsApiHandler;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.ApiContext;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.base.ApiHandlerFactory;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.engine.model.req.FieldListReq;
+import com.raycloud.yc.eco.ding.mcp.server.api.handler.form.engine.model.rsp.FieldListRsp;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springaicommunity.mcp.annotation.McpTool;
+import org.springaicommunity.mcp.annotation.McpToolParam;
+import org.springaicommunity.mcp.context.McpSyncRequestContext;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+/**
+ * 表单字段 MCP 工具
+ * 提供表单引擎字段查询能力，包括简单字段、完整字段、新增/编辑/详情界面字段列表
+ * <p>
+ * 设计思路：
+ * - Tool 层只做参数组装和结果格式化
+ * - 通过 HandlerFactory 获取 Handler，不直接依赖具体实现
+ * - 身份参数：corpId、userId 作为必填参数
+ * - McpSyncRequestContext 支持进度通知、日志记录等高级功能
+ */
+@Service
+@Tag(name = "表单字段工具", description = "查询 CRM 业务对象的字段配置信息")
+public class FormFieldTool {
+
+    @Autowired
+    private ApiHandlerFactory handlerFactory;
+
+    @McpTool(name = "form.simple_field_list", description = "查询业务对象的简单字段列表（不校验权限），返回字段基础信息。适用于快速了解业务对象有哪些字段。")
+    public String simpleFieldList(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "企业 ID") String corpId,
+            @McpToolParam(description = "用户 ID") String userId,
+            @McpToolParam(description = "业务对象 ID，如 customer（客户）、opportunity（商机）") String deployId,
+            @McpToolParam(description = "模板 ID，可选，用于筛选指定模板的字段", required = false) String templateId) {
+        // 记录日志
+        context.info("查询简单字段列表: corpId={}, userId={}, deployId={}", corpId, userId, deployId);
+        // 获取 Handler
+        AbsApiHandler<ApiContext, FieldListReq, FieldListRsp> handler = handlerFactory.getHandler(FormApiType.SIMPLE_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq req = new FieldListReq(deployId, templateId);
+        // 构建上下文
+        ApiContext apiContext = ApiContext.builder().corpId(corpId).userId(userId).build();
+        // 执行 API 调用
+        FieldListRsp rsp = handler.doExecute(apiContext, req);
+        // 返回格式化结果
+        return handler.formatResponse(rsp);
+    }
+
+    @McpTool(name = "form.field_list", description = "查询业务对象的完整字段列表，包含字段校验规则、默认值、联动规则等完整配置信息。")
+    public String fieldList(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "企业 ID") String corpId,
+            @McpToolParam(description = "用户 ID") String userId,
+            @McpToolParam(description = "业务对象 ID") String deployId,
+            @McpToolParam(description = "模板 ID，可选", required = false) String templateId) {
+        // 记录日志
+        context.info("查询完整字段列表: corpId={}, userId={}, deployId={}", corpId, userId, deployId);
+        // 获取 Handler
+        AbsApiHandler<ApiContext, FieldListReq, FieldListRsp> handler = handlerFactory.getHandler(FormApiType.FIELD_LIST);
+        // 构建请求参数
+        FieldListReq req = new FieldListReq(deployId, templateId);
+        // 构建上下文
+        ApiContext apiContext = ApiContext.builder().corpId(corpId).userId(userId).build();
+        // 执行 API 调用
+        FieldListRsp rsp = handler.doExecute(apiContext, req);
+        // 返回格式化结果
+        return handler.formatResponse(rsp);
+    }
+
+    @McpTool(name = "form.add_field_list", description = "查询业务对象的新增界面字段列表，返回新增表单需要填写的字段及其配置。")
+    public String addFieldList(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "企业 ID") String corpId,
+            @McpToolParam(description = "用户 ID") String userId,
+            @McpToolParam(description = "业务对象 ID") String deployId,
+            @McpToolParam(description = "模板 ID，可选", required = false) String templateId) {
+        // 记录日志
+        context.info("查询新增字段列表: corpId={}, userId={}, deployId={}", corpId, userId, deployId);
+        // 获取 Handler
+        AbsApiHandler<ApiContext, FieldListReq, FieldListRsp> handler = handlerFactory.getHandler(FormApiType.ADD_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq req = new FieldListReq(deployId, templateId);
+        // 构建上下文
+        ApiContext apiContext = ApiContext.builder().corpId(corpId).userId(userId).build();
+        // 执行 API 调用
+        FieldListRsp rsp = handler.doExecute(apiContext, req);
+        // 返回格式化结果
+        return handler.formatResponse(rsp);
+    }
+
+    @McpTool(name = "form.upd_field_list", description = "查询业务对象的编辑界面字段列表，返回编辑表单可以修改的字段及其配置。")
+    public String updFieldList(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "企业 ID") String corpId,
+            @McpToolParam(description = "用户 ID") String userId,
+            @McpToolParam(description = "业务对象 ID") String deployId,
+            @McpToolParam(description = "模板 ID，可选", required = false) String templateId) {
+        // 记录日志
+        context.info("查询编辑字段列表: corpId={}, userId={}, deployId={}", corpId, userId, deployId);
+        // 获取 Handler
+        AbsApiHandler<ApiContext, FieldListReq, FieldListRsp> handler = handlerFactory.getHandler(FormApiType.UPD_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq req = new FieldListReq(deployId, templateId);
+        // 构建上下文
+        ApiContext apiContext = ApiContext.builder().corpId(corpId).userId(userId).build();
+        // 执行 API 调用
+        FieldListRsp rsp = handler.doExecute(apiContext, req);
+        // 返回格式化结果
+        return handler.formatResponse(rsp);
+    }
+
+    @McpTool(name = "form.detail_field_list", description = "查询业务对象的详情界面字段列表，返回详情页显示的字段及其配置。")
+    public String detailFieldList(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "企业 ID") String corpId,
+            @McpToolParam(description = "用户 ID") String userId,
+            @McpToolParam(description = "业务对象 ID") String deployId,
+            @McpToolParam(description = "模板 ID，可选", required = false) String templateId) {
+        // 记录日志
+        context.info("查询详情字段列表: corpId={}, userId={}, deployId={}", corpId, userId, deployId);
+        // 获取 Handler
+        AbsApiHandler<ApiContext, FieldListReq, FieldListRsp> handler = handlerFactory.getHandler(FormApiType.DETAIL_FIELD_LIST);
+        // 构建请求参数
+        FieldListReq req = new FieldListReq(deployId, templateId);
+        // 构建上下文
+        ApiContext apiContext = ApiContext.builder().corpId(corpId).userId(userId).build();
+        // 执行 API 调用
+        FieldListRsp rsp = handler.doExecute(apiContext, req);
+        // 返回格式化结果
+        return handler.formatResponse(rsp);
+    }
+}

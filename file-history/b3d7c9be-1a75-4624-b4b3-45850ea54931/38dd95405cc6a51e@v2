@@ -1,0 +1,42 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.service;
+
+import com.raycloud.yc.eco.ding.app.visit.sign.pojo.CorpVisitSignRecordSO;
+
+import java.util.List;
+
+/**
+ * 拜访签到记录 Service (PostgreSQL)
+ * @author 管辉俊
+ */
+public interface CorpVisitSignRecordBasicPGService {
+
+    /**
+     * 新增数据
+     */
+    Long addCorpVisitSignRecord(String corpId, CorpVisitSignRecordSO record);
+
+    /**
+     * 批量新增数据
+     */
+    void batchInsertCorpVisitSignRecord(String corpId, List<CorpVisitSignRecordSO> list);
+
+    /**
+     * 根据主键删除
+     */
+    Integer deleteByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量删除
+     */
+    Integer deleteByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据企业删除
+     */
+    Integer deleteByCorp(String corpId);
+
+    /**
+     * 根据主键更新
+     */
+    Integer updateCorpVisitSignRecordByKey(boolean selective, String corpId, CorpVisitSignRecordSO record);
+}

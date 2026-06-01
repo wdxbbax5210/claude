@@ -1,0 +1,299 @@
+# 组织架构 MCP API 设计文档
+
+> 日期: 2026-05-09
+> 模块: dingcrm-mcpapi
+> 包路径: com.raycloud.yc.eco.ding.mcp.org
+
+---
+
+## 1. 概述
+
+为 MCP 服务（SpringBoot 3/JDK 21）提供组织架构 HTTP API 桥接层，使其能够调用 CRM 业务服务（SpringBoot 2/JDK 8）查询人员和部门信息。
+
+**设计思路**：
+- 复用现有 CRM 内部模型，避免新建 VO 造成字段映射开销
+- 薄代理层架构：Controller → Service → OrganizationService
+- 身份注入通过 Header 传递（X-Corp-Id, X-User-Id）
+
+---
+
+## 2. 包结构
+
+```
+com.raycloud.yc.eco.ding.mcp.org
+├── controller/
+│   └── OrgController.java               # 组织架构 MCP API 控制器
+├── service/
+│   ├── OrgMcpService.java               # 组织架构 MCP Service 接口
+│   └── impl/
+│       └── OrgMcpServiceImpl.java       # 实现类
+```
+
+---
+
+## 3. 接口定义
+
+| 接口 | HTTP 路径 | 请求参数 | 返回类型 | 描述 |
+|------|----------|----------|----------|------|
+| 用户列表 | `/api/org/user/list` | OrganizationUserRequest | Result<OrganizationUser> | 查询企业/部门下的用户列表 |
+| 单个用户 | `/api/org/user/detail` | McpUserDetailParams | OrganizationUser | 根据 userId 查询用户详情 |
+| 部门列表 | `/api/org/dept/list` | OrganizationDeptRequest | List<OrganizationDept> | 查询企业下的部门列表 |
+| 单个部门 | `/api/org/dept/detail` | McpDeptDetailParams | OrganizationDept | 根据 deptId 查询部门详情 |
+
+---
+
+## 4. 请求参数
+
+### 4.1 复用现有参数类
+
+| 参数类 | 来源模块 | 用于接口 |
+|--------|----------|----------|
+| OrganizationUserRequest | appcom-organization-data | user/list |
+| OrganizationDeptRequest | appcom-organization-data | dept/list |
+
+**OrganizationUserRequest 字段**：
+- deptId: 部门ID（可选）
+- userName: 用户名称（可选）
+- authorized: 是否授权（可选）
+- needViewData: 是否开启数据权限（可选）
+- staffStatus: 是否在职（可选）
+- enableStatus: 员工有效状态（可选）
+- needSubDept: 是否包含下属部门（默认 false）
+- subDeptIds: 下属部门ID列表（可选）
+- specialHanding: 是否特殊处理（可选）
+
+**OrganizationDeptRequest 字段**：
+- parentId: 父部门ID（可选）
+- needSubDept: 是否包含下属部门（可选）
+
+### 4.2 新建参数类
+
+**McpUserDetailParams**（新建）：
+```java
+public class McpUserDetailParams {
+    private String userId;  // 必填
+}
+```
+
+**McpDeptDetailParams**（新建）：
+```java
+public class McpDeptDetailParams {
+    private String deptId;  // 必填
+}
+```
+
+---
+
+## 5. 返回类型
+
+复用现有 CRM 模型：
+
+| 返回类型 | 来源模块 | 字段说明 |
+|----------|----------|----------|
+| OrganizationUser | appcom-deploy-service | userId, userName, userPicUrl, department, deptIds, departmentName, level, dataId |
+| OrganizationDept | appcom-deploy-service | deptId, deptName, deptParentId, ext_dept_id, users, userCount, managerIds, level, dataId |
+| Result<T> | ding-commons-model | 分页结果包装类 |
+
+---
+
+## 6. Controller 设计
+
+```java
+/**
+ * 组织架构 MCP API 控制器
+ * 提供人员和部门查询接口供 MCP 服务调用
+ *
+ * 设计思路：
+ * - Controller 只做参数接收 → Service 调用 → 结果返回，不做业务逻辑
+ * - 身份注入：通过 @RequestAttribute 从拦截器注入的 CorpUserInfo 获取用户身份
+ * - 业务逻辑：全部在 OrgMcpService 中实现
+ *
+ * 接口列表：
+ * - /api/org/user/list: 用户列表查询
+ * - /api/org/user/detail: 单个用户查询
+ * - /api/org/dept/list: 部门列表查询
+ * - /api/org/dept/detail: 单个部门查询
+ */
+@RestController
+@RequestMapping("/api/org")
+public class OrgController {
+
+    @Autowired
+    private OrgMcpService orgMcpService;
+
+    @PostMapping("/user/list")
+    public ApiResponse<Result<OrganizationUser>> userList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody OrganizationUserRequest params);
+
+    @PostMapping("/user/detail")
+    public ApiResponse<OrganizationUser> userDetail(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody McpUserDetailParams params);
+
+    @PostMapping("/dept/list")
+    public ApiResponse<List<OrganizationDept>> deptList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody OrganizationDeptRequest params);
+
+    @PostMapping("/dept/detail")
+    public ApiResponse<OrganizationDept> deptDetail(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody McpDeptDetailParams params);
+}
+```
+
+---
+
+## 7. Service 设计
+
+```java
+/**
+ * 组织架构 MCP Service 接口
+ * 提供人员和部门查询的核心业务能力供 MCP API Controller 调用
+ *
+ * 设计思路：
+ * - Service 负责调用底层 OrganizationService 并处理返回结果
+ * - 权限处理：使用 RoleViewData.all（全部数据权限），MCP 服务无需关心 CRM 内部权限
+ */
+public interface OrgMcpService {
+
+    /**
+     * 用户列表查询
+     * 复用 OrganizationService.organizationUsers() 方法
+     *
+     * @param userInfo 企业用户信息
+     * @param params   查询参数
+     * @return 分页用户列表
+     */
+    Result<OrganizationUser> userList(CorpUserInfo userInfo, OrganizationUserRequest params);
+
+    /**
+     * 单个用户查询
+     * 根据 userId 从用户列表中过滤或直接查询数据库
+     *
+     * @param userInfo 企业用户信息
+     * @param userId   用户ID
+     * @return 用户详情，不存在时返回 null
+     */
+    OrganizationUser userDetail(CorpUserInfo userInfo, String userId);
+
+    /**
+     * 部门列表查询
+     * 复用 OrganizationService.organizationDepts() 方法
+     *
+     * @param userInfo 企业用户信息
+     * @param params   查询参数
+     * @return 部门列表
+     */
+    List<OrganizationDept> deptList(CorpUserInfo userInfo, OrganizationDeptRequest params);
+
+    /**
+     * 单个部门查询
+     * 根据 deptId 从部门列表中过滤或直接查询数据库
+     *
+     * @param userInfo 企业用户信息
+     * @param deptId   部门ID
+     * @return 部门详情，不存在时返回 null
+     */
+    OrganizationDept deptDetail(CorpUserInfo userInfo, String deptId);
+}
+```
+
+---
+
+## 8. Service 实现
+
+```java
+@Service("OrgMcpService")
+public class OrgMcpServiceImpl implements OrgMcpService {
+
+    @Autowired
+    private OrganizationService organizationService;
+
+    @Override
+    public Result<OrganizationUser> userList(CorpUserInfo userInfo, OrganizationUserRequest params) {
+        // MCP 服务使用全部数据权限
+        RoleViewData viewData = RoleViewData.all;
+        // 调用 OrganizationService 获取用户列表
+        return organizationService.organizationUsers(userInfo, viewData, params);
+    }
+
+    @Override
+    public OrganizationUser userDetail(CorpUserInfo userInfo, String userId) {
+        // 构造查询参数获取用户列表
+        OrganizationUserRequest params = new OrganizationUserRequest();
+        // 调用用户列表查询
+        Result<OrganizationUser> result = userList(userInfo, params);
+        // 从列表中过滤指定用户
+        if (result != null && result.getData() != null) {
+            for (OrganizationUser user : result.getData()) {
+                if (userId.equals(user.getUserId())) {
+                    return user;
+                }
+            }
+        }
+        // 用户不存在时返回 null
+        return null;
+    }
+
+    @Override
+    public List<OrganizationDept> deptList(CorpUserInfo userInfo, OrganizationDeptRequest params) {
+        // MCP 服务使用全部数据权限
+        RoleViewData viewData = RoleViewData.all;
+        // 调用 OrganizationService 获取部门列表
+        return organizationService.organizationDepts(userInfo, viewData, params);
+    }
+
+    @Override
+    public OrganizationDept deptDetail(CorpUserInfo userInfo, String deptId) {
+        // 构造查询参数获取部门列表
+        OrganizationDeptRequest params = new OrganizationDeptRequest();
+        // 调用部门列表查询
+        List<OrganizationDept> deptList = deptList(userInfo, params);
+        // 从列表中过滤指定部门
+        if (deptList != null) {
+            for (OrganizationDept dept : deptList) {
+                if (deptId.equals(dept.getDeptId())) {
+                    return dept;
+                }
+            }
+        }
+        // 部门不存在时返回 null
+        return null;
+    }
+}
+```
+
+---
+
+## 9. 公共组件复用
+
+| 组件 | 复用来源 | 说明 |
+|------|----------|------|
+| McpIdentityInterceptor | mcp.api.common | 身份拦截器，从 Header 提取 corpId/userId |
+| McpExceptionHandler | mcp.api.common | 统一异常处理，返回 ApiResponse 格式 |
+| McpWebConfig | mcp.api.config | 拦截器注册，拦截 /api/** 路径 |
+| ApiResponse | mcp.api.common | 统一响应体，code/message/data 结构 |
+
+**注意**：Org 包的 Controller 会自动被 McpWebConfig 的 `/api/**` 路径拦截，无需额外配置。
+
+---
+
+## 10. 依赖模块
+
+| 模块 | Maven 依赖 | 说明 |
+|------|-----------|------|
+| appcom-deploy-service | 已引入 | 提供 OrganizationUser、OrganizationDept、RoleViewData |
+| appcom-organization-data | 需引入 | 提供 OrganizationService、OrganizationUserRequest、OrganizationDeptRequest |
+| ding-commons-model | 已引入 | 提供 Result、ParameterException |
+
+---
+
+## 11. 实现注意事项
+
+1. **编码规范**：遵循《编码风格规范-注释与注解.md》，每行代码必须有注释
+2. **Service 注解**：使用 `@Service("OrgMcpService")` 显式指定 Bean 名称
+3. **异常处理**：Service 层不捕获异常，由 McpExceptionHandler 统一处理
+4. **空值处理**：使用 `null == variable` 风格
+5. **日志记录**：关键操作记录 info 日志，异常记录 warn/error 日志

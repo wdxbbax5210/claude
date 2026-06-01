@@ -1,0 +1,104 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+import lombok.Data;
+
+import java.math.BigDecimal;
+
+/**
+ * 销售情况
+ *
+ * @author jia ting shuai
+ * @email xunmu.jts@raycloud.com
+ * @date: 2020/7/22
+ */
+@Data
+public class SalesStatisticsVO extends HomeStatisticsVO {
+
+    /**
+     * 当前客户总数
+     */
+    private Integer currCustomerCount = 0;
+
+    /**
+     * 新增客户数
+     */
+    private Integer addCustomerCount = 0;
+
+    /**
+     * 跟进客户数
+     */
+    private Integer krCustomerCount = 0;
+
+    /**
+     * 新增线索数
+     */
+    private Integer addClueCount = 0;
+
+    /**
+     * 新增跟进数
+     */
+    private Integer addKrCount = 0;
+
+    /**
+     * 新增拜访数
+     */
+    private Integer addVisitCount = 0;
+
+    /**
+     * 新增机会数
+     */
+    private Integer addOpportunityCount = 0;
+
+    /**
+     * 新增机会金额
+     */
+    private BigDecimal addOpportunityAmount = BigDecimal.ZERO;
+
+    /**
+     * 新增合同订单数
+     */
+    private Integer addSaleOrderCount = 0;
+
+    /**
+     * 新增合同订单金额
+     */
+    private BigDecimal addSaleOrderAmount = BigDecimal.ZERO;
+
+    /**
+     * 新增回款金额
+     */
+    private BigDecimal addPaymentAmount = BigDecimal.ZERO;
+
+    /**
+     * 当前未回款金额
+     */
+    private BigDecimal notPaymentAmount = BigDecimal.ZERO;
+
+
+    /**
+     * 新增开票金额
+     */
+    private BigDecimal addInvoiceAmount = BigDecimal.ZERO;
+
+    /**
+     * 新建销售出库单数
+     */
+    private Integer addStockOutSoCount = 0;
+    /**
+     * 新建销售出库金额
+     */
+    private BigDecimal addStockOutSoAmount = BigDecimal.ZERO;
+    /**
+     * 当前预收款金额
+     */
+    private BigDecimal saleOrderReceivableAdvanceAmountYes = BigDecimal.ZERO;
+    /**
+     * 当前应收款金额
+     */
+    private BigDecimal saleOrderReceivableAdvanceAmountNo = BigDecimal.ZERO;
+
+    /**
+     * 应收款余额
+     */
+    private BigDecimal receivableAmount = BigDecimal.ZERO;
+}

@@ -1,0 +1,23 @@
+package com.raycloud.yc.eco.ding.app.sr.report.vo.response;
+
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.FlowUserOperationData;
+import com.raycloud.yc.eco.ding.schedule.task.intel.rpt.model.data.FlowUserOperationTimeData;
+import io.swagger.annotations.ApiModel;
+import lombok.*;
+
+import java.util.List;
+
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@ApiModel("人员审批统计")
+public class FlowUserOperationStatisticsVO extends HomeStatisticsVO{
+
+    private List<FlowUserOperationData> userOperationDataList;
+
+    private List<FlowUserOperationTimeData> userOperationTimeDataList;
+
+    private Long argTimeHour;
+}

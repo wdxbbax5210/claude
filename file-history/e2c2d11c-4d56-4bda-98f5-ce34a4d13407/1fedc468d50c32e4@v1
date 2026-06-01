@@ -1,0 +1,49 @@
+package com.raycloud.yc.eco.ding.mcp.api.config;
+
+import com.raycloud.yc.eco.ding.mcp.api.common.McpIdentityInterceptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/**
+ * MCP API Web 配置类
+ * 注册身份拦截器，对所有 /api/** 路径进行身份校验
+ *
+ * 设计思路：
+ * - 拦截器只拦截 MCP API 路径（/api/**），不影响其他 Controller
+ * - 排除静态资源和健康检查等路径，避免不必要的身份校验
+ * - 拦截器顺序：McpIdentityInterceptor 优先执行，确保身份信息最早注入
+ *
+ * 配置示例：
+ * MCP API 路径: /api/form/engine/field/list
+ * 非拦截路径: /actuator/health, /error
+ */
+@Configuration
+public class McpWebConfig implements WebMvcConfigurer {
+
+    /**
+     * MCP 身份拦截器，从 Header 提取身份信息
+     */
+    @Autowired
+    private McpIdentityInterceptor mcpIdentityInterceptor;
+
+    /**
+     * 注册拦截器
+     * 对 /api/** 路径进行身份校验，其他路径不拦截
+     *
+     * @param registry 拦截器注册器
+     */
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        // 注册 MCP 身份拦截器
+        registry.addInterceptor(mcpIdentityInterceptor)
+                // 拦截所有 MCP API 路径
+                .addPathPatterns("/api/**")
+                // 排除健康检查路径，允许运维工具访问
+                .excludePathPatterns("/actuator/**")
+                // 排除错误页面路径，允许 Spring Boot 默认错误处理
+                .excludePathPatterns("/error");
+        // 拦截器注册完成，日志由 WebMvcConfigurer 自动处理
+    }
+}

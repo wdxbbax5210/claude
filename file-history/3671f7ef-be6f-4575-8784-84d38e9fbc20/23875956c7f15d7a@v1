@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CorpContactor">
+
+    <!-- 根据主键插入（PostgreSQL）使用ON CONFLICT处理重复 -->
+    <insert id="pg_insertFullBeanByKey" parameterType="CorpContactorSO" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+        INSERT INTO <include refid="basic_table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,id</if>
+            <if test="id != null">,inst_id</if>
+            <if test="instanceId != null">,instance_id</if>
+            <if test="corpId != null">,corp_id</if>
+            <if test="contactorName != null">,contactor_name</if>
+            <if test="customerId != null">,customer_id</if>
+            <if test="templateId != null">,template_id</if>
+            <if test="customName != null">,custom_name</if>
+            <if test="contactorMobile != null">,contactor_mobile</if>
+            <if test="decisionMaker != null">,decision_maker</if>
+            <if test="contactorTele != null">,contactor_tele</if>
+            <if test="contactorEmail != null">,contactor_email</if>
+            <if test="contactorWechat != null">,contactor_wechat</if>
+            <if test="contactorWangwang != null">,contactor_wangwang</if>
+            <if test="contactorAddress != null">,contactor_address</if>
+            <if test="contactorDepartment != null">,contactor_department</if>
+            <if test="contactorPosition != null">,contactor_position</if>
+            <if test="contactorSex != null">,contactor_sex</if>
+            <if test="contactorBirthday != null">,contactor_birthday</if>
+            <if test="contactorAge != null">,contactor_age</if>
+            <if test="contactorHobby != null">,contactor_hobby</if>
+            <if test="contactorCountry != null">,contactor_country</if>
+            <if test="contactorProvince != null">,contactor_province</if>
+            <if test="contactorCity != null">,contactor_city</if>
+            <if test="contactorDistrict != null">,contactor_district</if>
+            <if test="contactorFamily != null">,contactor_family</if>
+            <if test="contactorChildren != null">,contactor_children</if>
+            <if test="invalidStatus != null">,invalid_status</if>
+            <if test="invalidOperator != null">,invalid_operator</if>
+            <if test="invalidTime != null">,invalid_time</if>
+            <if test="invalidReason != null">,invalid_reason</if>
+            <if test="invalidRemark != null">,invalid_remark</if>
+            <if test="collaboratorId != null">,collaborator_id</if>
+            <if test="chargerId != null">,charger_id</if>
+            <if test="chargerDepartmentId != null">,charger_department_id</if>
+            <if test="creatorId != null">,creator_id</if>
+            <if test="created != null">,created</if>
+            <if test="changerId != null">,changer_id</if>
+            <if test="modified != null">,modified</if>
+            <if test="extendJson != null">,extend_json</if>
+            <if test="zip != null">,zip</if>
+            <if test="contactorNativePlaceAddress != null">,contactor_native_place_address</if>
+            <if test="projectId != null">,project_id</if>
+            <if test="projectName != null">,project_name</if>
+            <if test="printCount != null">,print_count</if>
+            <if test="wechatCustomerUserId != null">,wechat_customer_user_id</if>
+            <if test="wechatCustomerType != null">,wechat_customer_type</if>
+            <if test="wechatCustomerAvatar != null">,wechat_customer_avatar</if>
+            <if test="relateSaleClueId != null">,relate_sale_clue_id</if>
+            <if test="relateSaleClueName != null">,relate_sale_clue_name</if>
+            <if test="relateSaleClueCreatorId != null">,relate_sale_clue_creator_id</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="id != null">,#{id}</if>
+            <if test="id != null">,#{id}</if>
+            <if test="instanceId != null">,#{instanceId}</if>
+            <if test="corpId != null">,#{corpId}</if>
+            <if test="contactorName != null">,#{contactorName}</if>
+            <if test="customerId != null">,#{customerId}</if>
+            <if test="templateId != null">,#{templateId}</if>
+            <if test="customName != null">,#{customName}</if>
+            <if test="contactorMobile != null">,#{contactorMobile}</if>
+            <if test="decisionMaker != null">,#{decisionMaker}</if>
+            <if test="contactorTele != null">,#{contactorTele}</if>
+            <if test="contactorEmail != null">,#{contactorEmail}</if>
+            <if test="contactorWechat != null">,#{contactorWechat}</if>
+            <if test="contactorWangwang != null">,#{contactorWangwang}</if>
+            <if test="contactorAddress != null">,#{contactorAddress}</if>
+            <if test="contactorDepartment != null">,#{contactorDepartment}</if>
+            <if test="contactorPosition != null">,#{contactorPosition}</if>
+            <if test="contactorSex != null">,#{contactorSex}</if>
+            <if test="contactorBirthday != null">,#{contactorBirthday}</if>
+            <if test="contactorAge != null">,#{contactorAge}</if>
+            <if test="contactorHobby != null">,#{contactorHobby}</if>
+            <if test="contactorCountry != null">,#{contactorCountry}</if>
+            <if test="contactorProvince != null">,#{contactorProvince}</if>
+            <if test="contactorCity != null">,#{contactorCity}</if>
+            <if test="contactorDistrict != null">,#{contactorDistrict}</if>
+            <if test="contactorFamily != null">,#{contactorFamily}</if>
+            <if test="contactorChildren != null">,#{contactorChildren}</if>
+            <if test="invalidStatus != null">,#{invalidStatus}</if>
+            <if test="invalidOperator != null">,#{invalidOperator}</if>
+            <if test="invalidTime != null">,#{invalidTime}</if>
+            <if test="invalidReason != null">,#{invalidReason}</if>
+            <if test="invalidRemark != null">,#{invalidRemark}</if>
+            <if test="collaboratorId != null">,#{collaboratorId}</if>
+            <if test="chargerId != null">,#{chargerId}</if>
+            <if test="chargerDepartmentId != null">,#{chargerDepartmentId}</if>
+            <if test="creatorId != null">,#{creatorId}</if>
+            <if test="created != null">,#{created}</if>
+            <if test="changerId != null">,#{changerId}</if>
+            <if test="modified != null">,#{modified}</if>
+            <if test="extendJson != null">,#{extendJson}</if>
+            <if test="zip != null">,#{zip}</if>
+            <if test="contactorNativePlaceAddress != null">,#{contactorNativePlaceAddress}</if>
+            <if test="projectId != null">,#{projectId}</if>
+            <if test="projectName != null">,#{projectName}</if>
+            <if test="printCount != null">,#{printCount}</if>
+            <if test="wechatCustomerUserId != null">,#{wechatCustomerUserId}</if>
+            <if test="wechatCustomerType != null">,#{wechatCustomerType}</if>
+            <if test="wechatCustomerAvatar != null">,#{wechatCustomerAvatar}</if>
+            <if test="relateSaleClueId != null">,#{relateSaleClueId}</if>
+            <if test="relateSaleClueName != null">,#{relateSaleClueName}</if>
+            <if test="relateSaleClueCreatorId != null">,#{relateSaleClueCreatorId}</if>
+        </trim>
+        ON CONFLICT (corp_id,id) DO NOTHING
+    </insert>
+
+    <!-- 批量插入（PostgreSQL） -->
+    <insert id="pg_batchInsertFullBeanByKey" parameterType="hashMap" useGeneratedKeys="true" keyProperty="id" databaseId="postgresql">
+        INSERT INTO <include refid="basic_table_name"/>
+        (
+            id,
+            inst_id,
+            instance_id,
+            corp_id,
+            contactor_name,
+            customer_id,
+            template_id,
+            custom_name,
+            contactor_mobile,
+            decision_maker,
+            contactor_tele,
+            contactor_email,
+            contactor_wechat,
+            contactor_wangwang,
+            contactor_address,
+            contactor_department,
+            contactor_position,
+            contactor_sex,
+            contactor_birthday,
+            contactor_age,
+            contactor_hobby,
+            contactor_country,
+            contactor_province,
+            contactor_city,
+            contactor_district,
+            contactor_family,
+            contactor_children,
+            invalid_status,
+            invalid_operator,
+            invalid_time,
+            invalid_reason,
+            invalid_remark,
+            collaborator_id,
+            charger_id,
+            charger_department_id,
+            creator_id,
+            created,
+            changer_id,
+            modified,
+            extend_json,
+            zip,
+            contactor_native_place_address,
+            project_id,
+            project_name,
+            print_count,
+            wechat_customer_user_id,
+            wechat_customer_type,
+            wechat_customer_avatar,
+            relate_sale_clue_id,
+            relate_sale_clue_name,
+            relate_sale_clue_creator_id
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id},
+                #{item.id},
+                #{item.instanceId},
+                #{item.corpId},
+                #{item.contactorName},
+                #{item.customerId},
+                #{item.templateId},
+                #{item.customName},
+                #{item.contactorMobile},
+                #{item.decisionMaker},
+                #{item.contactorTele},
+                #{item.contactorEmail},
+                #{item.contactorWechat},
+                #{item.contactorWangwang},
+                #{item.contactorAddress},
+                #{item.contactorDepartment},
+                #{item.contactorPosition},
+                #{item.contactorSex},
+                #{item.contactorBirthday},
+                #{item.contactorAge},
+                #{item.contactorHobby},
+                #{item.contactorCountry},
+                #{item.contactorProvince},
+                #{item.contactorCity},
+                #{item.contactorDistrict},
+                #{item.contactorFamily},
+                #{item.contactorChildren},
+                #{item.invalidStatus},
+                #{item.invalidOperator},
+                #{item.invalidTime},
+                #{item.invalidReason},
+                #{item.invalidRemark},
+                #{item.collaboratorId},
+                #{item.chargerId},
+                #{item.chargerDepartmentId},
+                #{item.creatorId},
+                #{item.created},
+                #{item.changerId},
+                #{item.modified},
+                #{item.extendJson},
+                #{item.zip},
+                #{item.contactorNativePlaceAddress},
+                #{item.projectId},
+                #{item.projectName},
+                #{item.printCount},
+                #{item.wechatCustomerUserId},
+                #{item.wechatCustomerType},
+                #{item.wechatCustomerAvatar},
+                #{item.relateSaleClueId},
+                #{item.relateSaleClueName},
+                #{item.relateSaleClueCreatorId}
+            )
+        </foreach>
+        ON CONFLICT (corp_id,id) DO NOTHING
+    </insert>
+
+    <!-- 根据主键更新（PostgreSQL）支持选择性更新 -->
+    <update id="pg_updateFullBeanByKey" parameterType="hashMap" databaseId="postgresql">
+        UPDATE <include refid="basic_table_name"/>
+        <trim prefix="SET" prefixOverrides=",">
+            <if test="selective == false or id != null">,inst_id=#{id}</if>
+            <if test="selective == false or instanceId != null">,instance_id=#{instanceId}</if>
+            <if test="selective == false or corpId != null">,corp_id=#{corpId}</if>
+            <if test="selective == false or contactorName != null">,contactor_name=#{contactorName}</if>
+            <if test="selective == false or customerId != null">,customer_id=#{customerId}</if>
+            <if test="selective == false or templateId != null">,template_id=#{templateId}</if>
+            <if test="selective == false or customName != null">,custom_name=#{customName}</if>
+            <if test="selective == false or contactorMobile != null">,contactor_mobile=#{contactorMobile}</if>
+            <if test="selective == false or decisionMaker != null">,decision_maker=#{decisionMaker}</if>
+            <if test="selective == false or contactorTele != null">,contactor_tele=#{contactorTele}</if>
+            <if test="selective == false or contactorEmail != null">,contactor_email=#{contactorEmail}</if>
+            <if test="selective == false or contactorWechat != null">,contactor_wechat=#{contactorWechat}</if>
+            <if test="selective == false or contactorWangwang != null">,contactor_wangwang=#{contactorWangwang}</if>
+            <if test="selective == false or contactorAddress != null">,contactor_address=#{contactorAddress}</if>
+            <if test="selective == false or contactorDepartment != null">,contactor_department=#{contactorDepartment}</if>
+            <if test="selective == false or contactorPosition != null">,contactor_position=#{contactorPosition}</if>
+            <if test="selective == false or contactorSex != null">,contactor_sex=#{contactorSex}</if>
+            <if test="selective == false or contactorBirthday != null">,contactor_birthday=#{contactorBirthday}</if>
+            <if test="selective == false or contactorAge != null">,contactor_age=#{contactorAge}</if>
+            <if test="selective == false or contactorHobby != null">,contactor_hobby=#{contactorHobby}</if>
+            <if test="selective == false or contactorCountry != null">,contactor_country=#{contactorCountry}</if>
+            <if test="selective == false or contactorProvince != null">,contactor_province=#{contactorProvince}</if>
+            <if test="selective == false or contactorCity != null">,contactor_city=#{contactorCity}</if>
+            <if test="selective == false or contactorDistrict != null">,contactor_district=#{contactorDistrict}</if>
+            <if test="selective == false or contactorFamily != null">,contactor_family=#{contactorFamily}</if>
+            <if test="selective == false or contactorChildren != null">,contactor_children=#{contactorChildren}</if>
+            <if test="selective == false or invalidStatus != null">,invalid_status=#{invalidStatus}</if>
+            <if test="selective == false or invalidOperator != null">,invalid_operator=#{invalidOperator}</if>
+            <if test="selective == false or invalidTime != null">,invalid_time=#{invalidTime}</if>
+            <if test="selective == false or invalidReason != null">,invalid_reason=#{invalidReason}</if>
+            <if test="selective == false or invalidRemark != null">,invalid_remark=#{invalidRemark}</if>
+            <if test="selective == false or collaboratorId != null">,collaborator_id=#{collaboratorId}</if>
+            <if test="selective == false or chargerId != null">,charger_id=#{chargerId}</if>
+            <if test="selective == false or chargerDepartmentId != null">,charger_department_id=#{chargerDepartmentId}</if>
+            <if test="selective == false or creatorId != null">,creator_id=#{creatorId}</if>
+            <if test="selective == false or created != null">,created=#{created}</if>
+            <if test="selective == false or changerId != null">,changer_id=#{changerId}</if>
+            <if test="selective == false or modified != null">,modified=#{modified}</if>
+            <if test="selective == false or extendJson != null">,extend_json=#{extendJson}</if>
+            <if test="selective == false or zip != null">,zip=#{zip}</if>
+            <if test="selective == false or contactorNativePlaceAddress != null">,contactor_native_place_address=#{contactorNativePlaceAddress}</if>
+            <if test="selective == false or projectId != null">,project_id=#{projectId}</if>
+            <if test="selective == false or projectName != null">,project_name=#{projectName}</if>
+            <if test="selective == false or printCount != null">,print_count=#{printCount}</if>
+            <if test="selective == false or wechatCustomerUserId != null">,wechat_customer_user_id=#{wechatCustomerUserId}</if>
+            <if test="selective == false or wechatCustomerType != null">,wechat_customer_type=#{wechatCustomerType}</if>
+            <if test="selective == false or wechatCustomerAvatar != null">,wechat_customer_avatar=#{wechatCustomerAvatar}</if>
+            <if test="selective == false or relateSaleClueId != null">,relate_sale_clue_id=#{relateSaleClueId}</if>
+            <if test="selective == false or relateSaleClueName != null">,relate_sale_clue_name=#{relateSaleClueName}</if>
+            <if test="selective == false or relateSaleClueCreatorId != null">,relate_sale_clue_creator_id=#{relateSaleClueCreatorId}</if>
+        </trim>
+        WHERE corp_id=#{corpId} AND id=#{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,67 @@
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.form.data.model.base;
+
+import lombok.Getter;
+
+/**
+ * 日期范围类型枚举
+ * 定义预置的日期范围选项
+ *
+ * 设计思路：
+ * - key 为类型编码，用于 API 传输
+ * - name 为类型名称，用于展示
+ * - 覆盖常用范围：年度、季度、月度、周、日
+ */
+@Getter
+public enum DateRangeType {
+
+    // 本年度
+    THIS_YEAR("this_year", "本年度"),
+    // 上年度
+    LAST_YEAR("last_year", "上年度"),
+    // 下年度
+    NEXT_YEAR("next_year", "下年度"),
+    // 本季度
+    THIS_QUARTER("this_quarter", "本季度"),
+    // 上季度
+    LAST_QUARTER("last_quarter", "上季度"),
+    // 下季度
+    NEXT_QUARTER("next_quarter", "下季度"),
+    // 本月
+    THIS_MONTH("this_month", "本月"),
+    // 上月
+    LAST_MONTH("last_month", "上月"),
+    // 下月
+    NEXT_MONTH("next_month", "下月"),
+    // 本周
+    THIS_WEEK("this_week", "本周"),
+    // 上周
+    LAST_WEEK("last_week", "上周"),
+    // 下周
+    NEXT_WEEK("next_week", "下周"),
+    // 今天
+    TODAY("today", "今天"),
+    // 昨天
+    YESTERDAY("yesterday", "昨天"),
+    // 明天
+    TOMORROW("tomorrow", "明天"),
+    // 自定义
+    CUSTOM("custom", "自定义");
+
+    // 类型编码
+    private final String key;
+    // 类型名称
+    private final String name;
+
+    /**
+     * 构造函数
+     *
+     * @param key  类型编码
+     * @param name 类型名称
+     */
+    DateRangeType(String key, String name) {
+        // 设置编码
+        this.key = key;
+        // 设置名称
+        this.name = name;
+    }
+}

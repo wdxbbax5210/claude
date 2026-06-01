@@ -1,0 +1,83 @@
+package com.raycloud.yc.eco.ding.mcp.api.common;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import javax.servlet.http.HttpServletRequest;
+
+/**
+ * MCP API 统一异常处理器
+ * 捕获 Controller 层抛出的异常，转换为 ApiResponse 格式返回
+ *
+ * 设计思路：
+ * - 所有异常统一返回 ApiResponse 格式，MCP 服务无需处理多种响应格式
+ * - 参数异常返回 code=40001，身份异常返回 code=40101，系统异常返回 code=50000
+ * - 异常信息记录日志但不暴露给 MCP 服务，避免敏感信息泄露
+ *
+ * 配置示例：
+ * Controller 抛出 ParameterException -> ApiResponse.error(40001, "参数缺失")
+ * Controller 抛出 RuntimeException -> ApiResponse.error(50000, "内部错误")
+ */
+@RestControllerAdvice(basePackages = "com.raycloud.yc.eco.ding.mcp")
+public class McpExceptionHandler {
+
+    /**
+     * 日志记录器，用于记录异常详情供排查问题
+     */
+    private static final Logger logger = LoggerFactory.getLogger(McpExceptionHandler.class);
+
+    /**
+     * 处理参数异常
+     * ParameterException 通常由参数校验失败抛出，返回明确的错误描述
+     *
+     * @param e 参数异常，包含具体的错误描述
+     * @return ApiResponse 格式的错误响应，code=40001
+     */
+    @ExceptionHandler(ParameterException.class)
+    public ApiResponse<?> handleParameterException(ParameterException e, HttpServletRequest request) {
+        String traceId = (String) request.getAttribute("traceId");
+        if (StringUtils.isBlank(traceId)) {
+            traceId = "MISSING";
+        }
+        logger.warn("[{}] MCP API 参数异常: {}", traceId, e.getMessage());
+        return ApiResponse.error(ApiResponse.CODE_PARAM_ERROR, e.getMessage());
+    }
+
+    /**
+     * 处理身份认证异常
+     * SessionException 表示用户身份无效或 token 过期
+     *
+     * @param e 身份异常
+     * @return ApiResponse 格式的错误响应，code=40101
+     */
+    @ExceptionHandler(com.raycloud.ding.commons.model.exception.SessionException.class)
+    public ApiResponse<?> handleSessionException(com.raycloud.ding.commons.model.exception.SessionException e, HttpServletRequest request) {
+        String traceId = (String) request.getAttribute("traceId");
+        if (StringUtils.isBlank(traceId)) {
+            traceId = "MISSING";
+        }
+        logger.warn("[{}] MCP API 身份异常: {}", traceId, e.getMessage());
+        return ApiResponse.error(ApiResponse.CODE_AUTH_ERROR, "用户身份无效，请重新认证");
+    }
+
+    /**
+     * 处理所有未捕获的异常
+     * 兜底处理器，捕获 Controller 层未处理的 RuntimeException 和 Error
+     *
+     * @param e 未预期的异常
+     * @return ApiResponse 格式的错误响应，code=50000，message 固定为 "内部错误"
+     */
+    @ExceptionHandler(Exception.class)
+    public ApiResponse<?> handleGeneralException(Exception e, HttpServletRequest request) {
+        String traceId = (String) request.getAttribute("traceId");
+        if (StringUtils.isBlank(traceId)) {
+            traceId = "MISSING";
+        }
+        logger.error("[{}] MCP API 系统异常: ", traceId, e);
+        return ApiResponse.error(ApiResponse.CODE_SYSTEM_ERROR, "内部错误");
+    }
+}

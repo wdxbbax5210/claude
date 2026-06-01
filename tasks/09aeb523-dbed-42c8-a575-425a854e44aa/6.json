@@ -1,0 +1,8 @@
+{
+  "id": "6",
+  "subject": "规格自检",
+  "description": "检查规格文档中的占位符、矛盾、歧义，并修复",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

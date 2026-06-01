@@ -1,0 +1,25 @@
+package com.raycloud.yc.eco.ding.app.project.query;
+
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import com.raycloud.yc.eco.ding.app.com.common.query.BusinessDeployBaseQuery;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ * 项目基础查询对象
+ * 只包含主表的tableId，去除JOIN相关的分表ID
+ *
+ * @author 管辉俊
+ */
+public class CorpProjectBasicQuery extends BusinessDeployBaseQuery {
+
+    @Override
+    public Map<String, Object> getParams() throws SQLException {
+        Map<String, Object> params = super.getParams();
+        String corpId = this.getCorpId();
+        // 只设置主表tableId，去掉flowTableId、stageTableId、customerTableId等
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return params;
+    }
+}

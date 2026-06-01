@@ -1,0 +1,1337 @@
+# MCP 工具 API Key 认证实现计划
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 为 MCP 工具调用提供 API Key 认证机制，支持内网（corpId/userId）和外网（apiKey）两种调用模式。
+
+**Architecture:** 在三个项目分层实现：ding-data-engine（DAO层存储API Key）、dingcrm-mcpapi（API层验证和接口）、ding-mcp-server（Tool层传递认证信息）。通过 HTTP Header 传递认证信息，统一拦截器处理两种认证方式。
+
+**Tech Stack:** Java, Spring Boot, MyBatis (SqlSessionMapClient 分表机制), 钉钉企业CRM架构
+
+---
+
+## 文件结构
+
+### 新建文件（ding-data-engine 项目）
+- `data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/pojo/McpApiKey.java` - API Key 实体类
+- `data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/dao/McpApiKeyDao.java` - DAO 类（使用 SqlSessionMapClient）
+- `data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/query/McpApiKeyQuery.java` - 查询条件类
+- `data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/McpApiKeyService.java` - Service 接口
+- `data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/impl/McpApiKeyServiceImpl.java` - Service 实现类
+- `data-engine-dao/src/main/resources/mappers/mcp/mcp_api_key-sqlmap.xml` - Mapper XML（namespace: McpApiKey）
+
+### 新建文件（dingcrm-mcpapi 项目）
+- `dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/api/controller/ApiKeyController.java` - API Key 管理接口
+
+### 修改文件
+- `dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/api/common/McpIdentityInterceptor.java` - 支持两种认证方式
+- `ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/api/handler/base/ApiContext.java` - 新增 apiKey 字段
+- `ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/api/handler/base/AbsApiHandler.java` - buildHeaders 支持两种模式
+- `ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/tool/form/FormDataTool.java` - 工具方法增加 apiKey 参数
+
+---
+
+## Task 1: 创建 McpApiKey 实体类
+
+**Files:**
+- Create: `ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/pojo/McpApiKey.java`
+
+参照 AIFormAsst.java 结构，严格遵循项目规范。
+
+- [ ] **Step 1: 编写实体类代码**
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.pojo;
+
+import com.alibaba.fastjson.annotation.JSONType;
+import com.raycloud.ding.commons.model.pojo.BasePojo;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.Date;
+
+/**
+ * MCP API Key 信息实体
+ * 存储 MCP 工具调用的认证凭证
+ */
+@ApiModel
+@Data
+@EqualsAndHashCode(callSuper = false)
+@JSONType(ignores = {"splitTableName", "splitDBName", "tableId"})
+public class McpApiKey extends BasePojo {
+
+    @ApiModelProperty(value = "序列化ID", hidden = true)
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "主键ID")
+    private Long id;
+
+    @ApiModelProperty(value = "企业ID")
+    private String corpId;
+
+    @ApiModelProperty(value = "用户ID")
+    private String userId;
+
+    @ApiModelProperty(value = "API Key")
+    private String apiKey;
+
+    @ApiModelProperty(value = "状态：1-有效，0-失效")
+    private Integer status;
+
+    @ApiModelProperty(value = "备注")
+    private String remark;
+
+    @ApiModelProperty(value = "创建人ID")
+    private String creatorId;
+
+    @ApiModelProperty(value = "创建时间")
+    private Date created;
+
+    @ApiModelProperty(value = "最后修改人ID")
+    private String changerId;
+
+    @ApiModelProperty(value = "修改时间")
+    private Date modified;
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-data-engine
+git add data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/pojo/McpApiKey.java
+git commit -m "feat: add McpApiKey entity for MCP authentication"
+```
+
+---
+
+## Task 2: 创建 McpApiKeyQuery 查询类
+
+**Files:**
+- Create: `ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/query/McpApiKeyQuery.java`
+
+参照 AIFormAsstQuery.java 结构。
+
+- [ ] **Step 1: 编写查询类代码**
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.query;
+
+import com.raycloud.ding.commons.model.enums.SortDirection;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.OrderField;
+import com.raycloud.ding.commons.model.query.BaseQuery;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+
+import java.sql.SQLException;
+import java.util.Date;
+import java.util.Map;
+
+/**
+ * MCP API Key 查询条件类
+ */
+public class McpApiKeyQuery extends BaseQuery {
+
+    @Override
+    public Map<String, Object> getParams() throws SQLException {
+        Map<String, Object> params = super.getParams();
+        try {
+            params.put("tableId", CommonDBConstants.getTableId(this.getCorpId(), CommonDBConstants.CORP_SHARING_32));
+        } catch (ParameterException e) {
+            throw new SQLException(e.getMessage());
+        }
+        return params;
+    }
+
+    /**==============================批量查询、更新、删除时的Where条件设置==================================**/
+
+    private String corpId;
+
+    public String getCorpId() {
+        return corpId;
+    }
+
+    public McpApiKeyQuery setCorpId(String corpId) {
+        this.corpId = corpId;
+        this.params.put("corpId", corpId);
+        return this;
+    }
+
+    private String userId;
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public McpApiKeyQuery setUserId(String userId) {
+        this.userId = userId;
+        this.params.put("userId", userId);
+        return this;
+    }
+
+    private String apiKey;
+
+    public String getApiKey() {
+        return apiKey;
+    }
+
+    public McpApiKeyQuery setApiKey(String apiKey) {
+        this.apiKey = apiKey;
+        this.params.put("apiKey", apiKey);
+        return this;
+    }
+
+    private Integer status;
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public McpApiKeyQuery setStatus(Integer status) {
+        this.status = status;
+        this.params.put("status", status);
+        return this;
+    }
+
+    private Long id;
+
+    public Long getId() {
+        return id;
+    }
+
+    public McpApiKeyQuery setId(Long id) {
+        this.id = id;
+        this.params.put("id", id);
+        return this;
+    }
+
+    private Date createdStart;
+
+    public Date getCreatedStart() {
+        return createdStart;
+    }
+
+    public McpApiKeyQuery setCreatedStart(Date created) {
+        this.createdStart = created;
+        this.params.put("createdStart", created);
+        return this;
+    }
+
+    private Date createdEnd;
+
+    public Date getCreatedEnd() {
+        return createdEnd;
+    }
+
+    public McpApiKeyQuery setCreatedEnd(Date created) {
+        this.createdEnd = created;
+        this.params.put("createdEnd", created);
+        return this;
+    }
+
+    /**==============================批量查询时的Order条件顺序设置==================================**/
+
+    public McpApiKeyQuery orderbyId(boolean isAsc) {
+        orderFields.add(new OrderField("id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyCorpId(boolean isAsc) {
+        orderFields.add(new OrderField("corp_id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyUserId(boolean isAsc) {
+        orderFields.add(new OrderField("user_id", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyApiKey(boolean isAsc) {
+        orderFields.add(new OrderField("api_key", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyStatus(boolean isAsc) {
+        orderFields.add(new OrderField("status", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyCreated(boolean isAsc) {
+        orderFields.add(new OrderField("created", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    public McpApiKeyQuery orderbyModified(boolean isAsc) {
+        orderFields.add(new OrderField("modified", isAsc ? SortDirection.ASC : SortDirection.DESC));
+        return this;
+    }
+
+    @Override
+    public Map<String, String> getFieldSet() {
+        super.getFieldSet();
+        fieldMap.put("id", "id");
+        fieldMap.put("corp_id", "corpId");
+        fieldMap.put("user_id", "userId");
+        fieldMap.put("api_key", "apiKey");
+        fieldMap.put("status", "status");
+        fieldMap.put("remark", "remark");
+        fieldMap.put("creator_id", "creatorId");
+        fieldMap.put("created", "created");
+        fieldMap.put("changer_id", "changerId");
+        fieldMap.put("modified", "modified");
+        return fieldMap;
+    }
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-data-engine
+git add data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/query/McpApiKeyQuery.java
+git commit -m "feat: add McpApiKeyQuery for MCP authentication"
+```
+
+---
+
+## Task 3: 创建 Mapper XML
+
+**Files:**
+- Create: `ding-data-engine/data-engine-dao/src/main/resources/mappers/mcp/mcp_api_key-sqlmap.xml`
+
+参照 ai_form_asst-sqlmap.xml 结构，表名为 `mcp_api_key`，namespace 为 `McpApiKey`。
+
+- [ ] **Step 1: 编写 Mapper XML**
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="McpApiKey">
+
+    <resultMap id="mcpApiKey" type="McpApiKey">
+        <result property="id" column="id"/>
+        <result property="corpId" column="corp_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="apiKey" column="api_key"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="created" column="created"/>
+        <result property="changerId" column="changer_id"/>
+        <result property="modified" column="modified"/>
+    </resultMap>
+
+    <sql id="table_name"> mcp_api_key_${tableId} </sql>
+
+    <sql id="base_col"> id,corp_id,user_id,api_key,status,remark,creator_id,created,changer_id,modified </sql>
+
+    <sql id="base_select">
+        SELECT
+        <include refid="base_col"/>
+        FROM
+        <include refid="table_name"/>
+    </sql>
+
+    <sql id="where">
+        <where>
+            <if test="corpId != null">
+                AND corp_id=#{corpId}
+            </if>
+            <if test="userId != null">
+                AND user_id=#{userId}
+            </if>
+            <if test="apiKey != null">
+                AND api_key=#{apiKey}
+            </if>
+            <if test="status != null">
+                AND status=#{status}
+            </if>
+            <if test="id != null">
+                AND id=#{id}
+            </if>
+            <if test="createdStart != null">
+                AND created &gt;= #{createdStart}
+            </if>
+            <if test="createdEnd != null">
+                AND created &lt;= #{createdEnd}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="order">
+        <if test="orderFields != null">
+            <trim prefix=" ORDER BY ">
+                <foreach collection="orderFields" item="item" separator="," close="" open="">
+                    <if test="item != null and item.fieldName == 'id'.toString()">id</if>
+                    <if test="item != null and item.fieldName == 'corp_id'.toString()">corp_id</if>
+                    <if test="item != null and item.fieldName == 'user_id'.toString()">user_id</if>
+                    <if test="item != null and item.fieldName == 'api_key'.toString()">api_key</if>
+                    <if test="item != null and item.fieldName == 'status'.toString()">status</if>
+                    <if test="item != null and item.fieldName == 'created'.toString()">created</if>
+                    <if test="item != null and item.fieldName == 'modified'.toString()">modified</if>
+                    <if test="item != null and item.order.key == 'ASC'.toString()">ASC</if>
+                    <if test="item != null and item.order.key == 'asc'.toString()">asc</if>
+                    <if test="item != null and item.order.key == 'DESC'.toString()">DESC</if>
+                    <if test="item != null and item.order.key == 'desc'.toString()">desc</if>
+                </foreach>
+            </trim>
+        </if>
+    </sql>
+
+    <sql id="limit">
+        <if test="startRow != null ">LIMIT #{startRow},#{pageSize}</if>
+    </sql>
+
+    <!-- 根据 API Key 查询 -->
+    <select id="getMcpApiKeyByApiKey" resultMap="mcpApiKey" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE api_key=#{apiKey}
+    </select>
+
+    <!-- 根据企业ID和用户ID查询列表 -->
+    <select id="getMcpApiKeyListByCorpAndUser" resultMap="mcpApiKey" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE corp_id=#{corpId} AND user_id=#{userId}
+        <include refid="order"/>
+    </select>
+
+    <!-- 根据企业ID查询列表 -->
+    <select id="getMcpApiKeyListByCorpId" resultMap="mcpApiKey" parameterType="hashMap">
+        <include refid="base_select"/>
+        WHERE corp_id=#{corpId}
+        <include refid="order"/>
+    </select>
+
+    <!-- 分页查询 -->
+    <select id="getMcpApiKeyListWithPage" parameterType="hashMap" resultMap="mcpApiKey">
+        <include refid="base_select"/>
+        <include refid="where"/>
+        <include refid="order"/>
+        <include refid="limit"/>
+    </select>
+
+    <select id="getMcpApiKeyListCount" parameterType="hashMap" resultType="int">
+        SELECT count(1) FROM
+        <include refid="table_name"/>
+        <include refid="where"/>
+    </select>
+
+    <select id="getMcpApiKeyList" parameterType="hashMap" resultMap="mcpApiKey">
+        <include refid="base_select"/>
+        <include refid="where"/>
+        <include refid="order"/>
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insertMcpApiKey" parameterType="McpApiKey" keyProperty="id" keyColumn="id" useGeneratedKeys="true">
+        INSERT INTO
+        <include refid="table_name"/>
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="corpId != null">,corp_id</if>
+            <if test="userId != null">,user_id</if>
+            <if test="apiKey != null">,api_key</if>
+            <if test="status != null">,status</if>
+            <if test="remark != null">,remark</if>
+            <if test="creatorId != null">,creator_id</if>
+            <if test="created != null">,created</if>
+            <if test="changerId != null">,changer_id</if>
+            <if test="modified != null">,modified</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" prefixOverrides=",">
+            <if test="corpId != null">,#{corpId}</if>
+            <if test="userId != null">,#{userId}</if>
+            <if test="apiKey != null">,#{apiKey}</if>
+            <if test="status != null">,#{status}</if>
+            <if test="remark != null">,#{remark}</if>
+            <if test="creatorId != null">,#{creatorId}</if>
+            <if test="created != null">,#{created}</if>
+            <if test="changerId != null">,#{changerId}</if>
+            <if test="modified != null">,#{modified}</if>
+        </trim>
+    </insert>
+
+    <!-- 更新状态 -->
+    <update id="updateMcpApiKeyStatus" parameterType="hashMap">
+        UPDATE
+        <include refid="table_name"/>
+        SET status=#{status}, changer_id=#{changerId}, modified=NOW()
+        WHERE id=#{id}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="deleteMcpApiKeyById" parameterType="hashMap">
+        DELETE FROM
+        <include refid="table_name"/>
+        WHERE id=#{id}
+    </delete>
+
+</mapper>
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-data-engine
+git add data-engine-dao/src/main/resources/mappers/mcp/mcp_api_key-sqlmap.xml
+git commit -m "feat: add mcp_api_key-sqlmap.xml for MCP authentication"
+```
+
+---
+
+## Task 4: 创建 McpApiKeyDao（使用 SqlSessionMapClient）
+
+**Files:**
+- Create: `ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/dao/McpApiKeyDao.java`
+
+参照 AIFormAsstDao.java 结构，使用 SqlSessionMapClient（不是 MyBatis Mapper 接口）。
+
+- [ ] **Step 1: 编写 McpApiKeyDao**
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.dao;
+
+import com.google.common.collect.Maps;
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.query.McpApiKeyQuery;
+import com.raycloud.yc.eco.ding.app.com.common.constants.CommonDBConstants;
+import com.raycloud.yc.eco.ding.app.com.common.dao.adapter.SqlSessionMapClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * MCP API Key DAO
+ * 使用 SqlSessionMapClient 进行数据库操作
+ */
+@Repository
+public class McpApiKeyDao {
+
+    private static Logger logger = LoggerFactory.getLogger(McpApiKeyDao.class);
+
+    @Autowired
+    private SqlSessionMapClient sqlSessionMapClient;
+
+    /**
+     * 根据 API Key 查询
+     */
+    public McpApiKey getMcpApiKeyByApiKey(String apiKey) throws SQLException, ParameterException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("apiKey", apiKey);
+        return sqlSessionMapClient.queryForObject("McpApiKey.getMcpApiKeyByApiKey", params);
+    }
+
+    /**
+     * 根据企业ID和用户ID查询列表
+     */
+    public List<McpApiKey> getMcpApiKeyListByCorpAndUser(String corpId, String userId) throws SQLException, ParameterException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("userId", userId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.queryForList("McpApiKey.getMcpApiKeyListByCorpAndUser", params);
+    }
+
+    /**
+     * 根据企业ID查询列表
+     */
+    public List<McpApiKey> getMcpApiKeyListByCorpId(String corpId) throws SQLException, ParameterException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("corpId", corpId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.queryForList("McpApiKey.getMcpApiKeyListByCorpId", params);
+    }
+
+    /**
+     * 新增 API Key
+     */
+    public Long addMcpApiKey(McpApiKey record) throws SQLException, ParameterException {
+        record.setTableId(CommonDBConstants.getTableId(record.getCorpId(), CommonDBConstants.CORP_SHARING_32));
+        int insert = sqlSessionMapClient.insert("McpApiKey.insertMcpApiKey", record);
+        if (insert > 0) {
+            return record.getId();
+        }
+        return -1L;
+    }
+
+    /**
+     * 更新状态
+     */
+    public Integer updateMcpApiKeyStatus(Long id, Integer status, String changerId, String corpId) throws SQLException, ParameterException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("id", id);
+        params.put("status", status);
+        params.put("changerId", changerId);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.update("McpApiKey.updateMcpApiKeyStatus", params);
+    }
+
+    /**
+     * 删除 API Key
+     */
+    public Integer deleteMcpApiKeyById(Long id, String corpId) throws SQLException, ParameterException {
+        Map<String, Object> params = Maps.newHashMap();
+        params.put("id", id);
+        params.put("tableId", CommonDBConstants.getTableId(corpId, CommonDBConstants.CORP_SHARING_32));
+        return sqlSessionMapClient.delete("McpApiKey.deleteMcpApiKeyById", params);
+    }
+
+    /**
+     * 分页查询
+     */
+    public Result<McpApiKey> getMcpApiKeyListWithPage(McpApiKeyQuery query) throws SQLException {
+        Result<McpApiKey> rs = new Result<McpApiKey>();
+        Map<String, Object> params = query.getParams();
+        Integer count = sqlSessionMapClient.queryForObject("McpApiKey.getMcpApiKeyListCount", params);
+        rs.setCount(count);
+        if (count <= 0) {
+            return rs;
+        }
+        try {
+            rs.setList(sqlSessionMapClient.queryForList("McpApiKey.getMcpApiKeyListWithPage", params));
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+        }
+        return rs;
+    }
+
+    /**
+     * 列表查询
+     */
+    public List<McpApiKey> getMcpApiKeyList(McpApiKeyQuery query) throws SQLException {
+        return sqlSessionMapClient.queryForList("McpApiKey.getMcpApiKeyList", query.getParams());
+    }
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-data-engine
+git add data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/dao/McpApiKeyDao.java
+git commit -m "feat: add McpApiKeyDao using SqlSessionMapClient for MCP authentication"
+```
+
+---
+
+## Task 5: 创建 McpApiKeyService 接口和实现类
+
+**Files:**
+- Create: `ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/McpApiKeyService.java`
+- Create: `ding-data-engine/data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/impl/McpApiKeyServiceImpl.java`
+
+参照 AIFormAsstService 和 AIFormAsstServiceImpl 结构。
+
+- [ ] **Step 1: 编写 Service 接口**
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.service;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.query.McpApiKeyQuery;
+
+import java.util.List;
+
+/**
+ * MCP API Key Service 接口
+ */
+public interface McpApiKeyService {
+
+    /**
+     * 新增 API Key
+     */
+    Long addMcpApiKey(McpApiKey record);
+
+    /**
+     * 根据 API Key 查询
+     */
+    McpApiKey getMcpApiKeyByApiKey(String apiKey);
+
+    /**
+     * 根据企业ID和用户ID查询列表
+     */
+    List<McpApiKey> getMcpApiKeyListByCorpAndUser(String corpId, String userId);
+
+    /**
+     * 根据企业ID查询列表
+     */
+    List<McpApiKey> getMcpApiKeyListByCorpId(String corpId);
+
+    /**
+     * 更新状态（失效/恢复）
+     */
+    Integer updateMcpApiKeyStatus(Long id, Integer status, String changerId, String corpId);
+
+    /**
+     * 删除 API Key
+     */
+    Integer deleteMcpApiKeyById(Long id, String corpId);
+
+    /**
+     * 分页查询
+     */
+    Result<McpApiKey> getMcpApiKeyListWithPage(McpApiKeyQuery query);
+
+    /**
+     * 列表查询
+     */
+    List<McpApiKey> getMcpApiKeyList(McpApiKeyQuery query);
+}
+```
+
+- [ ] **Step 2: 编写 Service 实现类**
+
+```java
+package com.raycloud.yc.eco.ding.app.mcp.service.impl;
+
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.mcp.dao.McpApiKeyDao;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.query.McpApiKeyQuery;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiKeyService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * MCP API Key Service 实现类
+ */
+@Service("McpApiKeyService")
+public class McpApiKeyServiceImpl implements McpApiKeyService {
+
+    private static Logger logger = LoggerFactory.getLogger(McpApiKeyServiceImpl.class);
+
+    @Resource
+    private McpApiKeyDao mcpApiKeyDao;
+
+    /**
+     * 生成 API Key
+     * 格式: mcp_xxxxxxxx（32位随机字符串）
+     */
+    public String generateApiKey() {
+        return "mcp_" + UUID.randomUUID().toString().replace("-", "");
+    }
+
+    @Override
+    public Long addMcpApiKey(McpApiKey record) {
+        try {
+            // 自动生成 apiKey
+            if (record.getApiKey() == null) {
+                record.setApiKey(generateApiKey());
+            }
+            // 设置默认状态
+            if (record.getStatus() == null) {
+                record.setStatus(1);
+            }
+            // 设置创建时间
+            if (record.getCreated() == null) {
+                record.setCreated(new Date());
+            }
+            if (record.getModified() == null) {
+                record.setModified(new Date());
+            }
+            return mcpApiKeyDao.addMcpApiKey(record);
+        } catch (SQLException | ParameterException e) {
+            logger.error("dao addMcpApiKey error: " + e.getMessage(), e);
+        }
+        return -1L;
+    }
+
+    @Override
+    public McpApiKey getMcpApiKeyByApiKey(String apiKey) {
+        try {
+            return mcpApiKeyDao.getMcpApiKeyByApiKey(apiKey);
+        } catch (SQLException | ParameterException e) {
+            logger.error("dao getMcpApiKeyByApiKey error: " + e.getMessage(), e);
+        }
+        return null;
+    }
+
+    @Override
+    public List<McpApiKey> getMcpApiKeyListByCorpAndUser(String corpId, String userId) {
+        try {
+            return mcpApiKeyDao.getMcpApiKeyListByCorpAndUser(corpId, userId);
+        } catch (SQLException | ParameterException e) {
+            logger.error("dao getMcpApiKeyListByCorpAndUser error: " + e.getMessage(), e);
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<McpApiKey> getMcpApiKeyListByCorpId(String corpId) {
+        try {
+            return mcpApiKeyDao.getMcpApiKeyListByCorpId(corpId);
+        } catch (SQLException | ParameterException e) {
+            logger.error("dao getMcpApiKeyListByCorpId error: " + e.getMessage(), e);
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Integer updateMcpApiKeyStatus(Long id, Integer status, String changerId, String corpId) {
+        try {
+            return mcpApiKeyDao.updateMcpApiKeyStatus(id, status, changerId, corpId);
+        } catch (SQLException | ParameterException e) {
+            logger.error("dao updateMcpApiKeyStatus error: " + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteMcpApiKeyById(Long id, String corpId) {
+        try {
+            return mcpApiKeyDao.deleteMcpApiKeyById(id, corpId);
+        } catch (SQLException | ParameterException e) {
+            logger.error("dao deleteMcpApiKeyById error: " + e.getMessage(), e);
+        }
+        return -1;
+    }
+
+    @Override
+    public Result<McpApiKey> getMcpApiKeyListWithPage(McpApiKeyQuery query) {
+        Result<McpApiKey> rs = null;
+        try {
+            rs = mcpApiKeyDao.getMcpApiKeyListWithPage(query);
+            if (!rs.isSuccess()) {
+                logger.error("get McpApiKey error." + rs.getErrorMsg());
+            }
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+        }
+        return rs;
+    }
+
+    @Override
+    public List<McpApiKey> getMcpApiKeyList(McpApiKeyQuery query) {
+        try {
+            return mcpApiKeyDao.getMcpApiKeyList(query);
+        } catch (SQLException e) {
+            logger.error("get McpApiKey list error." + e.getMessage(), e);
+        }
+        return Collections.emptyList();
+    }
+
+    /**
+     * 验证 API Key（返回有效的 Key 信息）
+     */
+    public McpApiKey verifyApiKey(String apiKey) {
+        McpApiKey keyInfo = getMcpApiKeyByApiKey(apiKey);
+        if (keyInfo == null || keyInfo.getStatus() != 1) {
+            return null;
+        }
+        return keyInfo;
+    }
+}
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-data-engine
+git add data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/McpApiKeyService.java
+git add data-engine-dao/src/main/java/com/raycloud/yc/eco/ding/app/mcp/service/impl/McpApiKeyServiceImpl.java
+git commit -m "feat: add McpApiKeyService interface and impl for MCP authentication"
+```
+
+---
+
+## Task 6: 改造 McpIdentityInterceptor
+
+**Files:**
+- Modify: `dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/api/common/McpIdentityInterceptor.java`
+
+- [ ] **Step 1: 改造拦截器代码**
+
+将现有拦截器改造为支持两种认证方式：
+
+```java
+package com.raycloud.yc.eco.ding.mcp.api.common;
+
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.app.com.deploy.common.service.CommonProcessService;
+import com.raycloud.yc.eco.ding.app.com.common.utils.IpUtils;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiKeyService;
+import com.raycloud.yc.eco.ding.app.mcp.service.impl.McpApiKeyServiceImpl;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+/**
+ * MCP API 身份认证拦截器
+ * 支持两种认证方式：
+ * 1. ApiKey 认证（外网）：验证 X-Api-Key，查询对应身份
+ * 2. 身份直传（内网）：直接使用 X-Corp-Id + X-User-Id
+ */
+@Component
+public class McpIdentityInterceptor implements HandlerInterceptor {
+
+    private static final Logger logger = LoggerFactory.getLogger(McpIdentityInterceptor.class);
+
+    @Autowired
+    private CommonProcessService commonProcessService;
+
+    @Autowired
+    @Qualifier("McpApiKeyService")
+    private McpApiKeyService mcpApiKeyService;
+
+    /**
+     * 请求预处理：从 Header 提取身份
+     * 优先检查 ApiKey 认证（外网），其次检查 corpId/userId 认证（内网）
+     */
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        String traceId = request.getHeader("X-Trace-Id");
+        String clientIp = IpUtils.getLocalAddress();
+
+        // 优先检查 ApiKey 认证（外网模式）
+        String apiKey = request.getHeader("X-Api-Key");
+        if (StringUtils.isNotBlank(apiKey)) {
+            // 外网模式：验证 ApiKey 并提取身份
+            McpApiKeyServiceImpl apiKeyServiceImpl = (McpApiKeyServiceImpl) mcpApiKeyService;
+            McpApiKey keyInfo = apiKeyServiceImpl.verifyApiKey(apiKey);
+            if (keyInfo == null) {
+                logger.warn("[{}] API Key 无效或已失效: apiKey={}, ip={}", traceId, apiKey, clientIp);
+                response.setStatus(400);
+                return false;
+            }
+
+            // 通过 CommonProcessService 获取完整用户信息
+            CorpUserInfo userInfo = commonProcessService.findUserInfo(keyInfo.getCorpId(), keyInfo.getUserId());
+            if (userInfo == null) {
+                logger.warn("[{}] 获取用户信息失败: corpId={}, userId={}", traceId, keyInfo.getCorpId(), keyInfo.getUserId());
+                response.setStatus(400);
+                return false;
+            }
+
+            request.setAttribute("corpUserInfo", userInfo);
+            logger.info("[{}] 外网认证成功: apiKey={}, corpId={}, userId={}", traceId, apiKey, keyInfo.getCorpId(), keyInfo.getUserId());
+            return true;
+        }
+
+        // 内网模式：直接使用 corpId/userId
+        String corpId = request.getHeader("X-Corp-Id");
+        String userId = request.getHeader("X-User-Id");
+        logger.info("[{}] MCP API 请求: corpId={}, userId={}, ip={}", traceId, corpId, userId, clientIp);
+
+        // 校验企业 ID
+        if (StringUtils.isBlank(corpId)) {
+            logger.warn("[{}] MCP API 请求缺失 X-Corp-Id Header: ip={}", traceId, clientIp);
+            response.setStatus(400);
+            return false;
+        }
+
+        // 校验用户 ID
+        if (StringUtils.isBlank(userId)) {
+            logger.warn("[{}] MCP API 请求缺失 X-User-Id Header: corpId={}, ip={}", traceId, corpId, clientIp);
+            response.setStatus(400);
+            return false;
+        }
+
+        // 通过 CommonProcessService 获取用户信息
+        CorpUserInfo userInfo = commonProcessService.findUserInfo(corpId, userId);
+        if (userInfo == null) {
+            logger.warn("[{}] 获取用户信息失败: corpId={}, userId={}", traceId, corpId, userId);
+            response.setStatus(400);
+            return false;
+        }
+
+        request.setAttribute("corpUserInfo", userInfo);
+        logger.info("[{}] 内网认证成功: corpId={}, userId={}", traceId, corpId, userId);
+        return true;
+    }
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-openapi-platform
+git add dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/api/common/McpIdentityInterceptor.java
+git commit -m "feat: support both ApiKey and corpId/userId authentication in McpIdentityInterceptor"
+```
+
+---
+
+## Task 7: 创建 ApiKeyController
+
+**Files:**
+- Create: `dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/api/controller/ApiKeyController.java`
+
+- [ ] **Step 1: 编写 Controller**
+
+```java
+package com.raycloud.yc.eco.ding.mcp.api.controller;
+
+import com.raycloud.yc.eco.ding.app.com.common.pojo.CorpUserInfo;
+import com.raycloud.yc.eco.ding.mcp.api.common.ApiResponse;
+import com.raycloud.yc.eco.ding.app.mcp.pojo.McpApiKey;
+import com.raycloud.yc.eco.ding.app.mcp.service.McpApiKeyService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * API Key 管理控制器
+ * 提供 API Key 的生成、查询、失效、删除等管理接口
+ */
+@RestController
+@RequestMapping("/api/key")
+@Tag(name = "API Key管理", description = "MCP工具调用凭证管理")
+public class ApiKeyController {
+
+    @Autowired
+    @Qualifier("McpApiKeyService")
+    private McpApiKeyService mcpApiKeyService;
+
+    /**
+     * 生成 API Key
+     */
+    @PostMapping("/generate")
+    @Operation(summary = "生成API Key", description = "创建新的MCP调用凭证")
+    public ApiResponse<McpApiKey> generate(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestParam(required = false) String remark) {
+        McpApiKey record = new McpApiKey();
+        record.setCorpId(userInfo.getCorpId());
+        record.setUserId(userInfo.getUserId());
+        record.setRemark(remark);
+        record.setCreatorId(userInfo.getUserId());
+        record.setCreated(new Date());
+        record.setChangerId(userInfo.getUserId());
+        record.setModified(new Date());
+        mcpApiKeyService.addMcpApiKey(record);
+        return ApiResponse.success(record);
+    }
+
+    /**
+     * 查询用户的 API Key 列表
+     */
+    @PostMapping("/list")
+    @Operation(summary = "查询API Key列表", description = "获取当前用户的所有API Key")
+    public ApiResponse<List<McpApiKey>> list(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        List<McpApiKey> list = mcpApiKeyService.getMcpApiKeyListByCorpAndUser(
+                userInfo.getCorpId(),
+                userInfo.getUserId()
+        );
+        return ApiResponse.success(list);
+    }
+
+    /**
+     * 失效 API Key
+     */
+    @PostMapping("/disable")
+    @Operation(summary = "失效API Key", description = "使API Key失效，无法继续使用")
+    public ApiResponse<Void> disable(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestParam Long id) {
+        mcpApiKeyService.updateMcpApiKeyStatus(id, 0, userInfo.getUserId(), userInfo.getCorpId());
+        return ApiResponse.success(null);
+    }
+
+    /**
+     * 恢复 API Key
+     */
+    @PostMapping("/enable")
+    @Operation(summary = "恢复API Key", description = "恢复已失效的API Key")
+    public ApiResponse<Void> enable(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestParam Long id) {
+        mcpApiKeyService.updateMcpApiKeyStatus(id, 1, userInfo.getUserId(), userInfo.getCorpId());
+        return ApiResponse.success(null);
+    }
+
+    /**
+     * 删除 API Key
+     */
+    @PostMapping("/delete")
+    @Operation(summary = "删除API Key", description = "永久删除API Key")
+    public ApiResponse<Void> delete(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestParam Long id) {
+        mcpApiKeyService.deleteMcpApiKeyById(id, userInfo.getCorpId());
+        return ApiResponse.success(null);
+    }
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-openapi-platform
+git add dingcrm-mcpapi/src/main/java/com/raycloud/yc/eco/ding/mcp/api/controller/ApiKeyController.java
+git commit -m "feat: add ApiKeyController for API Key management endpoints"
+```
+
+---
+
+## Task 8: 改造 ApiContext
+
+**Files:**
+- Modify: `ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/api/handler/base/ApiContext.java`
+
+- [ ] **Step 1: 改造 ApiContext 添加 apiKey 字段**
+
+```java
+package com.raycloud.yc.eco.ding.mcp.server.api.handler.base;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.springframework.util.StringUtils;
+
+import java.io.Serializable;
+
+/**
+ * API 上下文参数
+ * 支持内网和外网两种调用模式
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+@Schema(description = "API上下文参数")
+public class ApiContext implements Serializable {
+
+    @Schema(description = "企业ID")
+    private String corpId;
+
+    @Schema(description = "用户ID")
+    private String userId;
+
+    @Schema(description = "API Key（外网模式使用）")
+    private String apiKey;
+
+    @Schema(description = "追踪ID，用于日志追踪")
+    private String traceId;
+
+    @Schema(description = "工具名称")
+    private String toolName;
+
+    /**
+     * 判断是否使用 ApiKey 认证
+     */
+    public boolean useApiKey() {
+        return StringUtils.hasText(apiKey);
+    }
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-ai-platform
+git add ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/api/handler/base/ApiContext.java
+git commit -m "feat: add apiKey field to ApiContext for external authentication"
+```
+
+---
+
+## Task 9: 改造 AbsApiHandler
+
+**Files:**
+- Modify: `ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/api/handler/base/AbsApiHandler.java`
+
+- [ ] **Step 1: 改造 buildHeaders 方法**
+
+在 AbsApiHandler.java 中：
+1. 新增 `buildHeaders(ApiContext context)` 方法（支持两种认证方式）
+2. 修改 `doExecute` 方法调用新的 buildHeaders
+3. 删除旧的 `buildHeaders(String corpId, String userId, String traceId)` 方法
+
+关键改动部分：
+
+```java
+// 新增方法：构建 Header（有 apiKey 用 apiKey，否则用 corpId/userId）
+protected Map<String, String> buildHeaders(ApiContext context) {
+    Map<String, String> headers = new HashMap<>();
+    // 追踪 ID（两种模式都需要）
+    headers.put("X-Trace-Id", context.getTraceId());
+    if (context.useApiKey()) {
+        // 外网模式：传 ApiKey
+        headers.put("X-Api-Key", context.getApiKey());
+    } else {
+        // 内网模式：传 corpId/userId
+        headers.put("X-Corp-Id", context.getCorpId());
+        headers.put("X-User-Id", context.getUserId());
+    }
+    return headers;
+}
+
+// 修改 doExecute 方法：使用新的 buildHeaders 方法
+public R doExecute(C context, T req) {
+    String traceId = context.getTraceId();
+    String toolName = context.getToolName();
+    long startTime = System.currentTimeMillis();
+
+    try {
+        TraceLogger.logApiCall(traceId, toolName, buildUrl(), req);
+        // 使用新的 buildHeaders 方法，传入完整 context
+        Map<String, String> headers = buildHeaders(context);
+        R rsp = execute(context, req, headers);
+
+        String code = rsp != null ? String.valueOf(rsp.getCode()) : "null";
+        String message = rsp != null ? rsp.getMessage() : "null";
+        boolean success = rsp != null && rsp.isSuccess();
+        TraceLogger.logApiRsp(traceId, toolName, success, code, message, startTime);
+
+        return rsp;
+    } catch (Exception e) {
+        TraceLogger.logError(traceId, toolName, "API调用异常", e);
+        throw e;
+    }
+}
+
+// 删除旧方法：
+// protected Map<String, String> buildHeaders(String corpId, String userId, String traceId)
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-ai-platform
+git add ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/api/handler/base/AbsApiHandler.java
+git commit -m "feat: support both ApiKey and corpId/userId in AbsApiHandler.buildHeaders"
+```
+
+---
+
+## Task 10: 改造 FormDataTool
+
+**Files:**
+- Modify: `ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/tool/form/FormDataTool.java`
+
+- [ ] **Step 1: 改造 Tool 方法添加 apiKey 参数**
+
+关键改动：
+1. 每个工具方法新增 apiKey 参数（可选）
+2. 新增 buildApiContext 方法（有 apiKey 用 apiKey，否则用 corpId/userId）
+
+```java
+// 新增 import
+import com.raycloud.ding.commons.model.exception.ParameterException;
+import org.springframework.util.StringUtils;
+
+// 改造 dataList 方法
+@McpTool(name = "form.data_list", description = "查询指定业务对象的数据列表，支持分页、筛选、排序。返回数据列表和分页信息。建议先调用字段查询工具了解字段结构。")
+public String dataList(
+        McpSyncRequestContext context,
+        @McpToolParam(description = "API Key（外网调用必填）", required = false) String apiKey,
+        @McpToolParam(description = "企业 ID（内网调用必填）", required = false) String corpId,
+        @McpToolParam(description = "用户 ID（内网调用必填）", required = false) String userId,
+        FormDataListParams params) {
+
+    String traceId = TraceLogger.generateTraceId();
+    String toolName = "form.data_list";
+    long startTime = System.currentTimeMillis();
+
+    TraceLogger.logStart(traceId, toolName, params);
+    context.progress(p -> p.progress(0.0).total(1.0).message("开始查询数据列表"));
+
+    // 构建身份上下文（有 apiKey 用 apiKey，否则用 corpId/userId）
+    ApiContext apiContext = buildApiContext(traceId, toolName, apiKey, corpId, userId);
+
+    AbsApiHandler<ApiContext, FormDataListReq, FormDataListRsp> handler =
+            handlerFactory.getHandler(FormDataApiType.DATA_LIST);
+    FormDataListReq req = buildListReq(params);
+    FormDataListRsp rsp = handler.doExecute(apiContext, req);
+
+    context.progress(p -> p.progress(1.0).total(1.0).message("查询完成"));
+    String result = handler.formatResponse(rsp);
+    TraceLogger.logEnd(traceId, toolName, result, startTime);
+    return result;
+}
+
+// 同样改造 dataDtl、dataInsert、dataUpdate 方法，添加 apiKey 参数
+
+// 新增方法：构建身份上下文
+private ApiContext buildApiContext(String traceId, String toolName,
+                                    String apiKey, String corpId, String userId) {
+    if (StringUtils.hasText(apiKey)) {
+        // 外网模式
+        return ApiContext.builder()
+                .apiKey(apiKey)
+                .traceId(traceId)
+                .toolName(toolName)
+                .build();
+    } else {
+        // 内网模式：corpId/userId 必填校验
+        if (!StringUtils.hasText(corpId) || !StringUtils.hasText(userId)) {
+            throw new ParameterException("内网模式下 corpId 和 userId 必填");
+        }
+        return ApiContext.builder()
+                .corpId(corpId)
+                .userId(userId)
+                .traceId(traceId)
+                .toolName(toolName)
+                .build();
+    }
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+cd /Users/guanhuijun/ideaProjects/ding-ai-platform
+git add ding-mcp-server/server-core/src/main/java/com/raycloud/yc/eco/ding/mcp/server/tool/form/FormDataTool.java
+git commit -m "feat: add apiKey parameter support to FormDataTool methods"
+```
+
+---
+
+## Self-Review
+
+### 1. Spec Coverage
+- ✅ API Key 生成、存储、验证（ding-data-engine）
+- ✅ API Key 管理接口
+- ✅ 拦截器支持两种认证方式
+- ✅ Tool 层支持 apiKey 参数
+- ✅ Header 传递认证信息
+
+### 2. Placeholder Scan
+- ✅ 无 TBD、TODO 等占位符
+- ✅ 每个步骤包含完整代码
+- ✅ 命令和路径明确
+
+### 3. Type Consistency
+- ✅ McpApiKey 实体类名在各文件中一致
+- ✅ McpApiKeyDao 使用 SqlSessionMapClient（非 Mapper 接口）
+- ✅ McpApiKeyService 接口 + impl 实现类模式
+- ✅ Mapper XML namespace 为 `McpApiKey`
+- ✅ 表名 `mcp_api_key_${tableId}` 使用分表机制
+- ✅ ApiContext.useApiKey() 方法在各处调用一致
+- ✅ Header 名称（X-Api-Key、X-Corp-Id、X-User-Id）一致

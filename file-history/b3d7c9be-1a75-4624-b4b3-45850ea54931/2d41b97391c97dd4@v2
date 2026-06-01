@@ -1,0 +1,147 @@
+package com.raycloud.yc.eco.ding.app.visit.plan.service.impl;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.visit.plan.dao.CorpVisitPlanBasicDao;
+import com.raycloud.yc.eco.ding.app.visit.plan.pojo.CorpVisitPlan;
+import com.raycloud.yc.eco.ding.app.visit.plan.query.CorpVisitPlanBasicQuery;
+import com.raycloud.yc.eco.ding.app.visit.plan.service.CorpVisitPlanBasicService;
+import org.apache.commons.collections.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 拜访计划基础服务实现（MySQL）
+ * 提供标准CRUD操作，统一异常处理和日志记录
+ *
+ * 设计思路：
+ * - 异常捕获：所有DAO异常统一捕获，记录日志后返回默认值
+ * - 日志规范：错误日志包含corpId等上下文参数，便于问题定位
+ * - 返回值约定：失败返回-1/-1L/null/空列表，由调用方判断
+ *
+ * @author 管辉俊
+ */
+@Service("CorpVisitPlanBasicService")
+public class CorpVisitPlanBasicServiceImpl implements CorpVisitPlanBasicService {
+
+    private static Logger logger = LoggerFactory.getLogger(CorpVisitPlanBasicServiceImpl.class);
+
+    @Resource
+    private CorpVisitPlanBasicDao corpVisitPlanBasicDao;
+
+    @Override
+    public Long insertSingleBean(String corpId, CorpVisitPlan record) {
+        try {
+            return corpVisitPlanBasicDao.insertSingleBean(corpId, record);
+        } catch (Exception e) {
+            logger.warn("新增拜访计划失败: corpId={}, error={}", corpId, e.getMessage());
+        }
+        return -1L;
+    }
+
+    @Override
+    public CorpVisitPlan querySingleBeanByKey(String corpId, Long id) {
+        try {
+            return corpVisitPlanBasicDao.querySingleBeanByKey(corpId, id);
+        } catch (Exception e) {
+            logger.warn("查询拜访计划失败: corpId={}, id={}, error={}", corpId, id, e.getMessage());
+        }
+        return null;
+    }
+
+    @Override
+    public List<CorpVisitPlan> querySingleBeanByKeys(String corpId, List<Long> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        try {
+            return corpVisitPlanBasicDao.querySingleBeanByKeys(corpId, ids);
+        } catch (Exception e) {
+            logger.warn("批量查询拜访计划失败: corpId={}, ids={}, error={}", corpId, ids, e.getMessage());
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Integer deleteSingleBeanByKey(String corpId, Long id) {
+        try {
+            return corpVisitPlanBasicDao.deleteSingleBeanByKey(corpId, id);
+        } catch (Exception e) {
+            logger.warn("删除拜访计划失败: corpId={}, id={}, error={}", corpId, id, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteSingleBeanByKeys(String corpId, List<Long> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return -1;
+        }
+        try {
+            return corpVisitPlanBasicDao.deleteSingleBeanByKeys(corpId, ids);
+        } catch (Exception e) {
+            logger.warn("批量删除拜访计划失败: corpId={}, ids={}, error={}", corpId, ids, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer deleteSingleBeanByCorpId(String corpId) {
+        try {
+            return corpVisitPlanBasicDao.deleteSingleBeanByCorpId(corpId);
+        } catch (Exception e) {
+            logger.warn("按企业删除拜访计划失败: corpId={}, error={}", corpId, e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Integer updateSingleBeanByKey(String corpId, CorpVisitPlan record) {
+        try {
+            return corpVisitPlanBasicDao.updateSingleBeanByKey(corpId, record);
+        } catch (Exception e) {
+            logger.warn("更新拜访计划失败: corpId={}, id={}, error={}", corpId, record.getId(), e.getMessage());
+        }
+        return -1;
+    }
+
+    @Override
+    public Result<CorpVisitPlan> querySingleBeanListWithPage(CorpVisitPlanBasicQuery query) {
+        Result<CorpVisitPlan> rs = null;
+        try {
+            rs = corpVisitPlanBasicDao.querySingleBeanListWithPage(query);
+            if (null == rs || !rs.isSuccess()) {
+                logger.warn("分页查询拜访计划失败: corpId={}, errorMsg={}",
+                        query.getCorpId(), null == rs ? "result is null" : rs.getErrorMsg());
+            }
+        } catch (SQLException e) {
+            logger.warn("分页查询拜访计划异常: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return rs;
+    }
+
+    @Override
+    public List<CorpVisitPlan> querySingleBeanList(CorpVisitPlanBasicQuery query) {
+        try {
+            return corpVisitPlanBasicDao.querySingleBeanList(query);
+        } catch (SQLException e) {
+            logger.warn("查询拜访计划列表失败: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Long querySingleBeanListCount(CorpVisitPlanBasicQuery query) {
+        try {
+            return (long) corpVisitPlanBasicDao.querySingleBeanListCount(query);
+        } catch (SQLException e) {
+            logger.warn("查询拜访计划总数失败: corpId={}, error={}", query.getCorpId(), e.getMessage());
+        }
+        return -1L;
+    }
+}

@@ -1,0 +1,93 @@
+package com.raycloud.yc.eco.ding.app.visit.sign.service;
+
+import com.raycloud.ding.commons.model.model.Result;
+import com.raycloud.yc.eco.ding.app.visit.sign.pojo.CorpVisitSignRecord;
+import com.raycloud.yc.eco.ding.app.visit.sign.query.CorpVisitSignRecordBasicQuery;
+
+import java.util.List;
+
+/**
+ * 拜访签到记录基础服务接口（MySQL）
+ * 提供标准CRUD操作，不包含定制业务逻辑
+ *
+ * @author 管辉俊
+ */
+public interface CorpVisitSignRecordBasicService {
+
+    /**
+     * 新增拜访签到记录
+     *
+     * @param corpId 企业ID，用于分表和权限校验
+     * @param record 拜访签到记录实体
+     * @return 插入成功返回记录ID，失败返回-1L
+     */
+    Long insertSingleBean(String corpId, CorpVisitSignRecord record);
+
+    /**
+     * 根据主键查询拜访签到记录
+     *
+     * @param corpId 企业ID，用于分表定位和权限校验
+     * @param id     记录主键ID
+     * @return 拜访签到记录实体，不存在或异常时返回null
+     */
+    CorpVisitSignRecord querySingleBeanByKey(String corpId, Long id);
+
+    /**
+     * 根据主键删除拜访签到记录
+     *
+     * @param corpId 企业ID
+     * @param id     记录主键ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByKey(String corpId, Long id);
+
+    /**
+     * 根据主键批量删除拜访签到记录
+     *
+     * @param corpId 企业ID
+     * @param ids    记录主键ID列表，空列表返回-1
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByKeys(String corpId, List<Long> ids);
+
+    /**
+     * 根据企业删除所有拜访签到记录
+     *
+     * @param corpId 企业ID
+     * @return 删除成功返回影响行数，异常返回-1
+     */
+    Integer deleteSingleBeanByCorpId(String corpId);
+
+    /**
+     * 根据主键更新拜访签到记录
+     *
+     * @param corpId 企业ID
+     * @param record 拜访签到记录实体
+     * @return 更新成功返回影响行数，异常返回-1
+     */
+    Integer updateSingleBeanByKey(String corpId, CorpVisitSignRecord record);
+
+    /**
+     * 按条件分页查询拜访签到记录
+     *
+     * @param query 查询条件对象，包含分页参数和过滤条件
+     * @return 分页结果对象，异常时返回null
+     */
+    Result<CorpVisitSignRecord> querySingleBeanListWithPage(CorpVisitSignRecordBasicQuery query);
+
+    /**
+     * 按条件查询拜访签到记录列表
+     *
+     * @param query 查询条件对象
+     * @return 拜访签到记录列表，异常时返回空列表
+     */
+    List<CorpVisitSignRecord> querySingleBeanList(CorpVisitSignRecordBasicQuery query);
+
+    /**
+     * 按条件查询拜访签到记录总数
+     *
+     * @param query 查询条件对象
+     * @return 记录总数，异常时返回-1L
+     */
+    Long querySingleBeanListCount(CorpVisitSignRecordBasicQuery query);
+}

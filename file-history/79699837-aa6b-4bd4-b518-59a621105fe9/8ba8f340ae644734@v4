@@ -1,0 +1,371 @@
+# dingcrm-mcpapi MCP HTTP API 桥设计文档
+
+> 日期: 2026-05-09
+> 项目: ding-openapi-platform/dingcrm-mcpapi
+> 状态: 待用户审阅
+
+---
+
+## 1. 项目定位
+
+dingcrm-mcpapi 是一个**协议桥**项目，解决 MCP 服务(SpringBoot3/JDK21)无法直接调用 CRM 业务服务(SpringBoot2/JDK8)的兼容性问题。
+
+**调用链路**：
+
+```
+MCP服务(SB3/JDK21)
+  │  POST /api/module/action
+  │  Header: X-Corp-Id, X-User-Id, X-Token
+  │  Body: 业务参数JSON
+  │
+  ▼ HTTP (内网)
+dingcrm-mcpapi(SB2/JDK8)
+  │  拦截器提取Header → 构造CorpUserInfo → request.setAttribute
+  │  Controller @RequestAttribute取出 → @Autowired调用-complex Service Bean → 返回ApiResponse
+  │
+  ▼ Spring Bean直调 (同进程)
+-complex模块业务服务 (dingcrm-parents jar依赖)
+```
+
+**核心原则**：
+- dingcrm-mcpapi **不做业务逻辑**，只做参数接收 → Bean调用 → 结果返回
+- 主业务逻辑在 dingcrm-parents 的 -complex 模块中，通过 maven jar 依赖引入
+- 专属 MCP 的逻辑（如参数简化、AI友好封装）才在 dingcrm-mcpapi 中实现
+
+---
+
+## 2. URL 规范
+
+RPC 风格，统一格式：`POST /api/{module}/{action}`
+
+第一批实现模块（表单引擎），仅包含以下指定接口：
+
+| 模块 | 路径前缀 | 说明 |
+|------|---------|------|
+| 表单引擎字段 | `/api/form/engine/` | V2字段列表接口 + 业务对象/模板列表 |
+
+后续新增模块同理：`/api/customer/query`、`/api/approval/submit` 等。
+
+---
+
+## 3. 身份传递机制
+
+**双层设计**：Header 传递身份，Body 传递业务参数。
+
+### Header 层（身份）
+
+| Header | 说明 | 必填 |
+|--------|------|------|
+| X-Corp-Id | 企业ID | 是 |
+| X-User-Id | 用户ID | 是 |
+| X-Token | 钉钉 accessToken | 否（不传时由 mcpapi 内部通过 corpId 获取） |
+
+### Body 层（业务）
+
+纯业务参数 JSON，不含身份字段。
+
+### 传递方式：@RequestAttribute
+
+拦截器从 Header 构造 CorpUserInfo → `request.setAttribute("corpUserInfo", userInfo)`，Controller 用 Spring 内置 `@RequestAttribute` 注解取出。
+
+**选择理由**：
+- 零自定义代码（不需要 ArgumentResolver 类和注册）
+- Spring MVC 4.3+ 内置注解，SpringBoot 2.5.6 完全支持
+- 显式声明（参数来源清晰，代码可读性强）
+- 无内存泄漏风险（request 生命周期管理）
+- 单元测试友好（直接传 CorpUserInfo 即可）
+
+---
+
+## 4. 统一响应体
+
+```java
+public class ApiResponse<T> {
+    private int code;       // 0=成功, 非0=错误码
+    private String message; // 描述信息
+    private T data;         // 业务数据
+}
+```
+
+- 成功：`{"code":0, "message":"success", "data":{...}}`
+- 失败：`{"code":40001, "message":"企业不存在", "data":null}`
+
+静态工厂方法：
+
+```java
+public static <T> ApiResponse<T> success(T data) {
+    return new ApiResponse<>(0, "success", data);
+}
+
+public static <T> ApiResponse<T> error(int code, String message) {
+    return new ApiResponse<>(code, message, null);
+}
+```
+
+---
+
+## 5. 统一异常处理
+
+```java
+@RestControllerAdvice(basePackages = "com.raycloud.yc.eco.ding.mcp.api.controller")
+public class McpExceptionHandler {
+
+    @ExceptionHandler(ParameterException.class)
+    public ApiResponse<?> handleParameter(ParameterException e) {
+        return ApiResponse.error(40001, e.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ApiResponse<?> handleGeneral(Exception e) {
+        log.error("MCP API异常", e);
+        return ApiResponse.error(50000, "内部错误");
+    }
+}
+```
+
+错误码规范：
+
+| 范围 | 含义 |
+|------|------|
+| 0 | 成功 |
+| 40001-40099 | 参数/业务校验错误 |
+| 40101-40199 | 身份/权限错误 |
+| 50000-50099 | 系统内部错误 |
+
+---
+
+## 6. 拦截器实现
+
+```java
+@Component
+public class McpIdentityInterceptor implements HandlerInterceptor {
+
+    @Autowired
+    private DingTokenService dingTokenService;
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        String corpId = request.getHeader("X-Corp-Id");
+        String userId = request.getHeader("X-User-Id");
+        String token = request.getHeader("X-Token");
+
+        // corpId必填校验
+        if (StringUtils.isBlank(corpId)) {
+            response.setStatus(400);
+            return false;
+        }
+
+        // token为空时通过corpId获取
+        if (StringUtils.isBlank(token)) {
+            token = dingTokenService.getToken(corpId);
+        }
+
+        CorpUserInfo userInfo = buildCorpUserInfo(corpId, userId, token);
+        request.setAttribute("corpUserInfo", userInfo);
+        return true;
+    }
+}
+```
+
+注册拦截器：
+
+```java
+@Configuration
+public class McpWebConfig implements WebMvcConfigurer {
+
+    @Autowired
+    private McpIdentityInterceptor mcpIdentityInterceptor;
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(mcpIdentityInterceptor)
+                .addPathPatterns("/api/**");
+    }
+}
+```
+
+---
+
+## 7. Controller 示例
+
+```java
+@RestController
+@RequestMapping("/api/form/engine")
+public class FormEngineController {
+
+    @Autowired
+    private LayoutFieldProcessor layoutFieldProcessor;
+
+    @Autowired
+    private BusinessDeployProcessor businessDeployProcessor;
+
+    @Autowired
+    private CommonProcessService commonProcessService;
+
+    @PostMapping("/simple/field/list")
+    public ApiResponse<List<BusinessDeployFieldVWO>> simpleFieldList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListParams params) throws ParameterException {
+        params.setCorpId(userInfo.getCorpId());
+        params.setUserId(userInfo.getUserId());
+        params.setPermission(false);
+        params.setAppType(commonProcessService.ifUseErp(userInfo.getCorpId())
+                ? AppsType.ERP_APP.getValue() : AppsType.CRM_APP.getValue());
+        return ApiResponse.success(layoutFieldProcessor.simpleFieldList(params));
+    }
+
+    @PostMapping("/add/field/list")
+    public ApiResponse<List<BusinessDeployFieldVWO>> addFieldList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListParams params) throws ParameterException {
+        params.setCorpId(userInfo.getCorpId());
+        params.setUserId(userInfo.getUserId());
+        params.setAppType(commonProcessService.ifUseErp(userInfo.getCorpId())
+                ? AppsType.ERP_APP.getValue() : AppsType.CRM_APP.getValue());
+        return ApiResponse.success(layoutFieldProcessor.addFieldList(params));
+    }
+
+    @PostMapping("/deploy/list")
+    public ApiResponse<List<BusinessDeploy>> deployList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo) {
+        return ApiResponse.success(businessDeployProcessor.findBusinessDeployList(userInfo.getCorpId()));
+    }
+
+    @PostMapping("/template/prompt/list")
+    public ApiResponse<List<String>> templatePromptList(
+            @RequestAttribute("corpUserInfo") CorpUserInfo userInfo,
+            @RequestBody FieldListParams params) throws ParameterException {
+        List<BusinessDeployTemplate> ownerTemplateList = BusinessDeployTemplateUtils.filterOwnerTemplates(
+                userInfo,
+                layoutFieldProcessor.findTemplateList(userInfo.getCorpId(), params.getDeployId(), params.getTemplateId(), null));
+        AtomicInteger index = new AtomicInteger(0);
+        List<String> result = ownerTemplateList.stream()
+                .sorted(Comparator.comparing(BusinessDeployTemplate::getTemplateOrder)
+                        .thenComparing(BusinessDeployTemplate::getId))
+                .map(t -> index.incrementAndGet() + ". **" + t.getTemplateName()
+                        + "** [对应KEY是：" + t.getTemplateId() + "]")
+                .collect(Collectors.toList());
+        return ApiResponse.success(result);
+    }
+}
+```
+
+---
+
+## 8. 项目包结构
+
+```
+com.raycloud.yc.eco.ding.mcp.api/
+├── App.java                              // 启动类（修正mainClass）
+├── config/                               // 基础设施配置（已有，保留）
+│   ├── DubboConfig.java
+│   ├── MyBatisConfiguration.java
+│   ├── OkHttpConfig.java
+│   ├── McpWebConfig.java                 // 新增：注册拦截器
+│   └── ...
+├── common/                               // MCP API公共层（新增）
+│   ├── ApiResponse.java                  // 统一响应体
+│   ├── McpIdentityInterceptor.java       // 身份拦截器
+│   └── McpExceptionHandler.java          // 统一异常处理
+├── controller/                           // MCP接口层（新增）
+│   └── FormEngineController.java         // 表单引擎（V2字段列表 + 业务对象/模板列表）
+└── service/                              // MCP专属逻辑（如有，新增）
+```
+
+---
+
+## 9. 需修复项
+
+| 项目 | 当前值 | 修正值 |
+|------|--------|--------|
+| pom.xml mainClass | `com.raycloud.yc.eco.ding.esign.App` | `com.raycloud.yc.eco.ding.mcp.api.App` |
+
+---
+
+## 10. 第一批接口清单（表单引擎）
+
+### FormEngineController (`/api/form/engine/`)
+
+V2字段列表接口（调用 `LayoutFieldProcessor`）：
+
+| 接口 | 对应 Processor 方法 | 说明 |
+|------|---------------------|------|
+| `/simple/field/list` | layoutFieldProcessor.simpleFieldList | 简单属性字段列表（不校验权限） |
+| `/field/list` | layoutFieldProcessor.fieldList | 完整属性字段列表 |
+| `/add/field/list` | layoutFieldProcessor.addFieldList | 新增界面字段列表 |
+| `/upd/field/list` | layoutFieldProcessor.updFieldList | 编辑界面字段列表 |
+| `/detail/field/list` | layoutFieldProcessor.detailFieldList | 详情界面字段列表 |
+
+业务对象与模板列表接口（参照 `/ai/form/engine/` 的实现）：
+
+| 接口 | 对应 Processor/方法 | 说明 |
+|------|---------------------|------|
+| `/deploy/list` | businessDeployProcessor.findBusinessDeployList(corpId) | 业务对象列表 |
+| `/template/prompt/list` | layoutFieldProcessor.findTemplateList + BusinessDeployTemplateUtils.filterOwnerTemplates | 业务对象模板列表（含权限过滤） |
+
+**说明**：
+- V2字段列表接口的原始Controller通过 `findSessionCorpUser()` 获取用户信息，MCP接口改为从 `@RequestAttribute` 获取
+- 原始Controller会设置 `params.setCorpId()`、`params.setUserId()`、`params.setAppType()`，MCP Controller需在调用Processor前同样设置这些参数
+- `/deploy/list` 和 `/template/prompt/list` 参照 `AIFormEngineController` 的实现，但身份获取方式改为 `@RequestAttribute`
+- `/template/prompt/list` 返回格式为 `List<String>`，如 `"1. **模板名** [对应KEY是：templateId]"`，对MCP/AI理解友好
+
+---
+
+## 11. 扩展策略
+
+后续新增业务模块时，遵循相同模式：
+
+1. 在 pom.xml 添加对应 -complex 模块依赖
+2. 新建 Controller，`@RequestMapping("/api/{module}/")`
+3. `@Autowired` 注入对应 Service Bean
+4. 每个接口 `@RequestAttribute("corpUserInfo") CorpUserInfo userInfo` + `@RequestBody` 业务参数
+5. 调用 Service 方法，返回 `ApiResponse.success(result)`
+
+无需修改公共层代码（拦截器、响应体、异常处理均通用）。
+
+---
+
+## 12. 安全与限流策略
+
+### 职责划分
+
+| 控制类型 | 放在哪里 | 原因 |
+|---------|---------|------|
+| 限流（QPS/并发） | dingcrm-mcpapi | 保护下游资源，集中管控，离被保护资源越近越好 |
+| 输入校验 | dingcrm-mcpapi | HTTP边界层拦截非法参数，不让脏数据进入业务服务 |
+| AI调用次数/Token控制 | MCP服务 | AI交互层面控制，与HTTP接口无关 |
+
+### 当前决策
+
+内网部署，无额外安全需求，**当前阶段不做限流**。
+
+### 预留扩展点
+
+拦截器中预留限流检查位置，后续需要时一行代码启用：
+
+```java
+@Component
+public class McpIdentityInterceptor implements HandlerInterceptor {
+
+    // 预留：按corpId限流，当前未启用
+    // private final Map<String, RateLimiter> limiters = new ConcurrentHashMap<>();
+    // private static final double DEFAULT_QPS = 100;
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, ...) {
+        String corpId = request.getHeader("X-Corp-Id");
+
+        // 预留：限流检查（当前跳过）
+        // RateLimiter limiter = limiters.computeIfAbsent(corpId,
+        //     k -> RateLimiter.create(DEFAULT_QPS));
+        // if (!limiter.tryAcquire()) {
+        //     response.setStatus(429);
+        //     return false;
+        // }
+
+        // ... 身份处理逻辑
+    }
+}
+```
+
+项目已依赖 Guava，`RateLimiter` 可直接使用，无需引入额外依赖。

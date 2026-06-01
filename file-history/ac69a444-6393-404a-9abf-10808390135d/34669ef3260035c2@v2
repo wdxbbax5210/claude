@@ -1,0 +1,178 @@
+package com.raycloud.yc.eco.ding.app.sr.report.service.cache;
+
+import com.raycloud.yc.eco.ding.app.com.common.cache.CacheService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.io.Serializable;
+import java.util.concurrent.Callable;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * 首页报表异步查询预热服务
+ * <p>
+ * 概述：接收查询任务并提交到线程池异步执行，查询结果写入缓存
+ * <p>
+ * 设计思路：
+ * - 线程池隔离：独立线程池处理报表查询，不占用Tomcat线程
+ * - TTL随机抖动：结果缓存加入随机过期时间，防止缓存雪崩
+ * - 三状态模型：loading标记原子抢锁，成功写result，失败写fail
+ */
+@Service
+public class HomeReportCachePreheator {
+
+    private static final Logger logger = LoggerFactory.getLogger(HomeReportCachePreheator.class);
+
+    /**
+     * 结果缓存键前缀
+     * 完整键格式：home_rpt_result:{corpId}:{reqId}
+     * 示例："home_rpt_result:corp123:a1b2c3d4"
+     */
+    public static final String RESULT_PREFIX = "home_rpt_result:";
+
+    /**
+     * 加载标记键前缀
+     * 完整键格式：home_rpt_loading:{corpId}:{reqId}
+     * 示例："home_rpt_loading:corp123:a1b2c3d4"
+     */
+    public static final String LOADING_PREFIX = "home_rpt_loading:";
+
+    /**
+     * 失败标记键前缀
+     * 完整键格式：home_rpt_fail:{corpId}:{reqId}
+     * 示例："home_rpt_fail:corp123:a1b2c3d4"
+     */
+    public static final String FAIL_PREFIX = "home_rpt_fail:";
+
+    /** 结果缓存基础TTL（秒），实际TTL = BASE + random(0~JITTER) */
+    public static final int BASE_TTL_SECONDS = 300;
+
+    /** 结果缓存随机抖动上限（秒），防止大量key同时过期 */
+    public static final int JITTER_SECONDS = 120;
+
+    /** 失败标记TTL（秒），过期后允许重新查询 */
+    public static final int FAIL_TTL_SECONDS = 60;
+
+    /** 加载标记TTL（秒），覆盖冷启动排队+执行时间 */
+    public static final int LOADING_TTL_SECONDS = 90;
+
+    @Autowired
+    private CacheService cacheService;
+
+    /** 异步查询线程池 */
+    private final ThreadPoolExecutor queryPool = new ThreadPoolExecutor(
+            10, 30, 60L, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<Runnable>(500),
+            new HomeReportThreadFactory("home-rpt-query"),
+            new ThreadPoolExecutor.CallerRunsPolicy()
+    );
+
+    /**
+     * 提交异步查询任务
+     *
+     * @param corpId      企业ID
+     * @param reqId       请求ID
+     * @param dataFetcher 数据获取函数
+     */
+    public void submitQuery(String corpId, String reqId, Callable<Serializable> dataFetcher) {
+        // 提交异步查询任务
+        queryPool.submit(new QueryTask(corpId, reqId, dataFetcher));
+    }
+
+    /**
+     * 异步查询任务
+     * 执行数据查询并将结果写入缓存，失败时写入失败标记
+     */
+    private class QueryTask implements Runnable {
+
+        private final String corpId;
+        private final String reqId;
+        private final Callable<Serializable> dataFetcher;
+
+        QueryTask(String corpId, String reqId, Callable<Serializable> dataFetcher) {
+            this.corpId = corpId;
+            this.reqId = reqId;
+            this.dataFetcher = dataFetcher;
+        }
+
+        @Override
+        public void run() {
+            // 结果缓存键
+            String resultKey = RESULT_PREFIX + corpId + ":" + reqId;
+            // 加载标记键
+            String loadingKey = LOADING_PREFIX + corpId + ":" + reqId;
+            // 失败标记键
+            String failKey = FAIL_PREFIX + corpId + ":" + reqId;
+            try {
+                // 执行数据查询
+                Serializable data = dataFetcher.call();
+                // 计算带抖动的TTL
+                int ttl = BASE_TTL_SECONDS + ThreadLocalRandom.current().nextInt(JITTER_SECONDS);
+                // 写入结果缓存
+                cacheService.put(resultKey, data, ttl);
+                // 记录查询完成日志
+                logger.info("报表查询完成: corpId={}, reqId={}, ttl={}s", corpId, reqId, ttl);
+            } catch (Exception e) {
+                // 查询失败时记录错误日志
+                logger.error("报表查询失败: corpId={}, reqId={}", corpId, reqId, e);
+                try {
+                    // 写入失败标记，60s后过期
+                    cacheService.put(failKey, "1", FAIL_TTL_SECONDS);
+                } catch (Exception ignored) {
+                    // 写入失败标记异常时仅记录警告
+                    logger.warn("写入失败标记异常: corpId={}, reqId={}", corpId, reqId, ignored);
+                }
+            } finally {
+                try {
+                    // 清理加载标记
+                    cacheService.delete(loadingKey);
+                } catch (Exception ignored) {
+                    // 删除加载标记异常时仅记录警告，90s后自动过期
+                    logger.warn("删除加载标记异常: corpId={}, reqId={}", corpId, reqId, ignored);
+                }
+            }
+        }
+    }
+
+    /**
+     * 自定义线程工厂
+     * <p>
+     * 概述：为线程池创建统一命名的daemon线程
+     * <p>
+     * 设计思路：
+     * - 线程命名格式：{namePrefix}-{N}，便于日志排查
+     * - daemon线程不阻止JVM关闭
+     */
+    private static class HomeReportThreadFactory implements ThreadFactory {
+
+        /** 线程编号生成器 */
+        private final AtomicInteger threadNumber = new AtomicInteger(1);
+
+        /** 线程名前缀 */
+        private final String namePrefix;
+
+        HomeReportThreadFactory(String namePrefix) {
+            this.namePrefix = namePrefix;
+        }
+
+        @Override
+        public Thread newThread(Runnable r) {
+            // 创建daemon线程
+            Thread t = new Thread(r, namePrefix + "-" + threadNumber.getAndIncrement());
+            // 设置为daemon线程
+            t.setDaemon(true);
+            // 恢复默认优先级
+            if (t.getPriority() != Thread.NORM_PRIORITY) {
+                t.setPriority(Thread.NORM_PRIORITY);
+            }
+            return t;
+        }
+    }
+}
